@@ -251,7 +251,11 @@ a.lcard:hover{border-color:var(--line2)}
 .ccchip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt);cursor:pointer;font-size:12.5px;margin:0 5px 6px 0}
 .ccchip i{width:8px;height:8px;border-radius:50%;background:#3a4552;display:inline-block}
 .ccchip.on{color:var(--hi);border-color:var(--line2)}
-.cclb{display:grid;grid-template-columns:24px 110px 1fr 32px;gap:10px;align-items:center;margin:4px 0;font-size:13px;cursor:pointer}
+.cclb{display:grid;grid-template-columns:24px 130px 1fr 42px;gap:10px;align-items:center;margin:4px 0;font-size:13px;cursor:pointer}
+.ccsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ccsum>div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.ccsum b{color:var(--hi);font-family:var(--display);font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cchead{cursor:default;font-size:11.5px;color:var(--dim);margin-bottom:2px}
 .cclb .tr{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
 .cclb .tr div{height:100%;border-radius:99px}
 .lsrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
@@ -426,7 +430,8 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .lists{grid-template-columns:1fr;gap:12px}
   .ccbox{padding:12px;margin:0 -4px}
   .ccq{width:100%;margin-left:0;font-size:16px}
-  .cclb{grid-template-columns:22px 90px 1fr 28px;gap:8px}
+  .cclb{grid-template-columns:22px 96px 1fr 34px;gap:8px}
+  .ccsum{grid-template-columns:1fr 1fr 1fr;gap:6px}.ccsum>div{padding:8px}.ccsum b{font-size:15px}
   .lsrow{padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
   .lsrow .lshow{flex:1 1 calc(100% - 74px);font-size:16px}.lsrow .ldet{flex:1 1 0;font-size:16px;margin-left:66px}.lsrow .lrat{font-size:16px}
   .awrow{gap:6px 8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
@@ -1174,7 +1179,8 @@ function saveColl(id) {
 const CC_COLS = ["#36c6ad", "#f6a944", "#9d8cff", "#ff7a9a", "#5ab8ff", "#b5e05a"];
 function ccData(s) {
   const labels = s.seasons.filter(se => !se.extra).map(se => se.label).filter(l => s.characters.some(c => c.ratings[l] != null));
-  const rows = s.characters.map(c => ({id: c.id, name: c.name, v: labels.map(l => c.ratings[l] ?? null)})).filter(r => r.v.some(x => x != null));
+  const rows = s.characters.map(c => ({id: c.id, name: c.name, v: labels.map(l => c.ratings[l] ?? null), own: c.overall})).filter(r => r.v.some(x => x != null));
+  rows.forEach(r => { r.avg = mean(r.v); r.n = r.v.filter(x => x != null).length; r.all = r.own ?? r.avg; r.v = [...r.v, r.all]; });
   return {labels, rows};
 }
 function ccState(s, d) {
@@ -1199,16 +1205,18 @@ function standingsHTML(s) {
 }
 function initStandings(s) {
   const svg = document.getElementById("ccsvg"); if (!svg) return;
-  const d = ccData(s), st = ccState(s, d), S = d.labels.map(short), RAW = d.rows;
+  const d = ccData(s), st = ccState(s, d), S = [...d.labels.map(short), "All time"], RAW = d.rows, AT = S.length - 1;
   let W = 680, Ht = 360, L = 34, R = 92, T = 14, B = 26, cw = 1;
-  const cx = i => L + cw * (i + .5);
-  const measure = () => { W = Math.round(Math.min(1100, Math.max(320, svg.getBoundingClientRect().width || 680))); R = W < 500 ? 70 : 92; L = W < 500 ? 28 : 34; Ht = W < 500 ? 320 : 360; cw = (W - L - R) / S.length; svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`); };
-  const ranks = i => { const p = RAW.filter(r => r.v[i] != null).sort((a, b) => b.v[i] - a.v[i] || a.name.localeCompare(b.name)); const m = {}; p.forEach((r, k) => m[r.id] = k + 1); return [m, p.length]; };
+  const cx = i => L + cw * (i + .5) + (i === AT ? cw * .35 : 0);
+  const measure = () => { W = Math.round(Math.min(1100, Math.max(320, svg.getBoundingClientRect().width || 680))); R = W < 500 ? 70 : 92; L = W < 500 ? 28 : 34; Ht = W < 500 ? 320 : 360; cw = (W - L - R) / (S.length + .35); svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`); };
+  const ranks = i => { const p = RAW.filter(r => r.v[i] != null).sort((a, b) => b.v[i] - a.v[i] || (i === AT ? b.avg - a.avg || b.n - a.n : 0) || a.name.localeCompare(b.name)); const m = {}; p.forEach((r, k) => m[r.id] = k + 1); return [m, p.length]; };
   const RK = S.map((_, i) => ranks(i)), maxN = Math.max(2, ...RK.map(x => x[1]));
   const pc = id => { const i = st.pinned.indexOf(id); return i < 0 ? null : CC_COLS[i]; };
   const byId = Object.fromEntries(RAW.map(r => [r.id, r]));
   const hint = "Hover or tap a dot to see who it is · tap again to pin their line";
-  const info = (id, i) => { const r = byId[id]; document.getElementById("ccinfo").innerHTML = id ? `<a href="${H.char(id)}" style="color:var(--hi);font-weight:600">${esc(r.name)}</a> · ${esc(S[i])} · rated ${fmt(r.v[i])} · #${RK[i][0][id]} of ${RK[i][1]} that season` : hint; };
+  const info = (id, i) => { const r = byId[id]; document.getElementById("ccinfo").innerHTML = !id ? hint : i === AT
+    ? `<a href="${H.char(id)}" style="color:var(--hi);font-weight:600">${esc(r.name)}</a> · all time · ${r.own != null ? "overall " + fmt(r.own) + " · " : ""}average ${fmt(r.avg)} over ${r.n} season${r.n > 1 ? "s" : ""} · #${RK[i][0][id]} of ${RK[i][1]}`
+    : `<a href="${H.char(id)}" style="color:var(--hi);font-weight:600">${esc(r.name)}</a> · ${esc(S[i])} · rated ${fmt(r.v[i])} · #${RK[i][0][id]} of ${RK[i][1]} that season`; };
   function pos() {
     const P = {};
     S.forEach((_, i) => {
@@ -1225,9 +1233,14 @@ function initStandings(s) {
     measure(); const P = pos(); let g = "";
     if (st.mode === "rating") for (let v = 1; v <= 10; v++) { const y = T + (10 - v) / 9 * (Ht - T - B); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/><text x="${L - 10}" y="${y + 4}" text-anchor="end" fill="#6b7a8a" font-size="11">${v}</text>`; }
     else [1, 5, 10, 15, 20, 30, 40].filter(k => k <= maxN).forEach(k => { const y = T + (k - 1) / (maxN - 1) * (Ht - T - B); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/><text x="${L - 10}" y="${y + 4}" text-anchor="end" fill="#6b7a8a" font-size="11">#${k}</text>`; });
+    const ax = cx(AT) - cw / 2 - cw * .17;
+    g += `<rect x="${cx(AT) - cw / 2 + 2}" y="${T - 6}" width="${cw - 4}" height="${Ht - T - B + 12}" rx="10" fill="rgba(246,169,68,.06)"/><line x1="${ax}" x2="${ax}" y1="${T - 6}" y2="${Ht - B + 6}" stroke="rgba(255,255,255,.1)" stroke-dasharray="2 4"/>`;
     S.forEach((lab, i) => { if (i === st.season) g += `<rect x="${cx(i) - cw / 2 + 2}" y="${T - 6}" width="${cw - 4}" height="${Ht - T - B + 12}" rx="10" fill="rgba(255,255,255,.04)"/>`;
-      g += `<text x="${cx(i)}" y="${Ht - 6}" text-anchor="middle" fill="${i === st.season ? "#f4f7fa" : "#8492a2"}" font-size="11" style="cursor:pointer" data-s="${i}">${esc(lab.slice(0, 8))}</text>`; });
-    const line = (id, stroke, w, op) => { let dd = "", pen = false; const pts = P[id] || []; for (let i = 0; i < S.length; i++) { const p = pts[i]; if (!p) { pen = false; continue; } dd += (pen ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); pen = true; } return `<path d="${dd}" fill="none" stroke="${stroke}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round"/>`; };
+      g += `<text x="${cx(i)}" y="${Ht - 6}" text-anchor="middle" fill="${i === st.season ? "#f4f7fa" : i === AT ? "#f6a944" : "#8492a2"}" font-size="11" font-weight="${i === AT ? 600 : 400}" style="cursor:pointer" data-s="${i}">${esc(i === AT ? (W < 500 ? "All" : "All time") : lab.slice(0, 8))}</text>`; });
+    const line = (id, stroke, w, op) => { let dd = "", pen = false, last = null; const pts = P[id] || []; for (let i = 0; i < AT; i++) { const p = pts[i]; if (!p) { pen = false; continue; } dd += (pen ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); pen = true; last = p; }
+      let out = `<path d="${dd}" fill="none" stroke="${stroke}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round"/>`;
+      if (last && pts[AT]) out += `<path d="M${last[0].toFixed(1)} ${last[1].toFixed(1)}L${pts[AT][0].toFixed(1)} ${pts[AT][1].toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="${Math.max(1, w - .6)}" opacity="${op * .8}" stroke-dasharray="3 4"/>`;
+      return out; };
     RAW.forEach(r => { if (!st.pinned.includes(r.id) && r.id !== st.hover) g += line(r.id, "#8492a2", 1, .14); });
     if (st.hover && !st.pinned.includes(st.hover)) g += line(st.hover, "#f4f7fa", 2, .9);
     st.pinned.forEach(id => { if (P[id]) g += line(id, pc(id), 2.6, 1); });
@@ -1250,9 +1263,22 @@ function initStandings(s) {
       .sort((a, b) => (st.pinned.indexOf(a.id) + 1 || 99) - (st.pinned.indexOf(b.id) + 1 || 99))
       .map(r => `<span class="ccchip ${st.pinned.includes(r.id) ? "on" : ""}" data-id="${r.id}"><i style="${pc(r.id) ? "background:" + pc(r.id) : ""}"></i>${esc(r.name)}${st.pinned.includes(r.id) ? ' <span class="dim">×</span>' : ' <span class="dim">+</span>'}</span>`).join("") || '<span class="muted">Nobody pinned</span>';
     document.querySelectorAll("#ccchips .ccchip").forEach(c => c.onclick = () => toggle(c.dataset.id));
-    document.getElementById("ccseasons").innerHTML = S.map((lab, i) => `<a data-s="${i}" class="${i === st.season ? "on" : ""}">${esc(lab.slice(0, 10))}</a>`).join("");
+    document.getElementById("ccseasons").innerHTML = S.map((lab, i) => `<a data-s="${i}" class="${i === st.season ? "on" : ""}" ${i === AT ? 'style="color:var(--acc)"' : ""}>${esc(lab.slice(0, 10))}</a>`).join("");
     document.querySelectorAll("#ccseasons a").forEach(a => a.onclick = () => { st.season = +a.dataset.s; draw(); });
     const [m, cnt] = RK[st.season]; const list = RAW.filter(r => r.v[st.season] != null).sort((a, b) => m[a.id] - m[b.id]);
+    if (st.season === AT) {
+      const top = list[0], most = [...RAW].sort((a, b) => b.n - a.n || b.all - a.all)[0], cast = mean(RAW.map(r => r.avg));
+      document.getElementById("ccboard").innerHTML = `<div class="ccsum">
+          <div><span class="muted">Highest ranked</span><b>${esc(top.name)}</b><span class="muted">${fmt(top.all)} ${top.own != null ? "overall" : "average"}</span></div>
+          <div><span class="muted">Most seasons</span><b>${esc(most.name)}</b><span class="muted">${most.n} seasons · avg ${fmt(most.avg)}</span></div>
+          <div><span class="muted">Cast average</span><b>${fmt(cast)}</b><span class="muted">${cnt} characters</span></div></div>
+        <div class="cclb cchead"><span></span><span>Character</span><span>Overall</span><span style="text-align:right">Ø</span></div>` +
+        list.map(r => { const c = pc(r.id);
+          return `<div class="cclb" data-id="${r.id}"><span class="dim" style="text-align:right">${m[r.id]}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:${c || "var(--txt)"};${c ? "font-weight:600" : ""}">${esc(r.name)}</span> <span class="dim" style="font-size:11.5px">${r.n}×</span></span><div class="tr"><div style="width:${r.all * 10}%;background:${c || col(r.all)}"></div></div><span style="text-align:right;color:var(--hi)" title="overall ${r.own != null ? fmt(r.own) : "not set"} · average ${fmt(r.avg)}">${fmt(r.all)}<small class="dim" style="display:block;font-size:10.5px;line-height:1">Ø ${fmt(r.avg)}</small></span></div>`; }).join("");
+      document.querySelectorAll("#ccboard .cclb[data-id]").forEach(b => b.onclick = () => toggle(b.dataset.id));
+      document.querySelectorAll("#ccmode a").forEach(a => a.classList.toggle("on", a.dataset.m === st.mode));
+      return;
+    }
     document.getElementById("ccboard").innerHTML = `<div class="muted" style="margin-bottom:6px">${cnt} characters in ${esc(d.labels[st.season])}</div>` + list.map(r => { const v = r.v[st.season], c = pc(r.id);
       return `<div class="cclb" data-id="${r.id}"><span class="dim" style="text-align:right">${m[r.id]}</span><span style="color:${c || "var(--txt)"};${c ? "font-weight:600" : ""};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span><div class="tr"><div style="width:${v * 10}%;background:${c || col(v)}"></div></div><span style="text-align:right;color:var(--hi)">${fmt(v)}</span></div>`; }).join("");
     document.querySelectorAll("#ccboard .cclb").forEach(b => b.onclick = () => toggle(b.dataset.id));
