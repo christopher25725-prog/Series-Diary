@@ -1,0 +1,53 @@
+# Series Diary
+
+My own Letterboxd-style diary for TV shows: episode-by-episode ratings, season reviews,
+episode reviews, character ratings, rankings and yearly awards.
+
+**Open `index.html` in a browser** — it's a single self-contained file (all data and
+pictures are inside it), so it works offline and on GitHub Pages.
+
+## What's in it
+
+- **Shows** – poster grid with status (Watching, On Hold, Offscreen, Finished, Watchlist), genre filters and sorting
+- **Show pages** – your rating vs. the episode average, a season-by-season chart, season reviews,
+  every episode's rating as a colour strip, episode reviews, characters and story-arc breakdowns
+- **Episode reviews** – tap any episode to read or write its review (title, rating, date)
+- **Characters** – per-season ratings, journal write-ups and portraits; a ranking across all shows
+- **Diary** – shows by start/finish date, and every reviewed episode by the day it was written
+- **Lists & Awards** – the rankings and All-Time / yearly awards from *The TV List*
+- **Stats** – rating distribution, genres, strongest and weakest seasons
+- **Check** – things the importer had to guess or merge
+
+Everything can be edited in the app (add shows, seasons, episodes, characters, pictures).
+Changes are saved in the browser you use (or in your Claude account when opened as a
+Claude artifact) — use **Export backup** in the footer now and then, and **Import backup**
+to restore it or move it to another browser.
+
+## Rebuilding from the spreadsheets and journals
+
+The app's starting data is imported from my Excel lists and Word journals. To rebuild it:
+
+1. Put the source files in an `input/` folder (not committed):
+   `The_TV_List.xlsx`, `Current_Shows.xlsx`, `Sci_Fi_List.xlsx`, `Horror_Mystery_Lists.xlsx`,
+   `Thriller_List.xlsx`, `Fantasy_List.xlsx`, `Cartoon_List.xlsx`, `Drama_Sitcom_List.xlsx`,
+   `TV_Journal_2024.docx`, `TV_Journal_2025.docx`, `Current_Shows.docx`, `Not_Airing_atm.docx`,
+   `Offscreen.docx`, `Deep_Dives.docx`
+2. Install the Python packages: `pip install openpyxl python-docx pillow`
+3. From the repository root run:
+
+   ```
+   mkdir -p build
+   python tools/extract_xlsx.py   # ratings, characters, rankings, awards, posters, cell comments
+   python tools/extract_docx.py   # reviews, character breakdowns, story arcs, pictures
+   python tools/merge.py          # merge, normalise names, write the "please check" list
+   python tools/build.py          # src/template.html + data -> index.html
+   ```
+
+Notes on the import:
+- *The TV List* wins when files disagree; then *Current Shows*; then the genre lists.
+- Episode reviews come from the Excel cell comments (first line `Title:` becomes the episode title).
+- Show name spellings are unified in `tools/names.py` (add new shows/aliases there).
+- Edits made inside the app are kept when the app is rebuilt with new data: new episode titles
+  and reviews are filled in around them.
+
+The app's code lives in `src/template.html`.
