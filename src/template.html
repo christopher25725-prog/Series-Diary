@@ -244,6 +244,36 @@ a.lcard:hover{border-color:var(--line2)}
 .award ol li::marker{color:var(--dim)}
 .award.click{cursor:pointer;transition:border-color .15s,transform .15s}
 @media (hover:hover){.award.click:hover{border-color:rgba(246,169,68,.45);transform:translateY(-2px)}}
+.cgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.ccard{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.ccard h3{font-size:17px;font-weight:800;margin-bottom:10px}
+.crow{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.crow:last-child{border-bottom:0}
+.crow .x{flex:1;min-width:0}
+.crow .x span{color:var(--hi);font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .x small{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow:hover .x span{color:var(--acc2)}
+.crow>*:last-child{flex:none}
+.nowrap{white-space:nowrap}
+.crow .muted.nowrap{margin-right:8px;font-size:12.5px}
+.delta{display:inline-flex;min-width:42px;justify-content:center;padding:2px 8px;border-radius:999px;font-weight:800;font-size:12.5px;background:rgba(255,255,255,.07);color:var(--hi)}
+.delta.up{background:rgba(54,198,173,.16);color:#7fe8d4}
+.delta.down{background:rgba(229,97,92,.16);color:#ff9d98}
+.trophy{font-weight:700;color:var(--acc);white-space:nowrap}
+.fame{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.famecard,.cgcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 10px 14px;transition:transform .15s,border-color .15s}
+@media (hover:hover){.famecard:hover,.cgcard:hover,.mvp:hover{transform:translateY(-3px);border-color:var(--acc2)}}
+.famecard b,.cgcard b{color:var(--hi);font-family:var(--display);font-size:15px;line-height:1.2}
+.famecard small,.cgcard small{color:var(--dim);font-size:12px;line-height:1.2;margin-bottom:2px}
+.famecard .rank{position:absolute;top:8px;left:10px;font-family:var(--display);font-weight:800;color:var(--acc);font-size:15px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mvps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mvp{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;transition:transform .15s,border-color .15s}
+.mvp .mp{width:34px;flex:none}
+.mvp .mp .poster{border-radius:6px}
+.mvp .x{flex:1;min-width:0}.mvp b{display:block;color:var(--hi);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mvp small{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scopesel{margin-left:auto;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:999px;padding:8px 14px;outline:none;max-width:260px}
+@media (max-width:1000px){.fame{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ccbox{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
 .ccbox svg text{font-family:var(--font)}
 .ccq{margin-left:auto;width:200px;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:999px;padding:6px 14px;outline:none;font-size:13px}
@@ -428,6 +458,14 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .avatar.lg{width:128px;height:128px;font-size:44px}
   /* lists, tables */
   .lists{grid-template-columns:1fr;gap:12px}
+  .cgrid2{grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .ccard{padding:14px}
+  .fame.rowscroll>*{flex:0 0 38%!important}
+  .famecard .avatar,.famecard img.avatar{width:72px!important;height:72px!important}
+  .cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .cgcard{padding:12px 6px}.cgcard .avatar,.cgcard img.avatar{width:64px!important;height:64px!important}
+  .scopesel{margin-left:0;width:100%;max-width:none;font-size:16px}
+  .mvps{grid-template-columns:1fr}
   .ccbox{padding:12px;margin:0 -4px}
   .ccq{width:100%;margin-left:0;font-size:16px}
   .cclb{grid-template-columns:22px 96px 1fr 34px;gap:8px}
@@ -1059,21 +1097,84 @@ function charRows(list) {
     <td class="hide-m">${spark(s.seasons.filter(se => !se.extra).map(se => c.ratings[se.label] ?? null))}</td>
     <td style="text-align:right">${pill(charScore(c))}</td></tr>`).join("")}</tbody></table>`;
 }
+/* ---------- Characters hub ---------- */
+function charSeasons(s, c) {
+  return s.seasons.filter(se => !se.extra && c.ratings[se.label] != null).map(se => ({label: se.label, v: c.ratings[se.label]}));
+}
+function cRow(x, right, sub) {
+  return `<div class="crow" data-go="${H.char(x.c.id)}">${avatarSm(x.c, 38)}<div class="x"><span>${esc(x.c.name)}</span><small>${esc(sub || x.s.title)}</small></div>${right}</div>`;
+}
+const delta = d => `<span class="delta ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "+" : ""}${fmt(d)}</span>`;
 function pageCharacters() {
-  const showF = view.charShow || "", sort = view.charSort || "best", q = (view.charQ || "").toLowerCase();
-  let list = allChars().filter(x => (!showF || x.s.id === showF) && (!q || x.c.name.toLowerCase().includes(q)));
+  const showF = view.charShow || "", sort = view.charSort || "best", q = (view.charQ || "").toLowerCase(), layout = view.charLayout || "list";
+  const all = allChars(), rated = all.filter(x => charScore(x.c) != null);
+  const pool = showF ? rated.filter(x => x.s.id === showF) : rated;
+  const showsWith = db.shows.filter(s => s.characters.length);
+  const scope = showF ? findShow(showF).title : "all your shows";
+  // per-character season stats
+  const withS = pool.map(x => { const ss = charSeasons(x.s, x.c), v = ss.map(e => e.v); return {...x, ss, n: v.length, first: ss[0], last: ss[ss.length - 1], max: v.length ? Math.max(...v) : null, min: v.length ? Math.min(...v) : null, avg: mean(v)}; });
+  const multi = withS.filter(x => x.n >= 2);
+  const risers = [...multi].sort((a, b) => (b.last.v - b.first.v) - (a.last.v - a.first.v) || b.last.v - a.last.v).filter(x => x.last.v > x.first.v).slice(0, 6);
+  const fallers = [...multi].sort((a, b) => (a.last.v - a.first.v) - (b.last.v - b.first.v) || a.last.v - b.last.v).filter(x => x.last.v < x.first.v).slice(0, 6);
+  const steady = withS.filter(x => x.n >= 3).sort((a, b) => (a.max - a.min) - (b.max - b.min) || b.avg - a.avg || b.n - a.n).slice(0, 6);
+  const coaster = withS.filter(x => x.n >= 3).sort((a, b) => (b.max - b.min) - (a.max - a.min) || b.n - a.n).slice(0, 6);
+  const bestOf = (x, hi) => x.ss.reduce((m, e) => (hi ? e.v > m.v : e.v < m.v) ? e : m, x.ss[0]);
+  const peaks = withS.filter(x => x.n).map(x => ({x, e: bestOf(x, true)})).sort((a, b) => b.e.v - a.e.v || b.x.avg - a.x.avg || b.x.n - a.x.n).slice(0, 8);
+  const lows = withS.filter(x => x.n).map(x => ({x, e: bestOf(x, false)})).sort((a, b) => a.e.v - b.e.v || a.x.avg - b.x.avg).slice(0, 8);
+  const longest = [...withS].sort((a, b) => b.n - a.n || b.avg - a.avg).slice(0, 6);
+  const trophies = pool.map(x => ({x, list: awardsMentioning(x.s.id, x.c.id)})).filter(t => t.list.length).sort((a, b) => b.list.length - a.list.length).slice(0, 8);
+  const fame = [...pool].sort((a, b) => charScore(b.c) - charScore(a.c) || (b.c.overall != null) - (a.c.overall != null) || a.c.name.localeCompare(b.c.name)).slice(0, 10);
+  const mvps = (showF ? [] : showsWith.map(s => { const best = s.characters.filter(c => charScore(c) != null).sort((a, b) => charScore(b) - charScore(a))[0]; return best ? {s, c: best} : null; }).filter(Boolean).sort((a, b) => charScore(b.c) - charScore(a.c)));
+  const scores = pool.map(x => charScore(x.c)), histo = Array.from({length: 10}, (_, i) => scores.filter(v => Math.round(v) === i + 1).length), hmax = Math.max(1, ...histo);
+  const tens = withS.reduce((n, x) => n + x.ss.filter(e => e.v >= 10).length, 0);
+
+  // full ranking (existing list, now with grid option)
+  let list = all.filter(x => (!showF || x.s.id === showF) && (!q || x.c.name.toLowerCase().includes(q)));
   if (view.charRated !== false) list = list.filter(x => charScore(x.c) != null);
   list.sort(sort === "best" ? (a, b) => charScore(b.c) - charScore(a.c) || a.c.name.localeCompare(b.c.name)
     : sort === "worst" ? (a, b) => charScore(a.c) - charScore(b.c) : (a, b) => a.c.name.localeCompare(b.c.name));
-  const showsWith = db.shows.filter(s => s.characters.length);
-  return `<h1>Characters</h1><div class="sub">${allChars().length} characters across ${showsWith.length} shows, ranked by your ratings (overall rating, or the average of their season ratings).</div>
+  const gridHTML = l => `<div class="cgrid">${l.map(x => `<a class="cgcard" href="${H.char(x.c.id)}">${avatarSm(x.c, 84)}<b>${esc(x.c.name)}</b><small>${esc(x.s.title)}</small>${pill(charScore(x.c))}</a>`).join("") || '<div class="empty">No characters.</div>'}</div>`;
+  const card = (title, sub, body) => `<div class="ccard"><h3>${title}</h3>${sub ? `<div class="muted" style="margin:-6px 0 8px">${sub}</div>` : ""}${body || '<div class="muted">Not enough ratings yet.</div>'}</div>`;
+  const arrow = x => `<span class="muted nowrap">${esc(short(x.first.label))} ${fmt(x.first.v)} → ${esc(short(x.last.label))} ${fmt(x.last.v)}</span>`;
+
+  return `<div class="pagehead"><div><h1>Characters</h1><div class="sub" style="margin-bottom:0">Everyone you've rated across ${esc(scope)}.</div></div>
+    <select data-change="charShow" class="scopesel"><option value="">All shows</option>${showsWith.map(s => `<option value="${s.id}" ${s.id === showF ? "selected" : ""}>${esc(s.title)} (${s.characters.length})</option>`).join("")}</select></div>
+  <div class="stats">
+    <div class="stat"><b>${pool.length}</b><span>Characters rated</span></div>
+    <div class="stat"><b>${fmt(mean(scores))}</b><span>Average rating</span></div>
+    <div class="stat"><b>${pool.filter(x => charScore(x.c) >= 8).length}</b><span>Rated 8 or higher</span></div>
+    <div class="stat"><b>${tens}</b><span>Perfect 10 seasons</span></div>
+    <div class="stat"><b>${showF ? withS.reduce((n, x) => n + x.n, 0) : showsWith.length}</b><span>${showF ? "Season ratings" : "Shows with characters"}</span></div>
+  </div>
+
+  <h2 class="sec">Hall of fame</h2>
+  <div class="fame rowscroll">${fame.map((x, i) => `<a class="famecard" href="${H.char(x.c.id)}"><span class="rank">${i + 1}</span>${avatarSm(x.c, 96)}<b>${esc(x.c.name)}</b><small>${esc(x.s.title)}</small>${pill(charScore(x.c))}</a>`).join("")}</div>
+
+  <div class="cgrid2">
+    ${card("Biggest glow-ups", "First season they were rated vs. their last", risers.map(x => cRow(x, delta(x.last.v - x.first.v), x.s.title)).join(""))}
+    ${card("Biggest falls", "Started strong, ended lower", fallers.map(x => cRow(x, delta(x.last.v - x.first.v), x.s.title)).join(""))}
+    ${card("Most consistent", "3+ seasons, smallest gap between best and worst", steady.map(x => cRow(x, `<span class="muted nowrap">${fmt(x.min)}–${fmt(x.max)}</span>${pill(x.avg)}`, `${x.s.title} · ${x.n} seasons`)).join(""))}
+    ${card("Rollercoasters", "3+ seasons, biggest gap between best and worst", coaster.map(x => cRow(x, `<span class="muted nowrap">${fmt(x.min)}–${fmt(x.max)}</span><span class="delta">${fmt(x.max - x.min)}</span>`, `${x.s.title} · ${x.n} seasons`)).join(""))}
+    ${card("Best single seasons", "Each character's best season", peaks.map(p => cRow(p.x, pill(p.e.v), `${p.x.s.title} · ${p.e.label}`)).join(""))}
+    ${card("Low points", "Each character's worst season", lows.map(p => cRow(p.x, pill(p.e.v), `${p.x.s.title} · ${p.e.label}`)).join(""))}
+    ${card("Longest-running", "Most seasons you rated them in", longest.map(x => cRow(x, `<span class="muted nowrap">${x.n} seasons</span>${pill(x.avg)}`, x.s.title)).join(""))}
+    ${card("Trophy cabinet", "Most mentions in your awards and rankings", trophies.map(t => cRow(t.x, `<span class="trophy" title="${esc(t.list.join(" · "))}">🏆 ${t.list.length}</span>`, t.list[0])).join(""))}
+  </div>
+
+  ${mvps.length ? `<h2 class="sec">Show MVPs <span class="r muted" style="color:var(--dim);font-weight:500">your top character in every show</span></h2>
+  <div class="mvps">${mvps.map(m => `<a class="mvp" href="${H.char(m.c.id)}"><div class="mp">${posterHTML(m.s, false)}</div>${avatarSm(m.c, 52)}<div class="x"><b>${esc(m.c.name)}</b><small>${esc(m.s.title)}</small></div>${pill(charScore(m.c))}</a>`).join("")}</div>` : ""}
+
+  <h2 class="sec">How you rate characters</h2>
+  <div class="hist" style="max-width:640px">${histo.map((n, i) => `<div><span>${n}</span><i style="height:${n / hmax * 100}%;background:${col(i + 1)}"></i><span>${i + 1}</span></div>`).join("")}</div>
+
+  <h2 class="sec">Full ranking</h2>
   <div class="filters">
-    <select data-change="charShow"><option value="">All shows</option>${showsWith.map(s => `<option value="${s.id}" ${s.id === showF ? "selected" : ""}>${esc(s.title)} (${s.characters.length})</option>`).join("")}</select>
     <div class="seg">${[["best", "Best"], ["worst", "Worst"], ["name", "A–Z"]].map(([k, l]) => `<a class="${sort === k ? "on" : ""}" data-act="charSort" data-v="${k}">${l}</a>`).join("")}</div>
+    <div class="seg">${[["list", "List"], ["grid", "Portraits"]].map(([k, l]) => `<a class="${layout === k ? "on" : ""}" data-act="charLayout" data-v="${k}">${l}</a>`).join("")}</div>
     <label class="muted"><input type="checkbox" data-change="charRated" ${view.charRated !== false ? "checked" : ""}> rated only</label>
     <input data-input="charQ" placeholder="Find a character…" value="${esc(view.charQ || "")}">
   </div>
-  <div id="charlist">${charRows(list)}</div>`;
+  <div id="charlist">${layout === "grid" ? gridHTML(list) : charRows(list)}</div>`;
 }
 
 /* lists & collections */
@@ -1792,6 +1893,7 @@ document.addEventListener("click", async e => {
     case "epSeason": view.epSeason = {show: id, i: a.dataset.i === "all" ? "all" : parseInt(a.dataset.i)}; render(); break;
     case "moreEps": view.epLimit = (view.epLimit || 150) + 300; render(); break;
     case "charSort": view.charSort = a.dataset.v; render(); break;
+    case "charLayout": view.charLayout = a.dataset.v; render(); break;
     case "dismiss": {
       const v = a.dataset.v;
       db.dismissed = a.checked ? [...new Set([...db.dismissed, v])] : db.dismissed.filter(x => x !== v);
