@@ -309,6 +309,25 @@ a.lcard:hover{border-color:var(--line2)}
 .picks{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .picks img{height:64px;border-radius:8px;cursor:pointer;border:2px solid transparent;flex:none}
 .picks img:hover{border-color:var(--line2)}.picks img.on{border-color:var(--acc2)}
+#tmdbpics{padding:14px 0;border-bottom:1px solid var(--line)}
+.tmdbhead{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:6px}
+.tmdblbl{margin:12px 0 6px;font-size:13px;color:var(--mut)}
+.picks.tall img{height:96px}.picks.wide img{height:78px}
+.tmdbcast{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.tmdbcast figure{margin:0;flex:none;width:72px;text-align:center}
+.tmdbcast img{width:72px;height:96px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}
+.tmdbcast img.on{border-color:var(--acc2)}
+.tmdbcast figcaption{font-size:11.5px;line-height:1.25;margin-top:4px;color:var(--mut)}
+.tmdbcast figcaption b{display:block;color:var(--hi);font-weight:600}
+.tmdbres{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:46vh;overflow-y:auto}
+.tmdbhit{display:flex;gap:12px;padding:8px;border-radius:12px;border:1px solid var(--line);cursor:pointer;color:inherit;align-items:flex-start}
+.tmdbhit:hover{border-color:var(--line2)}.tmdbhit.on{border-color:var(--acc2);background:rgba(45,212,191,.07)}
+.tmdbhit img,.tmdbhit .noimg{flex:none;width:46px;height:69px;border-radius:6px;object-fit:cover;background:var(--bg3)}
+.tmdbhit p{margin:3px 0 0;font-size:13px;color:var(--mut)}
+.tmdbopts label{display:block;margin:6px 0}
+.tmdbbar{height:8px;border-radius:5px;background:var(--bg3);overflow:hidden;margin:10px 0 6px}.tmdbbar i{display:block;height:100%;background:var(--acc2);transition:width .2s}
+.tmdbep{margin:2px 0 10px;font-size:13.5px}.tmdbep summary{cursor:pointer}.tmdbep p{margin:6px 0 0}
+.tmdbattr{font-size:12px;margin-top:14px}
 .cgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
 .ccard{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
 .ccard h3{font-size:17px;font-weight:800;margin-bottom:10px}
@@ -594,6 +613,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 <footer><div class="wrap">
   <span id="savestate">Loading…</span>
   <span style="margin-left:auto"></span>
+  <button class="btn sm" data-act="tmdbOpen" id="tmdbBtn" hidden>TMDB</button>
   <button class="btn sm" data-act="export">Export backup</button>
   <button class="btn sm" data-act="import">Import backup</button>
   <button class="btn sm warn" data-act="reset">Reset to file data</button>
@@ -989,6 +1009,7 @@ function moreSheet() {
     <a href="#year" data-act="close">${icon("diary")}Year in review</a>
     <a href="#compare" data-act="close">${icon("shows")}Compare</a>
     <a href="#" data-act="addShow">${icon("plus")}Add a show</a>
+    ${TMDB.enabled ? `<a href="#" data-act="tmdbOpen">${icon("shows")}TMDB pictures & episodes<span class="dim">${TMDB.key ? "on" : "add key"}</span></a>` : ""}
     ${Sync.enabled ? `<a href="#" data-act="syncDialog">${icon("sync")}${Sync.user ? "Sync" : "Sign in to sync"}<span class="dim">${Sync.user ? esc(Sync.status === "synced" ? "synced" : Sync.status) : ""}</span></a>` : ""}</div>
     <div class="sheetbtns"><button class="btn" data-act="export">Export backup</button><button class="btn" data-act="import">Import backup</button>
 <button class="btn warn" data-act="reset">Reset to file data</button></div>
@@ -1118,7 +1139,7 @@ function pageShow(id, tabArg) {
     <div class="side"><div class="box">
       <div class="lbl">Your rating</div><div class="big">${pill(s.rating, "lg")}<span class="muted">${s.rating == null ? "not rated" : s.ratingSrc === "rankings" ? "from your TV List" : "out of 10"}</span></div>
       <div class="lbl">Episode average</div><div class="big">${pill(eAvg, "lg")}<span class="muted">${nEps} episodes</span></div>
-      <hr><div class="row acts" style="gap:6px"><button class="btn sm pri" data-act="logNext" data-id="${s.id}">✓ Log episode</button><button class="btn sm" data-act="editShow" data-id="${s.id}">Edit show</button><button class="btn sm" data-act="addSeason" data-id="${s.id}">+ Season</button><button class="btn sm" data-act="pics" data-t="show" data-id="${s.id}">Pictures</button><button class="btn sm" data-act="compareWith" data-id="${s.id}">Compare…</button></div>
+      <hr><div class="row acts" style="gap:6px"><button class="btn sm pri" data-act="logNext" data-id="${s.id}">✓ Log episode</button><button class="btn sm" data-act="editShow" data-id="${s.id}">Edit show</button><button class="btn sm" data-act="addSeason" data-id="${s.id}">+ Season</button><button class="btn sm" data-act="pics" data-t="show" data-id="${s.id}">Pictures</button><button class="btn sm" data-act="compareWith" data-id="${s.id}">Compare…</button>${TMDB.ready() ? `<button class="btn sm" data-act="tmdbShow" data-id="${s.id}">TMDB</button>` : ""}</div>
       ${s.sources.length ? `<div class="muted src"><hr>From: ${s.sources.map(esc).join("<br>")}</div>` : ""}
     </div><div class="mtags" style="display:none">${tagsHTML}</div></div>
   </div>
@@ -1898,7 +1919,9 @@ const val = id => document.getElementById(id).value;
 function editShowModal(s) {
   const isNew = !s;
   s = s || {title: "", genres: [], status: "Watching", deepDive: false, year: "", dates: null, rating: null, intro: [], thoughts: []};
+  view.newTmdb = null;
   openModal(`<h2>${isNew ? "Add a show" : "Edit " + esc(s.title)}</h2>
+    ${isNew && TMDB.ready() ? field("Find it on TMDB (fills in the rest)", `<div class="row" style="gap:6px;flex-wrap:nowrap"><input id="f-tnew" placeholder="Show title" autocomplete="off"><button class="btn" data-act="tmdbNewSearch">Search</button></div><div id="tmdbnew"></div>`) : ""}
     ${field("Title", `<input id="f-title" value="${esc(s.title)}">`)}
     <div class="fgrid">
       ${field("Status", `<select id="f-status">${STATUSES.map(x => `<option ${x === s.status ? "selected" : ""}>${x}</option>`).join("")}</select>`)}
@@ -1928,7 +1951,7 @@ function episodeModal(showId, si, n, opts = {}) {
   openModal(`<div class="muted"><a href="${H.show(s.id)}" data-act="close">${esc(s.title)}</a> · ${esc(se.label)} · Episode ${n}</div>
     ${log ? `<div class="row logpick"><select id="f-lsea">${s.seasons.map((x, i) => `<option value="${i}" ${i === si ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select>
       <button class="btn sm" data-act="logStep" data-d="-1" aria-label="Previous episode">−</button><input id="f-lep" type="number" min="1" value="${n}"><button class="btn sm" data-act="logStep" data-d="1" aria-label="Next episode">+</button></div>` : ""}
-    <h2 style="margin-top:4px">${esc(e.t || "Episode " + n)}</h2>
+    <h2 style="margin-top:4px">${esc(e.t || "Episode " + n)}</h2>${TMDB.ready() ? `<div id="tmdbep" class="tmdbep muted"></div>` : ""}
     <div class="field"><label>Rating</label><div class="ratechips">${Array.from({length: 10}, (_, i) => `<a data-act="rateChip" data-v="${i + 1}" style="--c:${col(i + 1)}" class="${!log && e.r === i + 1 ? "on" : ""}">${i + 1}</a>`).join("")}
       <input id="f-er" type="number" min="0" max="10" step="0.5" value="${log ? "" : e.r ?? ""}" placeholder="7.5" aria-label="Exact rating"></div></div>
     <div class="fgrid">${field("Episode title", `<input id="f-et" value="${esc(e.t || "")}">`)}${field("Date watched", `<input id="f-ed" value="${d ? dstr(d) : ""}" placeholder="dd.mm.yyyy">`)}</div>
@@ -2007,6 +2030,7 @@ function saveShow(id) {
     const n = parseInt(val("f-seasons")) || 0;
     for (let i = 1; i <= n; i++) s.seasons.push({label: "Season " + i, key: "season " + i, score: null, scoreSrc: null, text: [], episodes: [], extra: false});
     db.shows.push(s);
+    if (view.newTmdb) { s.tmdb = view.newTmdb; view.newTmdb = null; setTimeout(() => tmdbFill([s], {pics: true, chars: false, eps: true, newShow: true}).then(r => toast(tmdbSummary(r) || "Nothing to add from TMDB")).catch(err => toast(err.message)), 0); }
   }
   s.title = title;
   s.status = val("f-status");
@@ -2108,8 +2132,10 @@ function picturesModal(t, id) {
     ${isShow
       ? sec("poster", "Poster", "The tall cover picture.", s.poster, "tall", true) + sec("banner", "Banner", "The wide picture behind the title." + (!s.banner && s.cast[0] ? " Right now the first cast photo is used." : !s.banner ? " Right now a blurred poster is used." : ""), s.banner, "wide", true)
       : sec("char", "Portrait", "The round picture of the character.", c.image, "round", true) + sec("charbanner", "Banner", "The wide picture at the top of the character page." + (c.banner ? "" : " Right now the show's banner is used."), c.banner, "wide", true)}
+    ${TMDB.ready() ? `<div id="tmdbpics"></div>` : ""}
     <div class="row"><span style="margin-left:auto"></span><button class="btn pri" data-act="close">Done</button></div>`, true);
   view.picsOpen = {t, id};
+  if (TMDB.ready()) tmdbPics(t, id);
 }
 function setImage(kind, id, ref) {
   if (kind === "char") findChar(id)[1].image = ref;
@@ -2144,6 +2170,278 @@ document.getElementById("imgfile").addEventListener("change", async e => {
     setImage(pendingImg.kind, pendingImg.id, key); toast("Picture saved");
   } catch (err) { toast("Couldn't read that picture"); }
 });
+
+
+/* ---------------- TMDB: posters, banners, cast photos and episode titles ----------------
+   Only in the GitHub version: hosted Claude pages can't reach other websites.
+   The key is typed into the app (never put into the public code) and synced with your account. */
+const TMDB_LS = "series-diary-tmdb-key", TMDB_IMG = "https://image.tmdb.org/t/p/";
+const TMDB = {
+  cache: {},
+  get enabled() { return servedFromWeb() || !!window.__tmdbTest; },
+  get key() { let k = db && db.tmdbKey; if (!k) try { k = localStorage.getItem(TMDB_LS); } catch (e) {} return (k || "").trim(); },
+  ready() { return this.enabled && !!this.key; },
+  async get(path, params = {}, key) {
+    key = key || this.key; if (!key) throw new Error("Add your TMDB key first");
+    const u = new URL("https://api.themoviedb.org/3" + path);
+    for (const [k, v] of Object.entries(params)) if (v != null && v !== "") u.searchParams.set(k, v);
+    const headers = {accept: "application/json"};
+    if (/^eyJ/.test(key)) headers.Authorization = "Bearer " + key; else u.searchParams.set("api_key", key);
+    const ck = key.slice(-6) + u.pathname + u.search;
+    if (this.cache[ck]) return this.cache[ck];
+    let r;
+    for (let tries = 0; ; tries++) {
+      try { r = await fetch(u, {headers}); } catch (e) { throw new Error("Couldn't reach TMDB — are you online?"); }
+      if (r.status === 429 && tries < 3) { await new Promise(res => setTimeout(res, 1200 * (tries + 1))); continue; }
+      break;
+    }
+    if (r.status === 401) throw new Error("TMDB didn't accept the key");
+    if (!r.ok) throw new Error("TMDB answered " + r.status);
+    return (this.cache[ck] = await r.json());
+  },
+  img: (p, size) => p ? TMDB_IMG + size + p : null,
+  mine: ref => typeof ref === "string" && ref.startsWith(TMDB_IMG)
+};
+const seasonNum = se => { if (se.extra) return null; const m = /^season\s*(\d+)$/i.exec(String(se.label || "").trim()); return m ? +m[1] : null; };
+const tmdbNorm = t => slug(String(t).replace(/&/g, "and")).replace(/^the-/, "");
+async function tmdbFindShow(s) {
+  if (s.tmdb) return s.tmdb;
+  const res = await TMDB.get("/search/tv", {query: s.title});
+  const n = tmdbNorm(s.title), list = res.results || [];
+  const hit = list.find(r => tmdbNorm(r.name) === n || tmdbNorm(r.original_name) === n) || list[0];
+  if (!hit) return null;
+  s.tmdb = hit.id; save();
+  return hit.id;
+}
+/* which actor played this character: compare the character's names with the credited roles */
+function tmdbMatchCast(cast, c) {
+  const words = t => String(t).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)|["“”]/g, " ").split(/[^a-z0-9']+/).filter(w => w.length > 1 && !["the", "of", "mr", "mrs", "dr", "and"].includes(w));
+  const mine = [c.name, ...(c.aliases || [])].map(words).filter(w => w.length);
+  let best = null;
+  for (const p of cast) for (const role of (p.roles || [{character: p.character, episode_count: p.total_episode_count}])) {
+    for (const part of String(role.character || "").split(/\s*\/\s*/)) {
+      const rw = words(part); if (!rw.length) continue;
+      let sc = 0;
+      for (const w of mine) {
+        if (w.join(" ") === rw.join(" ")) sc = Math.max(sc, 4);
+        else if (w[0] === rw[0] && (w.length === 1 || rw.length === 1 || w[w.length - 1] === rw[rw.length - 1])) sc = Math.max(sc, 3);
+        else if (w.every(x => rw.includes(x))) sc = Math.max(sc, 2);
+        else if (w.length === 1 && rw.includes(w[0])) sc = Math.max(sc, 2);
+      }
+      if (!sc) continue;
+      const eps = role.episode_count || p.total_episode_count || 0;
+      if (!best || sc > best.sc || (sc === best.sc && eps > best.eps)) best = {sc, eps, p, role: part};
+    }
+  }
+  return best && best.sc >= 2 ? best : null;
+}
+function tmdbSummary(r) {
+  const bits = [];
+  if (r.posters) bits.push(r.posters + " poster" + (r.posters > 1 ? "s" : ""));
+  if (r.banners) bits.push(r.banners + " banner" + (r.banners > 1 ? "s" : ""));
+  if (r.chars) bits.push(r.chars + " character portrait" + (r.chars > 1 ? "s" : ""));
+  if (r.titles) bits.push(r.titles + " episode title" + (r.titles > 1 ? "s" : ""));
+  if (r.eps) bits.push(r.eps + " missing episode" + (r.eps > 1 ? "s" : ""));
+  return bits.length ? "Added " + bits.join(", ") : "";
+}
+/* fills only what's missing — your own pictures, titles and ratings are never replaced */
+async function tmdbFill(shows, o, progress) {
+  const out = {posters: 0, banners: 0, chars: 0, titles: 0, eps: 0, missed: []};
+  const today = todayIso(); let done = 0;
+  const one = async s => {
+    try {
+      const id = await tmdbFindShow(s);
+      if (!id) { out.missed.push(s.title); return; }
+      const det = await TMDB.get(`/tv/${id}`);
+      if (o.pics) {
+        if (!s.poster && det.poster_path) { s.poster = TMDB.img(det.poster_path, "w500"); out.posters++; }
+        if (!s.banner && det.backdrop_path) { s.banner = TMDB.img(det.backdrop_path, "w1280"); out.banners++; }
+      }
+      if (o.chars && s.characters.some(c => !c.image)) {
+        const cr = await TMDB.get(`/tv/${id}/aggregate_credits`);
+        for (const c of s.characters) if (!c.image) {
+          const m = tmdbMatchCast(cr.cast || [], c);
+          if (m && m.p.profile_path) { c.image = TMDB.img(m.p.profile_path, "w342"); out.chars++; }
+        }
+      }
+      if (o.eps) for (const se of s.seasons) {
+        const num = seasonNum(se); if (num == null) continue;
+        if (!o.newShow && !se.episodes.length) continue;               // seasons you only rated as a whole stay that way
+        const info = (det.seasons || []).find(x => x.season_number === num); if (!info) continue;
+        if (!o.newShow && se.episodes.every(e => e.t) && se.episodes.length >= info.episode_count) continue;
+        const sd = await TMDB.get(`/tv/${id}/season/${num}`);
+        for (const te of sd.episodes || []) {
+          if (!te.air_date || te.air_date > today) continue;
+          let e = se.episodes.find(x => x.n === te.episode_number);
+          if (!e) { e = {n: te.episode_number, r: null}; se.episodes.push(e); out.eps++; }
+          if (!e.t && te.name && !/^episode\s*\d+$/i.test(te.name)) { e.t = te.name; out.titles++; }
+        }
+        se.episodes.sort((a, b) => a.n - b.n);
+      }
+    } catch (e) {
+      if (/key|online/.test(e.message)) throw e;
+      out.missed.push(s.title);
+    } finally { done++; if (progress) progress(done, shows.length, s); }
+  };
+  const queue = [...shows];
+  await Promise.all(Array.from({length: Math.min(3, queue.length)}, async () => { while (queue.length) await one(queue.shift()); }));
+  save(); render();
+  return out;
+}
+function tmdbModal() {
+  const k = TMDB.key, missing = allChars().filter(x => !x.c.image).length;
+  openModal(`<h2>TMDB</h2>
+    <p class="muted">With a TMDB key the app can fetch posters, banners, photos of the actors for your characters, and episode titles. The key stays in your app${Sync.user ? " and your synced account" : ""} — it is never put into the public code.</p>
+    ${field("API key (or API read access token)", `<input id="f-tmdb" type="password" value="${esc(k)}" autocomplete="off" spellcheck="false" placeholder="Paste it from themoviedb.org → Settings → API">`)}
+    <div class="row" style="gap:8px"><button class="btn pri" data-act="tmdbSave">${k ? "Save & test" : "Save"}</button>${k ? `<button class="btn warn" data-act="tmdbForget">Remove key</button>` : ""}<span id="tmdbmsg" class="muted"></span></div>
+    ${k ? `<hr><h3 style="margin:0 0 6px">Fill the gaps</h3>
+      <p class="muted" style="margin-top:0">Looks up all ${db.shows.length} shows and only adds what's missing. Your own pictures, titles and ratings stay as they are. A wrong match can be fixed on the show's page → TMDB.</p>
+      <div class="tmdbopts">
+        <label><input type="checkbox" id="f-tp" checked> Posters and banners</label>
+        <label><input type="checkbox" id="f-tc" checked> Character portraits <span class="muted">(${missing} characters have none)</span></label>
+        <label><input type="checkbox" id="f-te" checked> Episode titles and missing episodes <span class="muted">(only seasons you rate episode by episode)</span></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" data-act="tmdbFillAll" id="tmdbgo">Fill the gaps</button></div><div id="tmdbprog"></div>` : ""}
+    <p class="muted tmdbattr">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    <div class="row"><span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button></div>`);
+}
+async function tmdbSaveKey() {
+  const k = val("f-tmdb").trim(), msg = document.getElementById("tmdbmsg");
+  if (!k) { toast("Paste your key first"); return; }
+  msg.textContent = "Checking…";
+  try { await TMDB.get("/configuration", {}, k); }
+  catch (e) { msg.textContent = e.message; return; }
+  db.tmdbKey = k; try { localStorage.setItem(TMDB_LS, k); } catch (e) {}
+  save(); render(); tmdbModal(); toast("TMDB is connected");
+}
+function tmdbProgress(done, total, s) {
+  const box = document.getElementById("tmdbprog"); if (!box) return;
+  box.innerHTML = `<div class="tmdbbar"><i style="width:${Math.round(done / total * 100)}%"></i></div><div class="muted">${done} of ${total} · ${esc(s.title)}</div>`;
+}
+async function tmdbFillAll() {
+  const o = {pics: document.getElementById("f-tp").checked, chars: document.getElementById("f-tc").checked, eps: document.getElementById("f-te").checked};
+  const go = document.getElementById("tmdbgo"); if (go) go.disabled = true;
+  try {
+    const r = await tmdbFill(db.shows, o, tmdbProgress);
+    const box = document.getElementById("tmdbprog");
+    if (box) box.innerHTML = `<p><b>${esc(tmdbSummary(r) || "Nothing was missing")}.</b></p>${r.missed.length ? `<p class="muted">Not found on TMDB: ${r.missed.map(esc).join(", ")}</p>` : ""}`;
+  } catch (e) { toast(e.message); }
+  if (go) go.disabled = false;
+}
+const tmdbYear = r => (r.first_air_date || "").slice(0, 4);
+function tmdbHits(list, act, cur, extra = "", tag = "linked") {
+  if (!list.length) return `<p class="muted">Nothing found — try another spelling.</p>`;
+  return `<div class="tmdbres">${list.slice(0, 12).map(r => `<a class="tmdbhit ${r.id === cur ? "on" : ""}" data-act="${act}" data-tid="${r.id}" ${extra}>
+    ${r.poster_path ? `<img src="${TMDB.img(r.poster_path, "w92")}" alt="" loading="lazy">` : `<span class="noimg"></span>`}
+    <div><b>${esc(r.name)}</b> <span class="muted">${esc(tmdbYear(r))}</span>${r.id === cur ? ` <span class="pill" style="background:var(--acc2);color:#062">${tag}</span>` : ""}
+    <p>${esc((r.overview || "").slice(0, 150))}${(r.overview || "").length > 150 ? "…" : ""}</p></div></a>`).join("")}</div>`;
+}
+async function tmdbShowModal(id, query) {
+  const s = findShow(id);
+  openModal(`<h2>${esc(s.title)} on TMDB</h2>
+    <p class="muted" style="margin-top:0">Pick the right show. Pictures that came from TMDB are swapped for the new match; your own stay.</p>
+    <div class="row" style="gap:6px;flex-wrap:nowrap"><input id="f-tq" value="${esc(query ?? s.title)}" autocomplete="off"><button class="btn" data-act="tmdbSearch" data-id="${s.id}">Search</button></div>
+    <div id="tmdbres"><p class="muted">Searching…</p></div>
+    <div class="row"><button class="btn pri" data-act="tmdbFillOne" data-id="${s.id}" id="tmdbone">Fill the gaps for this show</button><span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button></div>
+    <div id="tmdbprog"></div>
+    <p class="muted tmdbattr">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`, true);
+  const inp = document.getElementById("f-tq");
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tmdbShowModal(id, inp.value); } });
+  const box = document.getElementById("tmdbres");
+  try {
+    if (query == null && !s.tmdb) await tmdbFindShow(s);
+    const res = await TMDB.get("/search/tv", {query: query ?? s.title});
+    let list = res.results || [];
+    if (s.tmdb && !list.some(r => r.id === s.tmdb)) { try { const d = await TMDB.get(`/tv/${s.tmdb}`); list = [d, ...list]; } catch (e) {} }
+    if (box.isConnected) box.innerHTML = tmdbHits(list, "tmdbLink", s.tmdb, `data-id="${esc(s.id)}"`);
+  } catch (e) { if (box.isConnected) box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+async function tmdbLink(id, tid) {
+  const s = findShow(id);
+  if (s.tmdb !== tid) {
+    if (TMDB.mine(s.poster)) s.poster = null;
+    if (TMDB.mine(s.banner)) s.banner = null;
+    for (const c of s.characters) { if (TMDB.mine(c.image)) c.image = null; if (TMDB.mine(c.banner)) c.banner = null; }
+    s.tmdb = tid; save();
+  }
+  await tmdbShowModal(id, val("f-tq") || undefined);
+  await tmdbFillOne(id);
+}
+async function tmdbFillOne(id) {
+  const s = findShow(id), b = document.getElementById("tmdbone"); if (b) b.disabled = true;
+  try {
+    const r = await tmdbFill([s], {pics: true, chars: true, eps: true}, tmdbProgress);
+    const box = document.getElementById("tmdbprog");
+    if (box) box.innerHTML = `<p><b>${esc(tmdbSummary(r) || "Nothing was missing")}.</b></p>`;
+  } catch (e) { toast(e.message); }
+  if (b) b.disabled = false;
+}
+/* the TMDB part of the Pictures window */
+async function tmdbPics(t, id) {
+  const box = document.getElementById("tmdbpics"); if (!box) return;
+  const isShow = t === "show", s = isShow ? findShow(id) : findChar(id)[0], c = isShow ? null : findChar(id)[1];
+  box.innerHTML = `<b>From TMDB</b> <span class="muted">· loading…</span>`;
+  const lbl = x => `<div class="tmdblbl">${x}</div>`;
+  const row = (kind, list, small, big, shape, cur) => list.length ? `<div class="picks ${shape}">${list.map(p => { const ref = TMDB.img(p.file_path, big);
+    return `<img src="${TMDB.img(p.file_path, small)}" alt="" loading="lazy" data-act="pickExisting" data-kind="${kind}" data-id="${esc(id)}" data-ref="${esc(ref)}" class="${ref === cur ? "on" : ""}">`; }).join("")}</div>` : `<div class="muted">None on TMDB.</div>`;
+  try {
+    const tid = await tmdbFindShow(s);
+    if (!tid) { if (box.isConnected) box.innerHTML = `<b>From TMDB</b> <span class="muted">· couldn't find ${esc(s.title)} — <a href="#" data-act="tmdbShow" data-id="${esc(s.id)}">search for it</a></span>`; return; }
+    const [det, im] = await Promise.all([TMDB.get(`/tv/${tid}`), TMDB.get(`/tv/${tid}/images`, {include_image_language: "en,null"})]);
+    let html = `<div class="tmdbhead"><b>From TMDB</b><span class="muted">· ${esc(det.name)} ${esc(tmdbYear(det))} · <a href="#" data-act="tmdbShow" data-id="${esc(s.id)}">wrong show?</a></span></div>`;
+    const backs = (im.backdrops || []).slice(0, 24);
+    if (isShow) html += lbl("Posters") + row("poster", (im.posters || []).slice(0, 24), "w154", "w500", "tall", s.poster) + lbl("Banners") + row("banner", backs, "w300", "w1280", "wide", s.banner);
+    else {
+      const cr = await TMDB.get(`/tv/${tid}/aggregate_credits`), m = tmdbMatchCast(cr.cast || [], c);
+      if (m) { const pi = await TMDB.get(`/person/${m.p.id}/images`); html += lbl(`${esc(m.p.name)} as ${esc(m.role)}`) + row("char", (pi.profiles || []).slice(0, 16), "w185", "w342", "tall", c.image); }
+      const cast = (cr.cast || []).filter(p => p.profile_path).slice(0, 40);
+      if (cast.length) html += lbl(m ? "Someone else? The whole cast:" : "Who plays " + esc(c.name) + "? Pick from the cast:") + `<div class="tmdbcast">${cast.map(p => { const ref = TMDB.img(p.profile_path, "w342"), role = ((p.roles || [])[0] || {}).character || p.character || "";
+        return `<figure><img src="${TMDB.img(p.profile_path, "w185")}" alt="" loading="lazy" data-act="pickExisting" data-kind="char" data-id="${esc(id)}" data-ref="${esc(ref)}" class="${ref === c.image ? "on" : ""}"><figcaption><b>${esc(role.split("/")[0])}</b>${esc(p.name)}</figcaption></figure>`; }).join("")}</div>`;
+      html += lbl("Banners") + row("charbanner", backs, "w300", "w1280", "wide", c.banner);
+    }
+    if (box.isConnected) box.innerHTML = html;
+  } catch (e) { if (box.isConnected) box.innerHTML = `<b>From TMDB</b> <span class="muted">· ${esc(e.message)}</span>`; }
+}
+/* episode window: fill in the title and offer the TMDB summary (folded away — spoilers) */
+async function tmdbEp(showId, si, n) {
+  const box = document.getElementById("tmdbep"); if (!box) return;
+  const s = findShow(showId), se = s && s.seasons[si], num = se && seasonNum(se); if (num == null) return;
+  try {
+    const tid = await tmdbFindShow(s); if (!tid) return;
+    const sd = await TMDB.get(`/tv/${tid}/season/${num}`);
+    const te = (sd.episodes || []).find(x => x.episode_number === n);
+    if (!te || !box.isConnected) return;
+    const t = document.getElementById("f-et");
+    if (t && !t.value.trim() && te.name && !/^episode\s*\d+$/i.test(te.name)) {
+      t.value = te.name;
+      const h = box.previousElementSibling; if (h && h.tagName === "H2") h.textContent = te.name;
+    }
+    const aired = te.air_date ? "Aired " + dstr(isoToDate(te.air_date)) : "";
+    box.innerHTML = aired + (te.overview ? `${aired ? " · " : ""}<details><summary>What happens (spoilers)</summary><p>${esc(te.overview)}</p></details>` : "");
+  } catch (e) {}
+}
+/* add a show: search TMDB and fill the form */
+async function tmdbNewSearch() {
+  const qv = val("f-tnew").trim(), box = document.getElementById("tmdbnew"); if (!qv || !box) return;
+  box.innerHTML = `<p class="muted">Searching…</p>`;
+  try { const res = await TMDB.get("/search/tv", {query: qv}); view.tmdbNewList = res.results || []; if (box.isConnected) box.innerHTML = tmdbHits(view.tmdbNewList, "tmdbNewPick", view.newTmdb, "", "picked"); }
+  catch (e) { box.innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+const TMDB_GENRES = {"Sci-Fi & Fantasy": ["Sci-Fi", "Fantasy"], "Action & Adventure": ["Action", "Adventure"], "War & Politics": ["War", "Politics"]};
+async function tmdbNewPick(tid) {
+  try {
+    const d = await TMDB.get(`/tv/${tid}`);
+    view.newTmdb = tid;
+    const set = (i, v) => { const el = document.getElementById(i); if (el) el.value = v; };
+    set("f-title", d.name);
+    set("f-genres", [...new Set((d.genres || []).flatMap(g => TMDB_GENRES[g.name] || [g.name]))].join(", "));
+    set("f-seasons", (d.seasons || []).filter(x => x.season_number > 0 && x.episode_count > 0).length || 1);
+    if (/ended|canceled/i.test(d.status || "") && d.last_air_date) set("f-year", d.last_air_date.slice(0, 4));
+    const box = document.getElementById("tmdbnew");
+    if (box) box.innerHTML = tmdbHits(view.tmdbNewList || [d], "tmdbNewPick", tid, "", "picked") + `<p class="muted">Poster, banner and episode titles are added when you save.</p>`;
+  } catch (e) { toast(e.message); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "f-tnew") { e.preventDefault(); tmdbNewSearch(); } });
 
 /* ---------------- search ---------------- */
 const q = document.getElementById("q"), sres = document.getElementById("sres");
@@ -2253,6 +2551,16 @@ document.addEventListener("click", async e => {
       break;
     case "setImg": picturesModal(a.dataset.kind === "char" ? "char" : "show", id); break;
     case "pics": picturesModal(a.dataset.t, id); break;
+    case "tmdbOpen": tmdbModal(); break;
+    case "tmdbSave": tmdbSaveKey(); break;
+    case "tmdbForget": db.tmdbKey = null; try { localStorage.removeItem(TMDB_LS); } catch (err) {} save(); render(); tmdbModal(); toast("TMDB key removed"); break;
+    case "tmdbFillAll": tmdbFillAll(); break;
+    case "tmdbShow": tmdbShowModal(id); break;
+    case "tmdbSearch": tmdbShowModal(id, val("f-tq")); break;
+    case "tmdbLink": tmdbLink(id, +a.dataset.tid); break;
+    case "tmdbFillOne": tmdbFillOne(id); break;
+    case "tmdbNewSearch": tmdbNewSearch(); break;
+    case "tmdbNewPick": tmdbNewPick(+a.dataset.tid); break;
     case "pickExisting": setImage(a.dataset.kind, id, a.dataset.ref); toast("Picture set"); break;
     case "pickFile": pendingImg = {kind: a.dataset.kind, id}; document.getElementById("imgfile").click(); break;
     case "saveUrl": { const inp = document.querySelector(`.picurl[data-kind="${a.dataset.kind}"]`); const u = (inp ? inp.value : "").trim(); if (!/^https?:\/\//.test(u) && !u.startsWith("data:image")) { toast("That doesn't look like an image link"); break; } setImage(a.dataset.kind, id, u); break; }
@@ -2343,7 +2651,7 @@ function stable(v) {
 }
 function dbToRows(d) {
   const m = {};
-  m[SYNC_PREFIX + "state"] = {order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed || [], awards: d.awards, rankings: d.rankings, seedVersion: d.seedVersion};
+  m[SYNC_PREFIX + "state"] = {order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed || [], awards: d.awards, rankings: d.rankings, seedVersion: d.seedVersion, tmdbKey: d.tmdbKey || null};
   for (const s of d.shows) m[SYNC_PREFIX + "show:" + s.id] = {show: s};
   return m;
 }
@@ -2357,7 +2665,7 @@ function rowsToDb(map, base) {
   const order = st && Array.isArray(st.order) ? st.order : Object.keys(byId);
   d.shows = order.map(id => byId[id] || seedById[id]).filter(Boolean);
   for (const id of Object.keys(byId)) if (!order.includes(id)) d.shows.push(byId[id]);
-  if (st) { if (st.collections) d.collections = st.collections; if (st.dismissed) d.dismissed = st.dismissed; if (st.awards) d.awards = st.awards; if (st.rankings) d.rankings = st.rankings; d.seedVersion = st.seedVersion || "remote"; }
+  if (st) { if (st.collections) d.collections = st.collections; if (st.dismissed) d.dismissed = st.dismissed; if (st.awards) d.awards = st.awards; if (st.rankings) d.rankings = st.rankings; if (st.tmdbKey) d.tmdbKey = st.tmdbKey; d.seedVersion = st.seedVersion || "remote"; }
   migrate(d);
   d.updated = new Date().toISOString();
   return d;
@@ -2524,6 +2832,8 @@ async function doInstall() {
   if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; showInstall(!(r && r.outcome === "accepted")); }
   else installHelp();
 }
+if (TMDB.enabled) document.getElementById("tmdbBtn").hidden = false;
+{ const plainEp = episodeModal; episodeModal = function (showId, si, n, opts) { plainEp(showId, si, n, opts); if (TMDB.ready()) tmdbEp(showId, si, n); }; }
 if (servedFromWeb()) {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(err => console.warn("offline helper not registered", err));
   // Always offer the button on the website; it installs directly where the browser allows it, otherwise shows the steps.

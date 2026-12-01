@@ -31,6 +31,8 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Best of** – each show's top and bottom 10 episodes, kept up to date from your ratings
 - **Year in review** – your year in numbers, month by month, best and worst episodes, characters of the year
 - **Compare** – two shows or two characters head to head, season by season
+- **TMDB** – with your own TMDB key (entered in the app under More → TMDB, never stored in this repo): fill missing posters, banners, character portraits (matched to the actor) and episode titles; browse TMDB pictures in the Pictures window; search TMDB when adding a show. Only works in this GitHub version — Claude-hosted pages can't reach other sites.
+  *This product uses the TMDB API but is not endorsed or certified by TMDB.*
 
 Everything can be edited in the app (add shows, seasons, episodes, characters, awards, pictures).
 
