@@ -18,7 +18,7 @@
 <style>
 /* Series Diary — modern dark theme with a phone layout (bottom tab bar, bottom sheets). */
 :root{
-  --bg:#0c0f13; --bg2:#141920; --bg3:#1b222b; --bg4:#252e39; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+  --bg:#0c0f13; --bg2:rgba(22,28,37,.78); --bg3:#1b222b; --bg4:#252e39; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
   --txt:#c9d2dc; --dim:#8492a2; --hi:#f4f7fa; --acc:#f6a944; --acc2:#36c6ad; --bad:#e5615c;
   --r:16px; --r-sm:10px;
   --font:"Inter",system-ui,-apple-system,"Segoe UI Variable","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -30,7 +30,24 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 html,body{margin:0;color:var(--txt);font:15px/1.6 var(--font)}
-body{background:radial-gradient(900px 520px at 8% -8%,rgba(54,198,173,.10),transparent 70%),radial-gradient(800px 480px at 100% -6%,rgba(246,169,68,.08),transparent 70%),var(--bg) no-repeat;background-color:var(--bg);overflow-x:clip;-webkit-font-smoothing:antialiased}
+html{background:var(--bg)}
+body{background:transparent;overflow-x:clip;-webkit-font-smoothing:antialiased;position:relative}
+/* living background: soft colour glows + faint grid + film grain, fixed behind everything */
+body::before{content:"";position:fixed;inset:-10vmax;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(38vmax 30vmax at 12% 6%,rgba(54,198,173,.34),transparent 70%),
+    radial-gradient(34vmax 28vmax at 92% 4%,rgba(246,169,68,.26),transparent 70%),
+    radial-gradient(42vmax 34vmax at 78% 78%,rgba(124,92,255,.26),transparent 70%),
+    radial-gradient(36vmax 30vmax at 6% 92%,rgba(233,84,120,.18),transparent 70%),
+    linear-gradient(180deg,#0f141b 0%,#0c0f14 55%,#0b0d12 100%);
+  animation:drift 38s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:180px 180px,56px 56px,56px 56px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 60%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 60%,rgba(0,0,0,.35) 100%)}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-2vmax,1.5vmax,0) scale(1.04)}100%{transform:translate3d(1.5vmax,-1vmax,0) scale(1.02)}}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 img{display:block}
@@ -51,7 +68,7 @@ nav.main a .dim{font-weight:500}
 .search input{width:240px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:8px 16px 8px 36px;outline:none;transition:border-color .15s,background .15s;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238492a2' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px 50%}
 .search input:focus{border-color:var(--acc2);background-color:rgba(255,255,255,.09)}
-.sres{position:absolute;right:0;top:46px;width:360px;background:var(--bg2);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);max-height:70vh;overflow:auto;display:none;padding:6px}
+.sres{position:absolute;right:0;top:46px;width:360px;background:#151b23;border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);max-height:70vh;overflow:auto;display:none;padding:6px}
 .sres.open{display:block}
 .sres a{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:10px}
 .sres a:hover,.sres a.sel{background:var(--bg3)}
@@ -116,7 +133,7 @@ a.tag:hover{border-color:var(--acc2);color:var(--hi)}
 .filters select,.filters input[type=text],.filters input:not([type]),.field input,.field select,.field textarea{background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:var(--r-sm);padding:8px 12px;outline:none;transition:border-color .15s}
 .filters select{border-radius:999px;padding:8px 14px}
 .filters input:not([type]){border-radius:999px;padding:8px 14px}
-select option{background:var(--bg2)}
+select option{background:#151b23}
 .field input:focus,.field textarea:focus,.field select:focus,.filters input:focus,.filters select:focus{border-color:var(--acc2)}
 input[type=checkbox]{accent-color:var(--acc2);width:16px;height:16px;vertical-align:-3px}
 .seg{display:inline-flex;background:var(--bg2);border-radius:999px;padding:4px;border:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
@@ -218,6 +235,24 @@ a.lcard:hover{border-color:var(--line2)}
 .award .first{font-family:var(--display);font-weight:800;font-size:18px;color:var(--hi);line-height:1.25;letter-spacing:-.01em}
 .award ol{margin:6px 0 0;padding-left:22px;color:var(--txt);font-size:13.5px}
 .award ol li::marker{color:var(--dim)}
+.award.click{cursor:pointer;transition:border-color .15s,transform .15s}
+@media (hover:hover){.award.click:hover{border-color:rgba(246,169,68,.45);transform:translateY(-2px)}}
+.awlist{display:flex;flex-direction:column;gap:6px}
+.awitem{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+a.awitem:hover{border-color:var(--line2);background:rgba(255,255,255,.06)}
+.awitem.win{background:linear-gradient(135deg,rgba(246,169,68,.16),rgba(246,169,68,.04));border-color:rgba(246,169,68,.35)}
+.awitem .place,.awrow .place{font-family:var(--display);font-weight:800;color:var(--dim);width:22px;text-align:center;flex:none}
+.awitem.win .place{color:var(--acc)}
+.awitem .t{flex:1;color:var(--hi);font-weight:600}
+.awitem .t small{display:block;color:var(--acc);font-size:11.5px;font-weight:700}
+.awitem.win .t{font-family:var(--display);font-size:17px;font-weight:800}
+.awitem .go{color:var(--dim);font-size:22px}
+.awrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.awrow .awtext{flex:2 1 220px}
+.awrow .awshow{flex:1 1 160px;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:var(--r-sm);padding:8px 10px}
+.awrow .awbtns{display:flex;gap:4px}
+.awrow .awbtns .btn{padding:6px 10px}
+.note{background:rgba(246,169,68,.08);border:1px solid rgba(246,169,68,.3);color:#f7d9a8;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:18px}
 .diary .yr{font-family:var(--display);font-weight:800;font-size:28px;color:var(--hi);margin:34px 0 10px;letter-spacing:-.02em}
 .diary td.mo{width:62px;text-align:center}
 .diary td.mo .cal{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:3px 0 4px;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--dim)}
@@ -229,8 +264,8 @@ a.lcard:hover{border-color:var(--line2)}
 .erev .en{font-family:var(--display);font-weight:800;color:var(--dim);font-size:14px;padding-top:2px}
 .erev .prose p{margin:5px 0 6px;font-size:14.5px}
 .clampbox{max-height:9.6em;overflow:hidden;position:relative}
-.clampbox.more::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.6em;background:linear-gradient(transparent,var(--bg))}
-.season .clampbox.more::after{background:linear-gradient(transparent,var(--bg2))}
+.clampbox.more::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.6em;background:linear-gradient(transparent,#0e1217)}
+.season .clampbox.more::after{background:linear-gradient(transparent,#161c25)}
 .linkish{color:var(--acc2);cursor:pointer;font-size:13px;font-weight:600}
 .checks li{margin:8px 0;display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .checks li.done{opacity:.45;text-decoration:line-through}
@@ -243,7 +278,7 @@ svg.chart text{fill:var(--dim);font-size:11px;font-family:var(--font)}
 /* modal → bottom sheet on phones */
 .modal{position:fixed;inset:0;background:rgba(4,6,8,.66);backdrop-filter:blur(4px);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:48px 16px;overflow:auto}
 .modal.open{display:flex;animation:fade .18s ease}
-.modal .dlg{background:var(--bg2);border:1px solid var(--line2);border-radius:20px;width:100%;max-width:640px;padding:24px 26px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:rise .22s cubic-bezier(.2,.8,.2,1)}
+.modal .dlg{background:#141a22;border:1px solid var(--line2);border-radius:20px;width:100%;max-width:640px;padding:24px 26px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:rise .22s cubic-bezier(.2,.8,.2,1)}
 .modal .dlg.wide{max-width:880px}
 .modal h2{font-size:24px;font-weight:800;margin-bottom:16px}
 @keyframes fade{from{opacity:0}}
@@ -357,6 +392,10 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .avatar.lg{width:128px;height:128px;font-size:44px}
   /* lists, tables */
   .lists{grid-template-columns:1fr;gap:12px}
+  .awrow{gap:6px 8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+  .awrow .awtext{flex:1 1 calc(100% - 34px);font-size:16px}
+  .awrow .awshow{flex:1 1 0;font-size:15px;margin-left:30px}
+  .awrow .awbtns .btn{width:38px;height:38px;padding:0}
   .lcard,.award{padding:14px}
   table.lst td{padding:8px 5px;font-size:13.5px}
   table.lst .n{width:26px;font-size:15px}
@@ -375,7 +414,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .fgrid{grid-template-columns:1fr}
   .fgrid .fgrid{grid-template-columns:1fr 1fr}
   .epedit{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
-  .modal .dlg .row:last-of-type{position:sticky;bottom:calc(-18px - var(--safe-b));background:var(--bg2);padding:10px 0 4px;margin-top:4px}
+  .modal .dlg .row:last-of-type{position:sticky;bottom:calc(-18px - var(--safe-b));background:#141a22;padding:10px 0 4px;margin-top:4px}
   .btn{padding:10px 16px}
   .btn.sm{padding:7px 12px}
 }
@@ -461,7 +500,7 @@ async function cloudInit() {
     return docs;
   } catch (e) { console.warn("account storage unavailable", e); return null; }
 }
-const metaOf = d => JSON.stringify({order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed, seedVersion: d.seedVersion});
+const metaOf = d => JSON.stringify({order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed, awards: d.awards, seedVersion: d.seedVersion});
 function cloudBaseline(d, docs) {
   cloud.saved = {}; cloud.docs = new Set(); cloud.imgs = new Set();
   d.shows.forEach(s => { cloud.saved[s.id] = JSON.stringify(s); });
@@ -474,6 +513,7 @@ function dbFromCloud(docs) {
   const seedById = Object.fromEntries(d.shows.map(s => [s.id, s]));
   d.shows = (meta.order || []).map(id => docs["show~" + id] ? docs["show~" + id].s : seedById[id]).filter(Boolean);
   if (meta.collections) d.collections = meta.collections;
+  if (meta.awards) d.awards = meta.awards;
   d.dismissed = meta.dismissed || [];
   d.updated = meta.updated || null;
   for (const [k, v] of Object.entries(docs)) if (k.startsWith("img~") && v && v.d) d.userImages[k.slice(4)] = v.d;
@@ -1027,24 +1067,98 @@ function awardsMentioning(showId, charId) {
   });
   return out;
 }
+const ALIASES = SEED.aliases || {};
+function showIdFor(name) {
+  const k = String(name || "").toLowerCase().replace(/\s+/g, " ").trim().replace(/:\s*season.*$/, "").trim();
+  if (!k) return null;
+  if (ALIASES[k] && findShow(ALIASES[k])) return ALIASES[k];
+  const s = db.shows.find(x => x.title.toLowerCase() === k);
+  return s ? s.id : null;
+}
+function charIdFor(showId, name) {
+  const s = findShow(showId); if (!s || !name) return null;
+  const toks = n => String(n).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, "").split(/\s+/).filter(Boolean);
+  const want = toks(name); if (!want.length) return null;
+  for (const c of s.characters) for (const n of [c.name, ...(c.aliases || [])]) {
+    const have = toks(n);
+    if (want.join(" ") === have.join(" ") || want.every(t => have.includes(t))) return c.id;
+  }
+  return null;
+}
+function linkAward(e) {
+  // Re-link an award entry to its show / character from its text, unless a show was picked by hand.
+  const text = String(e.text || "");
+  let ids = [];
+  if (e.manual === "none") ids = [];
+  else if (e.manual && findShow(e.manual)) ids = [e.manual];
+  else {
+    (text.match(/\(([^()]*)\)/g) || []).forEach(m => { const id = showIdFor(m.slice(1, -1).split("/")[0]); if (id && !ids.includes(id)) ids.push(id); });
+    if (!ids.length) { const id = showIdFor(text); if (id) ids.push(id); }
+  }
+  e.showIds = ids;
+  const m = text.match(/^([^()]+?)\s*\(([^)]*)\)\s*$/);
+  const who = m ? m[1].trim() : (ids.length && e.manual ? text.trim() : "");
+  e.charId = ids[0] && who && !/[\/&]|\s-\s|-/.test(who) ? charIdFor(ids[0], who) : null;
+  return e;
+}
+function entryThumb(e, size) {
+  const [, c] = e.charId ? findChar(e.charId) : [null, null];
+  if (c) return avatarSm(c, size);
+  const s = e.showIds && e.showIds[0] && findShow(e.showIds[0]);
+  return s ? `<div style="width:${Math.round(size * .82)}px;flex:none">${posterHTML(s, false)}</div>` : `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px;background:var(--bg4)">🏆</div>`;
+}
+const entryLink = e => { const [, c] = e.charId ? findChar(e.charId) : [null, null]; return c ? H.char(c.id) : e.showIds && e.showIds[0] ? H.show(e.showIds[0]) : ""; };
 function pageAwards(tabArg) {
-  const tab = tabArg || db.awards[0]?.name;
-  const a = db.awards.find(x => x.name === tab) || db.awards[0];
-  if (!a) return '<div class="empty">No awards yet.</div>';
-  const entryThumb = e => {
-    const [, c] = e.charId ? findChar(e.charId) : [null, null];
-    if (c) return avatarSm(c, 56);
-    const s = e.showIds[0] && findShow(e.showIds[0]);
-    return s ? `<div style="width:46px;flex:none">${posterHTML(s, false)}</div>` : "";
-  };
-  const link = e => { const [, c] = e.charId ? findChar(e.charId) : [null, null]; return c ? `${H.char(c.id)}` : e.showIds[0] ? `${H.show(e.showIds[0])}` : ""; };
-  const cats = a.categories.filter(c => c.entries.length);
-  return `<h1>Awards</h1><div class="sub">Your own awards from The TV List.</div>
-  <div class="tabs">${db.awards.map(x => `<a href="#awards-${slug(x.name)}" class="${x === a ? "on" : ""}">${esc(x.name)}</a>`).join("")}</div>
-  ${cats.length ? `<div class="lists">${cats.map(cat => `<div class="award"><h3>${esc(cat.name)}</h3>
-    <div class="w" ${link(cat.entries[0]) ? `data-go="${link(cat.entries[0])}" style="cursor:pointer"` : ""}>${entryThumb(cat.entries[0])}<div class="first">${esc(cat.entries[0].text)}</div></div>
-    ${cat.entries.length > 1 ? `<ol start="2">${cat.entries.slice(1).map(e => `<li>${link(e) ? `<a href="${link(e)}">${esc(e.text)}</a>` : esc(e.text)}</li>`).join("")}</ol>` : ""}</div>`).join("")}</div>`
-    : `<div class="empty">No winners for ${esc(a.name)} yet — fill them in on your TV List.</div>`}`;
+  const ai = Math.max(0, db.awards.findIndex(x => x.name === (tabArg || (db.awards[0] || {}).name)));
+  const a = db.awards[ai];
+  if (!a) return `<h1>Awards</h1><div class="empty">No awards yet. <button class="btn pri" data-act="addYear">+ Start a year</button></div>`;
+  const filled = a.categories.filter(c => c.entries.length).length;
+  return `<div class="pagehead"><div><h1>Awards</h1><div class="sub" style="margin-bottom:0">Your own awards. Tap a category to see every place and change it.</div></div></div>
+  <div class="row" style="justify-content:space-between;margin:22px 0 20px">
+    <div class="tabs" style="margin:0">${db.awards.map(x => `<a href="#awards-${slug(x.name)}" class="${x === a ? "on" : ""}">${esc(x.name)}</a>`).join("")}</div>
+    <div class="row" style="gap:8px"><button class="btn sm" data-act="addYear">+ New year</button><button class="btn sm" data-act="addCat" data-a="${ai}">+ Category</button>
+    ${a.name !== "All Time" ? `<button class="btn sm warn" data-act="delYear" data-a="${ai}">Delete ${esc(a.name)}</button>` : ""}</div>
+  </div>
+  ${!filled ? `<div class="note">No winners for ${esc(a.name)} yet — tap a category to fill it in.</div>` : ""}
+  <div class="lists">${a.categories.map((cat, ci) => {
+    const e0 = cat.entries[0];
+    return `<div class="award click" data-act="openAward" data-a="${ai}" data-c="${ci}" tabindex="0">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">${esc(cat.name)}</h3><span class="muted">${cat.entries.length ? cat.entries.length + (cat.entries.length === 1 ? " entry" : " entries") : ""}</span></div>
+      ${e0 ? `<div class="w">${entryThumb(e0, 56)}<div><div class="muted" style="font-size:12px">Winner</div><div class="first">${esc(e0.text)}</div></div></div>
+      ${cat.entries.length > 1 ? `<ol start="2">${cat.entries.slice(1, 4).map(e => `<li>${esc(e.text)}</li>`).join("")}</ol>${cat.entries.length > 4 ? `<div class="muted" style="margin-top:4px">+ ${cat.entries.length - 4} more</div>` : ""}` : ""}`
+      : `<div class="muted">No winner yet — tap to add one.</div>`}
+    </div>`;
+  }).join("")}</div>`;
+}
+function awardModal(ai, ci, edit) {
+  const a = db.awards[ai], cat = a.categories[ci];
+  if (!edit) {
+    openModal(`<div class="muted">${esc(a.name)} awards</div><h2 style="margin-top:2px">${esc(cat.name)}</h2>
+      ${cat.entries.length ? `<div class="awlist">${cat.entries.map((e, i) => { const go = entryLink(e); return `<${go ? `a href="${go}" data-act="close"` : "div"} class="awitem ${i === 0 ? "win" : ""}">
+        <span class="place">${i + 1}</span>${entryThumb(e, i === 0 ? 64 : 44)}<span class="t">${esc(e.text)}${i === 0 ? '<small>Winner</small>' : ""}</span>${go ? '<span class="go">›</span>' : ""}</${go ? "a" : "div"}>`; }).join("")}</div>`
+        : `<div class="empty">No entries yet.</div>`}
+      <div class="row" style="margin-top:16px"><span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="editAward" data-a="${ai}" data-c="${ci}">Edit</button></div>`);
+    return;
+  }
+  const opts = sel => `<option value="" ${!sel ? "selected" : ""}>Auto-link</option><option value="none" ${sel === "none" ? "selected" : ""}>No link</option>` +
+    db.shows.map(s => `<option value="${s.id}" ${sel === s.id ? "selected" : ""}>${esc(s.title)}</option>`).join("");
+  const row = (e, i) => `<div class="awrow"><span class="place">${i + 1}</span><input class="awtext" value="${esc(e.text)}" placeholder="e.g. Faith (Buffy)"><select class="awshow" title="Which show this entry links to">${opts(e.manual)}</select>
+    <span class="awbtns"><button class="btn sm" data-act="awMove" data-d="-1" aria-label="Move up">↑</button><button class="btn sm" data-act="awMove" data-d="1" aria-label="Move down">↓</button><button class="btn sm warn" data-act="awDel" aria-label="Remove">✕</button></span></div>`;
+  view.awRowTpl = row({text: "", manual: ""}, 0);
+  openModal(`<div class="muted">${esc(a.name)} awards</div><h2 style="margin-top:2px">Edit category</h2>
+    ${field("Category name", `<input id="f-cat" value="${esc(cat.name)}">`)}
+    <div class="field"><label>Places — first is the winner. Write it like “Faith (Buffy)” and it links to the show and character by itself.</label>
+    <div id="awrows">${cat.entries.map(row).join("")}</div></div>
+    <div class="row" style="margin:-4px 0 16px"><button class="btn sm" data-act="awAdd">+ Add place</button></div>
+    <div class="row"><button class="btn warn" data-act="delCat" data-a="${ai}" data-c="${ci}">Delete category</button><span style="margin-left:auto"></span><button class="btn" data-act="openAward" data-a="${ai}" data-c="${ci}">Cancel</button><button class="btn pri" data-act="saveAward" data-a="${ai}" data-c="${ci}">Save</button></div>`, true);
+}
+function renumberAw() { document.querySelectorAll("#awrows .awrow .place").forEach((p, i) => p.textContent = i + 1); }
+function saveAward(ai, ci) {
+  const cat = db.awards[ai].categories[ci];
+  cat.name = val("f-cat").trim() || cat.name;
+  cat.entries = [...document.querySelectorAll("#awrows .awrow")].map(r => ({text: r.querySelector(".awtext").value.trim(), manual: r.querySelector(".awshow").value || undefined}))
+    .filter(e => e.text).map(e => { if (!e.manual) delete e.manual; return linkAward(e); });
+  save(); render(); awardModal(ai, ci, false); toast("Award saved");
 }
 
 /* stats */
@@ -1086,7 +1200,10 @@ function pageCheck() {
 function openModal(html, wide) { const d = document.getElementById("dlg"); d.className = "dlg" + (wide ? " wide" : ""); d.innerHTML = html; document.getElementById("modal").classList.add("open"); const f = d.querySelector("input,textarea,select"); if (f) f.focus(); }
 function closeModal() { document.getElementById("modal").classList.remove("open"); }
 document.getElementById("modal").addEventListener("mousedown", e => { if (e.target.id === "modal") closeModal(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+  if (e.key === "Enter" && e.target.classList && e.target.classList.contains("award")) e.target.click();
+});
 const field = (label, inner) => `<div class="field"><label>${label}</label>${inner}</div>`;
 const val = id => document.getElementById(id).value;
 
@@ -1300,6 +1417,28 @@ document.addEventListener("click", async e => {
   switch (act) {
     case "close": closeModal(); if (a.tagName === "A" && a.getAttribute("href") && a.getAttribute("href") !== "#") location.hash = a.getAttribute("href"); break;
     case "moreSheet": moreSheet(); break;
+    case "openAward": awardModal(+a.dataset.a, +a.dataset.c, false); break;
+    case "editAward": awardModal(+a.dataset.a, +a.dataset.c, true); break;
+    case "saveAward": saveAward(+a.dataset.a, +a.dataset.c); break;
+    case "awAdd": { document.getElementById("awrows").insertAdjacentHTML("beforeend", view.awRowTpl); renumberAw(); const ins = document.querySelectorAll("#awrows .awtext"); ins[ins.length - 1].focus(); break; }
+    case "awDel": a.closest(".awrow").remove(); renumberAw(); break;
+    case "awMove": { const r = a.closest(".awrow"); if (a.dataset.d === "-1" && r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling); if (a.dataset.d === "1" && r.nextElementSibling) r.parentNode.insertBefore(r.nextElementSibling, r); renumberAw(); break; }
+    case "delCat":
+      if (a.dataset.sure) { db.awards[+a.dataset.a].categories.splice(+a.dataset.c, 1); save(); closeModal(); render(); }
+      else { a.dataset.sure = 1; a.textContent = "Click again to delete"; }
+      break;
+    case "addCat": { const aw = db.awards[+a.dataset.a]; aw.categories.push({name: "New category", entries: []}); save(); render(); awardModal(+a.dataset.a, aw.categories.length - 1, true); break; }
+    case "addYear": {
+      const years = db.awards.map(x => parseInt(x.name)).filter(n => !isNaN(n));
+      const y = String(years.length ? Math.max(...years) + 1 : new Date().getFullYear());
+      const base = db.awards.find(x => x.name === "All Time") || db.awards[0];
+      db.awards.push({name: y, categories: (base ? base.categories : []).map(c => ({name: c.name, entries: []}))});
+      save(); location.hash = "#awards-" + slug(y); render(); toast(y + " added"); break;
+    }
+    case "delYear":
+      if (a.dataset.sure) { db.awards.splice(+a.dataset.a, 1); save(); location.hash = "#awards"; render(); }
+      else { a.dataset.sure = 1; a.textContent = "Click again to delete"; }
+      break;
     case "toggleSearch": { const box = document.getElementById("searchbox"); box.classList.toggle("open"); if (box.classList.contains("open")) document.getElementById("q").focus(); break; }
     case "install": doInstall(); break;
     case "addShow": editShowModal(null); break;

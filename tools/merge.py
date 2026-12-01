@@ -243,8 +243,11 @@ checks.append("Pachinko: second 'The Bear' table on the 'The BearPachinko' sheet
 checks.append("Yu-Gi-Oh! and Black Clover sheets were headed 'Balck Clover' — named by sheet instead")
 checks.append("Character photos from the journals were matched by position — swap any wrong one with 'Change image'")
 
+from names import CANON
+aliases = {k: shows[v]["id"] for k, v in CANON.items() if v in shows}
+aliases.update({t.lower(): sh["id"] for t, sh in shows.items()})
 data = {"shows": sorted(shows.values(), key=lambda s: s["title"].lower()), "collections": colls,
-        "rankings": rankings, "awards": awards, "checks": checks}
+        "rankings": rankings, "awards": awards, "checks": checks, "aliases": aliases}
 used = set()
 for s in data["shows"]:
     used |= {s["poster"]} | set(s["cast"]) | set(s["gallery"]) | {c["image"] for c in s["characters"]}
