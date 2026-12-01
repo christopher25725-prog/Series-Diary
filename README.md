@@ -9,8 +9,9 @@ It's a single self-contained `index.html` (all data and pictures are inside it).
 
 ## Install as an app
 
-Open the live link and press **⤓ Install** in the top bar (Chrome / Edge / Android), or use the
-install icon in the address bar. On iPhone/iPad: Safari → Share → **Add to Home Screen**.
+Open the live link and use the browser's install option: the install icon in the address bar or
+menu → *Install Series Diary* (Chrome / Edge), *Add to Home screen* (Android), or Safari → Share →
+**Add to Home Screen** (iPhone/iPad).
 Installed, it opens in its own window and works offline (`manifest.webmanifest`, `sw.js`, `icons/`).
 
 ## What's in it

@@ -387,7 +387,6 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 <header class="top"><div class="wrap">
   <a class="logo" href="#home"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect x="1.5" y="5.5" width="27" height="19" rx="3.5" fill="none" stroke="#3fb9a6" stroke-width="2"/><path d="M9 1.5l6 4 6-4" fill="none" stroke="#f2a33a" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15" r="2.3" fill="#f2a33a"/><circle cx="16" cy="15" r="2.3" fill="#3fb9a6"/><circle cx="22" cy="15" r="2.3" fill="#c5cfd9"/></svg>Series Diary</a>
   <nav class="main" id="nav"></nav>
-  <button class="btn sm pri" id="installBtn" data-act="install" hidden>⤓ Install</button>
   <div class="search" id="searchbox"><input id="q" placeholder="Search shows, characters, episodes" autocomplete="off" type="search"><div class="sres" id="sres"></div></div>
   <button class="iconbtn" id="searchBtn" data-act="toggleSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
 </div></header>
@@ -738,7 +737,7 @@ function moreSheet() {
     <a href="#check" data-act="close">${icon("check")}Please check${n ? `<span class="dim">${n} open</span>` : ""}</a>
     <a href="#" data-act="addShow">${icon("plus")}Add a show</a></div>
     <div class="sheetbtns"><button class="btn" data-act="export">Export backup</button><button class="btn" data-act="import">Import backup</button>
-    ${servedFromWeb() && !standalone() ? '<button class="btn pri" data-act="install">⤓ Install app</button>' : ""}<button class="btn warn" data-act="reset">Reset to file data</button></div>
+<button class="btn warn" data-act="reset">Reset to file data</button></div>
     <p class="muted" style="text-align:center;margin:14px 0 0">${esc(document.getElementById("savestate").textContent)}</p>`);
 }
 
