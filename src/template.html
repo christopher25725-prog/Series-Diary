@@ -2860,5 +2860,46 @@ if (servedFromWeb()) {
   }
 })();
 </script>
+<!-- diary switcher: jump between the Media, Book, Video Game and Series Diaries -->
+<style>
+.dsw-menu{position:fixed;z-index:9999;background:#151a21;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px;min-width:240px;box-shadow:0 18px 50px rgba(0,0,0,.55);font:500 14.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+.dsw-menu a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#e9edf2;text-decoration:none}
+.dsw-menu a:hover,.dsw-menu a.on{background:rgba(255,255,255,.07)}
+.dsw-menu i{width:12px;height:12px;border-radius:4px;flex:none}
+.dsw-menu small{display:block;color:#93a0b0;font-size:12px;margin-top:1px}
+.dsw-btn{cursor:pointer}
+header .iconbtn.dsw-btn{display:inline-flex;color:inherit}
+</style>
+<script>
+(function () {
+  if (!/^https?:$/.test(location.protocol) || /claude\.ai|claudeusercontent/.test(location.hostname)) return;
+  var ME = "show";
+  var LIST = [["hub", "Media Diary", "Everything together", "../Media-Diary/", "linear-gradient(135deg,#f5b544,#a78bfa,#2dd4bf)"], ["book", "Book Diary", "Books, comics & audio dramas", "../Book-Diary/", "#f5b544"], ["game", "Video Game Diary", "Games", "../Video-Game-Diary/", "#a78bfa"], ["show", "Series Diary", "TV shows", "../Series-Diary/", "#2dd4bf"]];
+  var m = null, tries = 0;
+  function close() { if (m) { m.parentNode && m.parentNode.removeChild(m); m = null; } }
+  function mount() {
+    var host = document.querySelector('header .wrap');
+    if (!host) { if (tries++ < 40) setTimeout(mount, 250); return; }
+    if (host.querySelector(".dsw-btn")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = 'iconbtn' + " dsw-btn"; b.setAttribute("aria-label", "Switch diary"); b.setAttribute("aria-haspopup", "menu"); b.title = "Your other diaries";
+    b.innerHTML = '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><rect x="1" y="1" width="6" height="6" rx="1.6"/><rect x="9" y="1" width="6" height="6" rx="1.6"/><rect x="1" y="9" width="6" height="6" rx="1.6"/><rect x="9" y="9" width="6" height="6" rx="1.6"/></svg>';
+    var ref = '#syncBtn' ? host.querySelector('#syncBtn') : null;
+    host.insertBefore(b, ref && ref.parentNode === host ? ref : host.firstChild);
+    b.addEventListener("click", function (ev) {
+      ev.stopPropagation(); if (m) return close();
+      m = document.createElement("div"); m.className = "dsw-menu"; m.setAttribute("role", "menu");
+      m.innerHTML = LIST.map(function (a) { return '<a role="menuitem" href="' + a[3] + '" class="' + (a[0] === ME ? "on" : "") + '"><i style="background:' + a[4] + '"></i><span>' + a[1] + "<small>" + (a[0] === ME ? "You're here" : a[2]) + "</small></span></a>"; }).join("");
+      document.body.appendChild(m);
+      var r = b.getBoundingClientRect();
+      m.style.top = (r.bottom + 8) + "px"; m.style.right = Math.max(8, window.innerWidth - r.right) + "px";
+    });
+  }
+  document.addEventListener("click", function (ev) { if (m && !m.contains(ev.target)) close(); });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") close(); });
+  window.addEventListener("scroll", close, {passive: true});
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();
+</script>
 </body>
 </html>
