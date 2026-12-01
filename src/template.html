@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <title>Series Diary</title>
 <meta name="theme-color" content="#14181c">
 <meta name="description" content="My Letterboxd-style diary for TV shows">
@@ -75,6 +76,12 @@ nav.main a .dim{font-weight:500}
 .sres .mini{width:32px;height:48px;border-radius:6px;object-fit:cover;background:var(--bg4);flex:none}
 .sres small{color:var(--dim);display:block;font-size:12px}
 #installBtn{margin-left:auto;white-space:nowrap}
+#syncBtn{margin-left:auto}
+#syncBtn:not([hidden])+.search{margin-left:0}
+#syncBtn[data-state=synced]{color:#7fe8d4;border-color:rgba(54,198,173,.4)}
+#syncBtn[data-state=syncing]{color:var(--hi)}
+#syncBtn[data-state=error]{color:#ff9d98;border-color:rgba(229,97,92,.45)}
+#syncBtn[data-state=signedout]{color:var(--acc);border-color:rgba(246,169,68,.4)}
 #installBtn:not([hidden])+.search{margin-left:0}
 .iconbtn{display:none;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);align-items:center;justify-content:center;cursor:pointer;flex:none}
 .iconbtn svg{width:19px;height:19px}
@@ -322,6 +329,9 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   nav.main,footer{display:none}
   .iconbtn{display:inline-flex}
   #searchBtn{margin-left:0}
+  #syncBtn{margin-left:0;width:40px;height:40px;padding:0;font-size:0;position:relative}
+  #syncBtn::before{content:"☁";font-size:18px;line-height:1}
+  #syncBtn[data-state=synced]::after,#syncBtn[data-state=error]::after,#syncBtn[data-state=signedout]::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:currentColor}
   #installBtn{margin-left:0;padding:0;width:40px;height:40px;font-size:0}
   #installBtn::before{content:"⤓";font-size:18px;line-height:1}
 
@@ -426,6 +436,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 <header class="top"><div class="wrap">
   <a class="logo" href="#home"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect x="1.5" y="5.5" width="27" height="19" rx="3.5" fill="none" stroke="#3fb9a6" stroke-width="2"/><path d="M9 1.5l6 4 6-4" fill="none" stroke="#f2a33a" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15" r="2.3" fill="#f2a33a"/><circle cx="16" cy="15" r="2.3" fill="#3fb9a6"/><circle cx="22" cy="15" r="2.3" fill="#c5cfd9"/></svg>Series Diary</a>
   <nav class="main" id="nav"></nav>
+  <button class="btn sm sync" id="syncBtn" data-act="syncDialog" hidden>☁ Sync</button>
   <div class="search" id="searchbox"><input id="q" placeholder="Search shows, characters, episodes" autocomplete="off" type="search"><div class="sres" id="sres"></div></div>
   <button class="iconbtn" id="searchBtn" data-act="toggleSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
 </div></header>
@@ -558,7 +569,7 @@ let saveTimer = null;
 function save() {
   db.updated = new Date().toISOString();
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => { await store.set("db", db); await cloudFlush(); setSaveState(); }, 400);
+  saveTimer = setTimeout(async () => { await store.set("db", db); noteLocalChange(); await cloudFlush(); setSaveState(); }, 400);
   setSaveState(true);
 }
 function setSaveState(pending) {
@@ -566,6 +577,7 @@ function setSaveState(pending) {
   const when = db.updated ? " · last change " + new Date(db.updated).toLocaleString() : "";
   if (pending) { el.textContent = "Saving…"; return; }
   if (cloud.db && !cloud.failed) { el.textContent = "Saved to your Claude account" + when; return; }
+  if (Sync.user && Sync.status === "synced") { el.textContent = "Synced to your account" + (Sync.lastSync ? " at " + Sync.lastSync : "") + when; return; }
   if (store.mode === "memory") { el.textContent = "Changes aren't kept here — use Export backup before closing."; return; }
   el.textContent = "Saved in this browser" + when + " · export a backup now and then";
 }
@@ -758,7 +770,8 @@ const ICONS = {
   awards: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v3.5M8.5 21h7M9.5 17.5h5"/>',
   stats: '<path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/>',
   check: '<path d="M4 12.5 9 17.5 20 6.5"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>'
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  sync: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4 4 0 0 1-.5 7.97"/><path d="M12 12v8m0 0-3-3m3 3 3-3"/>'
 };
 const icon = (k, fill) => `<svg viewBox="0 0 24 24" fill="${fill ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
 function renderBottomNav(r) {
@@ -775,7 +788,8 @@ function moreSheet() {
     <a href="#awards" data-act="close">${icon("awards")}Awards</a>
     <a href="#stats" data-act="close">${icon("stats")}Stats</a>
     <a href="#check" data-act="close">${icon("check")}Please check${n ? `<span class="dim">${n} open</span>` : ""}</a>
-    <a href="#" data-act="addShow">${icon("plus")}Add a show</a></div>
+    <a href="#" data-act="addShow">${icon("plus")}Add a show</a>
+    ${Sync.enabled ? `<a href="#" data-act="syncDialog">${icon("sync")}${Sync.user ? "Sync" : "Sign in to sync"}<span class="dim">${Sync.user ? esc(Sync.status === "synced" ? "synced" : Sync.status) : ""}</span></a>` : ""}</div>
     <div class="sheetbtns"><button class="btn" data-act="export">Export backup</button><button class="btn" data-act="import">Import backup</button>
 <button class="btn warn" data-act="reset">Reset to file data</button></div>
     <p class="muted" style="text-align:center;margin:14px 0 0">${esc(document.getElementById("savestate").textContent)}</p>`);
@@ -1198,7 +1212,7 @@ function pageCheck() {
 
 /* ---------------- modals & editing ---------------- */
 function openModal(html, wide) { const d = document.getElementById("dlg"); d.className = "dlg" + (wide ? " wide" : ""); d.innerHTML = html; document.getElementById("modal").classList.add("open"); const f = d.querySelector("input,textarea,select"); if (f) f.focus(); }
-function closeModal() { document.getElementById("modal").classList.remove("open"); }
+function closeModal() { document.getElementById("modal").classList.remove("open"); if (Sync.pendingRender) { Sync.pendingRender = false; render(); } }
 document.getElementById("modal").addEventListener("mousedown", e => { if (e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeModal();
@@ -1417,6 +1431,9 @@ document.addEventListener("click", async e => {
   switch (act) {
     case "close": closeModal(); if (a.tagName === "A" && a.getAttribute("href") && a.getAttribute("href") !== "#") location.hash = a.getAttribute("href"); break;
     case "moreSheet": moreSheet(); break;
+    case "syncDialog": syncDialog(); break;
+    case "syncNow": Sync.sync(); break;
+    case "syncOut": Sync.signOut().then(syncDialog); break;
     case "openAward": awardModal(+a.dataset.a, +a.dataset.c, false); break;
     case "editAward": awardModal(+a.dataset.a, +a.dataset.c, true); break;
     case "saveAward": saveAward(+a.dataset.a, +a.dataset.c); break;
@@ -1512,7 +1529,7 @@ document.addEventListener("click", async e => {
       openModal(`<h2>Reset to file data?</h2><p>This throws away every change made in the app (ratings, reviews, pictures you added) and goes back to what was imported from your spreadsheets and journals. Export a backup first if you might want them back.</p>
         <div class="row"><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn warn" data-act="doReset">Reset everything</button></div>`);
       break;
-    case "doReset": db = freshDB(); await store.set("db", db); await cloudReset(); closeModal(); render(); setSaveState(); toast("Back to your file data"); break;
+    case "doReset": db = freshDB(); db.updated = new Date().toISOString(); await store.set("db", db); await cloudReset(); noteLocalChange(); closeModal(); render(); setSaveState(); toast("Back to your file data"); break;
   }
 });
 document.getElementById("importfile").addEventListener("change", async e => {
@@ -1521,7 +1538,7 @@ document.getElementById("importfile").addEventListener("change", async e => {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.shows)) throw new Error("not a backup");
     d.userImages = d.userImages || {}; d.dismissed = d.dismissed || [];
-    migrate(d); db = d; await store.set("db", db); await cloudFlush(); render(); setSaveState(); toast("Backup loaded");
+    migrate(d); db = d; await store.set("db", db); noteLocalChange(); await cloudFlush(); render(); setSaveState(); toast("Backup loaded");
   } catch (err) { toast("That file isn't a Series Diary backup"); }
 });
 document.addEventListener("change", e => {
@@ -1535,6 +1552,174 @@ document.addEventListener("input", e => {
   const pos = e.target.selectionStart;
   render();
   const el = document.querySelector(`[data-input="${k}"]`); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
+});
+
+/* ---------------- Sync (Supabase, local-first) — same project & sign-in as Book Diary / Video Game Diary ---------------- */
+const SYNC_CFG = {url: "https://marpfyvhlhpksjqcbttw.supabase.co", key: "sb_publishable_IDoJHrp9nDGjN4F286FeUQ_z-XlJlaS"};
+const SYNC_META_KEY = "series-diary-cloud-meta-v1";
+const SYNC_PREFIX = "series:";
+const EPOCH = "1970-01-01T00:00:00.000Z";
+function stable(v) {
+  if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ":" + stable(v[k])).join(",") + "}";
+  return JSON.stringify(v === undefined ? null : v);
+}
+function dbToRows(d) {
+  const m = {};
+  m[SYNC_PREFIX + "state"] = {order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed || [], awards: d.awards, seedVersion: d.seedVersion};
+  for (const s of d.shows) m[SYNC_PREFIX + "show:" + s.id] = {show: s};
+  return m;
+}
+function rowsToDb(map, base) {
+  const d = freshDB();
+  d.userImages = (base && base.userImages) || {};
+  const st = map[SYNC_PREFIX + "state"];
+  const seedById = Object.fromEntries(d.shows.map(s => [s.id, s]));
+  const byId = {};
+  for (const [k, v] of Object.entries(map)) if (k.startsWith(SYNC_PREFIX + "show:") && v && v.show) byId[k.slice(SYNC_PREFIX.length + 5)] = v.show;
+  const order = st && Array.isArray(st.order) ? st.order : Object.keys(byId);
+  d.shows = order.map(id => byId[id] || seedById[id]).filter(Boolean);
+  for (const id of Object.keys(byId)) if (!order.includes(id)) d.shows.push(byId[id]);
+  if (st) { if (st.collections) d.collections = st.collections; if (st.dismissed) d.dismissed = st.dismissed; if (st.awards) d.awards = st.awards; d.seedVersion = st.seedVersion || "remote"; }
+  migrate(d);
+  d.updated = new Date().toISOString();
+  return d;
+}
+function syncMeta() { try { return JSON.parse(localStorage.getItem(SYNC_META_KEY)) || {}; } catch (e) { return {}; } }
+function saveSyncMeta(m) { try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(m)); } catch (e) {} }
+/* Rows this device has never synced count as "oldest possible", so a fresh device never overwrites your account
+   just because you edited one thing before signing in — only the rows you actually changed get a new time. */
+function syncBaseline() {
+  if (!Sync.enabled) return;
+  const meta = syncMeta(); let changed = false;
+  for (const [k, body] of Object.entries(dbToRows(db))) if (!meta[k]) { meta[k] = {updated: EPOCH, hash: stable(body)}; changed = true; }
+  if (changed) saveSyncMeta(meta);
+}
+function noteLocalChange() {
+  if (!Sync.enabled) return;
+  const meta = syncMeta(), rows = dbToRows(db), now = new Date().toISOString();
+  for (const [k, body] of Object.entries(rows)) { const h = stable(body); if (!meta[k] || meta[k].hash !== h || meta[k].removed) meta[k] = {updated: now, hash: h}; }
+  for (const k of Object.keys(meta)) if (!(k in rows) && !meta[k].removed) meta[k] = {updated: now, removed: true};
+  saveSyncMeta(meta);
+  Sync.queue();
+}
+function dataUrlBlob(url) {
+  const [head, data] = url.split(","); const mime = (head.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+  const bin = atob(data), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], {type: mime});
+}
+const Sync = {
+  enabled: false, client: null, user: null, status: "off", message: "", timer: null, chain: Promise.resolve(), lastSync: "", pendingRender: false,
+  async init() {
+    this.enabled = servedFromWeb();
+    if (!this.enabled) return;
+    document.getElementById("syncBtn").hidden = false;
+    syncBaseline();
+    for (let i = 0; i < 40 && !(window.supabase && window.supabase.createClient); i++) await new Promise(r => setTimeout(r, 100));
+    if (!(window.supabase && window.supabase.createClient)) { this.status = "offline"; this.message = "Sync needs an internet connection."; return syncBadge(); }
+    this.client = window.supabase.createClient(SYNC_CFG.url, SYNC_CFG.key, {auth: {persistSession: true, autoRefreshToken: true, storageKey: "vgd-cloud-auth"}});
+    try { const {data} = await this.client.auth.getSession(); this.user = data.session ? data.session.user : null; } catch (e) { this.user = null; }
+    this.client.auth.onAuthStateChange((ev, sess) => { const was = this.user && this.user.id; this.user = sess ? sess.user : null; syncBadge(); if (this.user && this.user.id !== was) this.sync(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && this.user) this.sync(); });
+    window.addEventListener("online", () => { if (this.user) this.sync(); });
+    if (this.user) await this.sync(); else { this.status = "signedout"; syncBadge(); }
+  },
+  run(fn) { this.chain = this.chain.then(fn).catch(e => { this.status = "error"; this.message = (e && e.message) || String(e); syncBadge(); }); return this.chain; },
+  queue() { if (!this.user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.sync(), 1500); },
+  async signIn(email, pw, create) {
+    const {data, error} = create ? await this.client.auth.signUp({email, password: pw}) : await this.client.auth.signInWithPassword({email, password: pw});
+    if (error) throw error; if (create && !data.session) return "confirm";
+    this.user = (data.session && data.session.user) || data.user; await this.sync(); return "ok";
+  },
+  async signOut() { try { await this.client.auth.signOut(); } catch (e) {} this.user = null; this.status = "signedout"; syncBadge(); },
+  async uploadPhoto(src) {
+    const blob = dataUrlBlob(src), ext = (blob.type.split("/")[1] || "jpeg").replace(/[^a-z0-9]/g, "");
+    const path = this.user.id + "/series-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10) + "." + ext;
+    const {error} = await this.client.storage.from("diary-photos").upload(path, blob, {contentType: blob.type, upsert: false});
+    if (error) throw error;
+    return this.client.storage.from("diary-photos").getPublicUrl(path).data.publicUrl;
+  },
+  /* Pictures you added on this device go to the shared photo storage, so every device can show them. */
+  async uploadAll(d) {
+    let changed = false; const done = new Map();
+    const fix = async (obj, key) => {
+      const v = obj[key]; if (!v) return;
+      const data = String(v).startsWith("data:") ? v : (d.userImages[v] && String(d.userImages[v]).startsWith("data:") ? d.userImages[v] : null);
+      if (!data) return;
+      if (!done.has(v)) done.set(v, await this.uploadPhoto(data));
+      obj[key] = done.get(v); changed = true;
+    };
+    for (const s of d.shows) {
+      await fix(s, "poster");
+      for (let i = 0; i < (s.cast || []).length; i++) await fix(s.cast, i);
+      for (const c of s.characters) await fix(c, "image");
+    }
+    return changed;
+  },
+  sync() { return this.run(async () => {
+    if (!this.user) return;
+    if (!navigator.onLine) { this.status = "offline"; this.message = "Offline. Changes are kept on this device and sync when you’re back online."; return syncBadge(); }
+    this.status = "syncing"; syncBadge();
+    let local = clone(db);
+    if (await this.uploadAll(local)) { db = local; await store.set("db", db); noteLocalChangeSilently(); local = clone(db); }
+    const {data, error} = await this.client.from("diary_items").select("key,data").like("key", SYNC_PREFIX + "%");
+    if (error) throw error;
+    const remote = new Map((data || []).map(r => [r.key, r.data]));
+    const meta = syncMeta(), localRows = dbToRows(local), merged = {}, push = [];
+    let localChanged = false;
+    for (const k of new Set([...Object.keys(localRows), ...Object.keys(meta), ...remote.keys()])) {
+      const L = meta[k], R = remote.get(k), lu = (L && L.updated) || "", ru = (R && R.updated) || "";
+      if (R && ru > lu) {
+        if (R.removed) { if (k in localRows) localChanged = true; meta[k] = {updated: ru, removed: true}; }
+        else { merged[k] = R.body; if (stable(R.body) !== stable(localRows[k])) localChanged = true; meta[k] = {updated: ru, hash: stable(R.body)}; }
+      } else if (lu > ru) {
+        if (L.removed) push.push({key: k, data: {removed: true, updated: lu}});
+        else if (k in localRows) { merged[k] = localRows[k]; push.push({key: k, data: {body: localRows[k], updated: lu}}); }
+      } else if (k in localRows) merged[k] = localRows[k];
+    }
+    for (const p of push) {
+      const {error: e} = await this.client.from("diary_items").upsert({user_id: this.user.id, key: p.key, data: p.data, updated_at: new Date().toISOString()});
+      if (e) throw e;
+    }
+    saveSyncMeta(meta);
+    if (localChanged) {
+      db = rowsToDb(merged, db); await store.set("db", db);
+      if (document.getElementById("modal").classList.contains("open")) this.pendingRender = true; else render();
+    }
+    this.status = "synced"; this.message = ""; this.lastSync = new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}); syncBadge(); setSaveState();
+  }); }
+};
+function noteLocalChangeSilently() { const t = Sync.timer; noteLocalChange(); clearTimeout(Sync.timer); Sync.timer = t; }
+function syncBadge() {
+  const b = document.getElementById("syncBtn"); if (!b) return;
+  const st = Sync.status;
+  b.textContent = st === "synced" ? "● Synced" : st === "syncing" ? "↻ Syncing…" : st === "signedout" ? "☁ Sign in to sync" : st === "offline" ? "○ Offline" : st === "error" ? "! Sync problem" : "☁ Sync";
+  b.dataset.state = st; b.title = b.textContent;
+  if (document.getElementById("syncbody")) syncDialog();
+}
+function syncDialog() {
+  const st = Sync.status;
+  let body;
+  if (!Sync.client) body = `<h2>Sync</h2><p class="muted">${esc(Sync.message || "Sync isn’t available right now — check your internet connection and reload.")}</p>`;
+  else if (!Sync.user) body = `<h2>Sync your diary</h2><p class="muted">Sign in to keep Series Diary the same on your phone and computer. It’s the same account as your Book Diary and Video Game Diary — if you’re signed in there on this device, you’re signed in here too.</p>
+    <form id="syncform"><div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label>Password</label><input name="pw" type="password" autocomplete="current-password" minlength="6" required></div>
+    <div class="row"><button class="btn pri" name="go" value="in">Sign in</button><button class="btn" name="go" value="up">Create account</button><span id="syncerr" class="muted" role="alert"></span></div></form>`;
+  else body = `<h2>Sync</h2><p>Signed in as <strong>${esc(Sync.user.email || "")}</strong>.</p>
+    <p class="muted">${st === "synced" ? `Everything is synced${Sync.lastSync ? ` (last at ${esc(Sync.lastSync)})` : ""}. Changes you make here appear on your other devices next time they open the diary.` : st === "syncing" ? "Syncing…" : st === "offline" ? esc(Sync.message) : st === "error" ? `Sync problem: ${esc(Sync.message)}` : ""}</p>
+    <div class="row"><button class="btn pri" data-act="syncNow">Sync now</button><button class="btn" data-act="syncOut">Sign out</button><span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button></div>`;
+  const el = document.getElementById("syncbody");
+  if (el) el.innerHTML = body; else openModal(`<div id="syncbody">${body}</div>`);
+}
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "syncform") return;
+  e.preventDefault();
+  const f = e.target, err = document.getElementById("syncerr"), create = e.submitter && e.submitter.value === "up";
+  err.textContent = create ? "Creating account…" : "Signing in…";
+  try {
+    const r = await Sync.signIn(f.elements.email.value.trim(), f.elements.pw.value, create);
+    if (r === "confirm") err.textContent = "Check your email to confirm the account, then sign in here."; else syncDialog();
+  } catch (x) { err.textContent = (x && x.message) || "Couldn’t sign in."; }
 });
 
 /* ---------------- install as an app ---------------- */
@@ -1576,6 +1761,7 @@ if (servedFromWeb()) {
   db.userImages = db.userImages || {}; db.dismissed = db.dismissed || [];
   if (migrate(db)) await store.set("db", db);
   render(); setSaveState();
+  Sync.init();
   const docs = await cloudInit();
   if (docs) {
     const fromCloud = dbFromCloud(docs);

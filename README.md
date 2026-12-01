@@ -26,10 +26,17 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Stats** – rating distribution, genres, strongest and weakest seasons
 - **Check** – things the importer had to guess or merge
 
-Everything can be edited in the app (add shows, seasons, episodes, characters, pictures).
-Changes are saved in the browser you use (or in your Claude account when opened as a
-Claude artifact) — use **Export backup** in the footer now and then, and **Import backup**
-to restore it or move it to another browser.
+Everything can be edited in the app (add shows, seasons, episodes, characters, awards, pictures).
+
+## Sync
+
+Sign in under **☁ Sync** to keep phone and computer in sync — same Supabase account as the
+Book Diary and Video Game Diary (if you're signed in there on a device, you're signed in here too).
+It's local-first: changes save on the device right away and sync in the background; each show,
+plus one row for awards/collections, is its own `series:` row in `diary_items`, and the newest
+change of each row wins. Pictures you add are uploaded to the shared `diary-photos` storage.
+A device that has never synced doesn't overwrite your account with the imported starting data.
+**Export backup** / **Import backup** still work as a manual safety copy.
 
 ## Rebuilding from the spreadsheets and journals
 
