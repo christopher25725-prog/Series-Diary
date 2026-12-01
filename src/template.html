@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Series Diary</title>
+<meta name="theme-color" content="#14181c">
+<meta name="description" content="My Letterboxd-style diary for TV shows">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Series Diary">
 <style>
 :root{
   --bg:#14181c; --bg2:#1a2026; --bg3:#222a32; --bg4:#2c3640; --line:#2d3742;
@@ -27,6 +36,8 @@ nav.main a{padding:6px 10px;border-radius:4px;font-size:12px;font-weight:600;let
 nav.main a:hover{color:var(--hi)}
 nav.main a.on{color:var(--hi);background:var(--bg3)}
 .search{margin-left:auto;position:relative}
+#installBtn{margin-left:auto;white-space:nowrap}
+#installBtn:not([hidden])+.search{margin-left:0}
 .search input{width:220px;background:var(--bg3);border:1px solid var(--line);border-radius:16px;padding:6px 14px;outline:none}
 .search input:focus{border-color:var(--acc);background:var(--bg4)}
 .sres{position:absolute;right:0;top:40px;width:340px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.5);max-height:70vh;overflow:auto;display:none}
@@ -225,6 +236,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 <header class="top"><div class="wrap">
   <a class="logo" href="#home"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect x="1.5" y="5.5" width="27" height="19" rx="3.5" fill="none" stroke="#3fb9a6" stroke-width="2"/><path d="M9 1.5l6 4 6-4" fill="none" stroke="#f2a33a" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15" r="2.3" fill="#f2a33a"/><circle cx="16" cy="15" r="2.3" fill="#3fb9a6"/><circle cx="22" cy="15" r="2.3" fill="#c5cfd9"/></svg>Series Diary</a>
   <nav class="main" id="nav"></nav>
+  <button class="btn sm pri" id="installBtn" data-act="install" hidden>⤓ Install</button>
   <div class="search"><input id="q" placeholder="Search shows & characters" autocomplete="off"><div class="sres" id="sres"></div></div>
 </div></header>
 <main><div class="wrap" id="app"></div></main>
@@ -1098,6 +1110,7 @@ document.addEventListener("click", async e => {
   if (a.tagName === "A" && act) e.preventDefault();
   switch (act) {
     case "close": closeModal(); break;
+    case "install": doInstall(); break;
     case "addShow": editShowModal(null); break;
     case "editShow": editShowModal(findShow(id)); break;
     case "saveShow": saveShow(id); break;
@@ -1193,6 +1206,34 @@ document.addEventListener("input", e => {
   render();
   const el = document.querySelector(`[data-input="${k}"]`); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} }
 });
+
+/* ---------------- install as an app ---------------- */
+let installEvt = null;
+const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const servedFromWeb = () => /^https?:$/.test(location.protocol) && location.hostname !== "" && !/claudeusercontent|claude\.ai/.test(location.hostname);
+function showInstall(on) { const b = document.getElementById("installBtn"); if (b) b.hidden = !on; }
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; showInstall(true); });
+window.addEventListener("appinstalled", () => { installEvt = null; showInstall(false); toast("Series Diary installed"); });
+function installHelp() {
+  const ios = isIOS();
+  openModal(`<h2>Install Series Diary</h2>
+    ${ios ? `<p>On iPhone or iPad (in Safari):</p><ol><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>`
+          : `<p>Your browser didn't offer the one-click install (it may already be installed, or the browser doesn't support it).</p>
+             <ul><li><b>Chrome / Edge:</b> the install icon at the right end of the address bar, or menu ⋮ → <b>Install Series Diary</b> / <b>Apps → Install this site as an app</b>.</li>
+             <li><b>Android Chrome:</b> menu ⋮ → <b>Add to Home screen</b> → <b>Install</b>.</li>
+             <li><b>Firefox:</b> desktop Firefox can't install web apps — use Chrome or Edge for that.</li></ul>`}
+    <p class="muted">Once installed it opens in its own window and works offline. Your diary stays saved in that browser — Export backup now and then.</p>
+    <div class="row"><span style="margin-left:auto"></span><button class="btn pri" data-act="close">OK</button></div>`);
+}
+async function doInstall() {
+  if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; if (!r || r.outcome !== "accepted") showInstall(true); else showInstall(false); }
+  else installHelp();
+}
+if (servedFromWeb() && !standalone()) {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(err => console.warn("offline helper not registered", err));
+  if (isIOS()) showInstall(true);  // iOS never fires beforeinstallprompt: show the how-to instead
+}
 
 /* ---------------- start ---------------- */
 (async function start() {

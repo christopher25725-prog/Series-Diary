@@ -3,8 +3,15 @@
 My own Letterboxd-style diary for TV shows: episode-by-episode ratings, season reviews,
 episode reviews, character ratings, rankings and yearly awards.
 
-**Open `index.html` in a browser** — it's a single self-contained file (all data and
-pictures are inside it), so it works offline and on GitHub Pages.
+**Live:** https://christopher25725-prog.github.io/Series-Diary/
+
+It's a single self-contained `index.html` (all data and pictures are inside it).
+
+## Install as an app
+
+Open the live link and press **⤓ Install** in the top bar (Chrome / Edge / Android), or use the
+install icon in the address bar. On iPhone/iPad: Safari → Share → **Add to Home Screen**.
+Installed, it opens in its own window and works offline (`manifest.webmanifest`, `sw.js`, `icons/`).
 
 ## What's in it
 
