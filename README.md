@@ -16,7 +16,7 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 
 ## What's in it
 
-- **Shows** – poster grid with status (Watching, On Hold, Offscreen, Finished, Watchlist), genre filters and sorting
+- **Shows** – poster grid with status (Watching, On Hold, Offscreen, Finished, Dropped, Watchlist), genre filters and sorting
 - **Show pages** – your rating vs. the episode average, a season-by-season chart, season reviews,
   every episode's rating as a colour strip, episode reviews, characters and story-arc breakdowns
 - **Episode reviews** – tap any episode to read or write its review (title, rating, date)
@@ -24,7 +24,13 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Diary** – shows by start/finish date, and every reviewed episode by the day it was written
 - **Character standings** – on each show's Characters tab: every character's rating (or rank) per season as a chart, pin characters to follow their line, season-by-season standings
 - **Lists & Awards** – ranked lists and collections (create, edit, reorder, delete) and the All-Time / yearly awards
-- **Stats** – rating distribution, genres, strongest and weakest seasons
+- **Stats** – rating distribution, genres, strongest and weakest seasons, best episodes overall, averages by episode type and "changed my mind" rewatches
+- **Quick logging** – *Up next* on Home and *✓ Log episode* on each show: pick the episode, tap a rating, done
+- **Rewatches** – log an episode or season again; the old rating and review stay in its history
+- **Episode tags** – premiere / finale are added by themselves, plus your own tags (bottle episode, filler, musical…); filter by tag in the Diary and on show pages
+- **Best of** – each show's top and bottom 10 episodes, kept up to date from your ratings
+- **Year in review** – your year in numbers, month by month, best and worst episodes, characters of the year
+- **Compare** – two shows or two characters head to head, season by season
 
 Everything can be edited in the app (add shows, seasons, episodes, characters, awards, pictures).
 

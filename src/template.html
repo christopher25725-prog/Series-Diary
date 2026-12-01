@@ -247,6 +247,58 @@ a.lcard:hover{border-color:var(--line2)}
 .award ol li::marker{color:var(--dim)}
 .award.click{cursor:pointer;transition:border-color .15s,transform .15s}
 @media (hover:hover){.award.click:hover{border-color:rgba(246,169,68,.45);transform:translateY(-2px)}}
+.upnext{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.upcard{display:flex;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.upcard .upp{width:62px;flex:none}.upcard .upp .poster{border-radius:8px}
+.rk{width:24px;flex:none;text-align:right;font-family:var(--display);font-weight:800;color:var(--dim)}
+.cmphead{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:center;margin:8px 0 6px}
+.cmpside{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--line);border-top:3px solid var(--c)}
+.cmpside .poster{width:130px}
+.cmpsel{width:100%;max-width:300px;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:999px;padding:8px 14px;outline:none}
+.vs{font-family:var(--display);font-weight:800;font-size:28px;color:var(--dim)}
+.cmptable{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:6px 16px}
+.cmprow{display:grid;grid-template-columns:1fr 160px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-align:center}
+.cmprow:last-child{border:0}
+.cmprow .lab{color:var(--dim);font-size:12.5px}
+.cmprow span:first-child.win{color:var(--a);font-weight:800}
+.cmprow span:last-child.win{color:var(--b);font-weight:800}
+.cmprow span:first-child,.cmprow span:last-child{color:var(--hi)}
+.tagbar{display:grid;grid-template-columns:140px 1fr 40px;align-items:center;gap:10px;font-size:13.5px;margin:7px 0}
+.tagbar .up{color:#7fe8d4;font-weight:700;text-align:right}.tagbar .down{color:#ff9d98;font-weight:700;text-align:right}
+.wrhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.wry{font-size:clamp(56px,9vw,104px);line-height:.9;background:linear-gradient(120deg,#5ff0d6,#f6a944 55%,#ff7a9a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wrbig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wrbig>div{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.wrbig b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(30px,4vw,44px);color:var(--hi);line-height:1}
+.wrbig span{color:var(--dim);font-size:13px}
+.wrmonths{height:150px}
+.wrawards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.wraw{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.wraw b{color:var(--hi);font-family:var(--display)}
+.upmore{align-items:center;justify-content:center;color:var(--acc2);font-weight:600}
+.upx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.upx b{color:var(--hi);font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upx .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.upx .btn{margin-top:auto;align-self:flex-start}
+.ratechips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ratechips a{width:38px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--txt);transition:background .12s}
+.ratechips a:hover{border-color:var(--c)}
+.ratechips a.on{background:var(--c);border-color:var(--c);color:#fff}
+.ratechips input{width:84px;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;outline:none;height:38px}
+.tagchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tagchips a{padding:5px 11px;border-radius:999px;font-size:12.5px;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--dim);cursor:pointer}
+.tagchips a.on{background:rgba(54,198,173,.16);border-color:rgba(54,198,173,.5);color:#8ff0dc}
+.tagchips input{background:transparent;border:1px dashed var(--line2);border-radius:999px;padding:5px 11px;font-size:12.5px;outline:none;width:110px}
+.rewatch{display:flex;gap:10px;align-items:flex-start;background:rgba(246,169,68,.07);border:1px solid rgba(246,169,68,.3);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13.5px;cursor:pointer}
+.rewatch input{margin-top:3px}
+.hist-watches{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.wrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 0;font-size:13px}
+.wrow .wrev{flex-basis:100%;color:var(--txt);font-size:12.5px;padding-left:2px}
+.logpick{gap:6px;margin:8px 0 2px}
+.logpick select,.logpick input{background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:10px;padding:7px 10px;outline:none}
+.logpick input{width:70px;text-align:center}
+.oldrev{margin:6px 0 10px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.oldrev summary{cursor:pointer;color:var(--dim);font-size:13px;display:flex;align-items:center;gap:8px}
 .picsec{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
 .picsec:first-of-type{padding-top:0}
 .picprev{flex:none;background:var(--bg3);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -475,6 +527,16 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   /* lists, tables */
   .lists{grid-template-columns:1fr;gap:12px}
   .cgrid2{grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cmphead{gap:8px}.cmpside{padding:10px 6px}.cmpside .poster{width:96px}.vs{font-size:18px}.cmpsel{font-size:15px}
+  .cmprow{grid-template-columns:1fr 92px 1fr;gap:6px;font-size:13px}
+  .tagbar{grid-template-columns:110px 1fr 34px}
+  .wrbig{grid-template-columns:1fr 1fr;gap:8px}.wrbig>div{padding:12px}
+  .wrmonths{height:110px}.wrmonths div span:last-child{font-size:9.5px}
+  .upnext.rowscroll>*{flex:0 0 84%!important}
+  .ratechips a{width:calc(20% - 5px);height:42px}
+  .ratechips input{width:100%;font-size:16px}
+  .tagchips input{font-size:16px}
+  .logpick select{flex:1;font-size:16px}.logpick input{font-size:16px}
   .picsec{flex-direction:column;gap:10px}.picprev.wide{width:100%;height:150px}.picurl{font-size:16px;flex-basis:100%}
   .ccard{padding:14px}
   .fame.rowscroll>*{flex:0 0 38%!important}
@@ -693,6 +755,12 @@ function migrate(d) {
       }
     }
   }
+  for (const s of d.shows) for (const se of [...s.seasons]) {
+    const m = /^season\s*(\d+)\s*\/\s*rewatch/i.exec(se.label || ""); if (!m) continue;
+    const base = s.seasons.find(x => x !== se && /^season\s*\d+$/i.test(x.label) && parseInt(x.label.replace(/\D/g, "")) === +m[1]); if (!base) continue;
+    (base.watches = base.watches || []).push({score: base.score, text: base.text, d: null});
+    base.score = se.score; base.text = se.text; s.seasons.splice(s.seasons.indexOf(se), 1);
+  }
   d.seedVersion = SEED_VERSION;
   return true;
 }
@@ -739,7 +807,7 @@ const fmtIso = iso => { const d = isoToDate(iso); return d ? `${d.d} ${MONTHS[d.
 const paras = t => String(t || "").split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join("");
 function allReviewedEps() {
   const out = [];
-  db.shows.forEach(s => s.seasons.forEach((se, si) => se.episodes.forEach(e => { if (e.rev || e.t) out.push({s, se, si, e}); })));
+  db.shows.forEach(s => s.seasons.forEach((se, si) => se.episodes.forEach(e => { if (e.rev || e.t || (e.d && e.r != null)) out.push({s, se, si, e}); })));
   return out;
 }
 function epRow(s, se, si, e, withShow) {
@@ -748,6 +816,42 @@ function epRow(s, se, si, e, withShow) {
     <div><div class="eh">${withShow ? `<a href="${H.show(s.id, "episodes")}" class="dim">${esc(s.title)}</a>` : ""}<b>${esc(epTitle(e) || "Episode " + e.n)}</b>${pill(e.r)}${e.d ? `<span class="muted">${fmtIso(e.d)}</span>` : ""}</div>
     ${e.rev ? `<div class="prose clampbox ${long ? "more" : ""}">${paras(e.rev)}</div>` : ""}
     <div class="row" style="gap:12px">${long ? `<a class="linkish" data-act="expand">Read all</a>` : ""}<a class="linkish" data-act="openEp" data-id="${s.id}" data-i="${si}" data-n="${e.n}">${e.rev ? "Edit" : "Write a review"}</a></div></div></div>`;
+}
+const TAGS = ["standout", "premiere", "finale", "cliffhanger", "two-parter", "filler", "bottle episode", "flashback", "musical"];
+const todayIso = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+/* premiere / finale are recognised automatically; everything else is tagged by hand */
+function autoTags(s, se, e) {
+  const t = [], rated = se.episodes.filter(x => x.r != null);
+  if (se.extra) return t;
+  if (e.n === 1 && rated.length >= 4) t.push("premiere");
+  const last = s.seasons.filter(x => !x.extra && x.episodes.some(y => y.r != null)).slice(-1)[0];
+  const ongoing = s.status === "Watching" && last === se;
+  if (!ongoing && rated.length >= 6 && e.n === Math.max(...rated.map(x => x.n))) t.push("finale");
+  return t;
+}
+const tagsOf = (s, se, e) => [...new Set([...(e.tags || []), ...autoTags(s, se, e)])].filter(t => !(e.notags || []).includes(t));
+function allEpisodes() { const out = []; db.shows.forEach(s => s.seasons.forEach((se, si) => se.episodes.forEach(e => out.push({s, se, si, e})))); return out; }
+/* every logged watch: the current one plus earlier watches kept as history */
+function allLogs() {
+  const out = [];
+  allEpisodes().forEach(x => {
+    if (x.e.d && (x.e.r != null || x.e.rev)) out.push({...x, r: x.e.r, d: x.e.d, rev: x.e.rev, rewatch: (x.e.watches || []).length > 0});
+    (x.e.watches || []).forEach((w, k) => { if (w.d) out.push({...x, r: w.r, d: w.d, rev: w.rev, rewatch: k > 0, past: true}); });
+  });
+  return out;
+}
+function nextEpisode(s) {
+  const seasons = s.seasons.map((se, si) => ({se, si})).filter(x => !x.se.extra);
+  if (!seasons.length) return null;
+  let cur = null;
+  seasons.forEach(x => { if (x.se.episodes.some(e => e.r != null)) cur = x; });
+  if (!cur) return {si: seasons[0].si, n: 1};
+  const maxN = Math.max(...cur.se.episodes.filter(e => e.r != null).map(e => e.n));
+  const slots = cur.se.episodes.filter(e => e.n > maxN);
+  const later = seasons.find(x => x.si > cur.si);
+  // season looks done when there's a later season and no empty slot after the last rated one
+  if (later && !slots.length && cur.se.score != null) return {si: later.si, n: 1};
+  return {si: cur.si, n: maxN + 1, nextSeason: later ? later.si : null};
 }
 function blocks(list) {
   let out = "", inList = false;
@@ -808,7 +912,7 @@ function spark(vals, w = 90, h = 22) {
 }
 
 /* ---------------- routing ---------------- */
-const NAV = [["", "Home"], ["shows", "Shows"], ["diary", "Diary"], ["characters", "Characters"], ["lists", "Lists"], ["awards", "Awards"], ["stats", "Stats"]];
+const NAV = [["", "Home"], ["shows", "Shows"], ["diary", "Diary"], ["characters", "Characters"], ["lists", "Lists"], ["awards", "Awards"], ["stats", "Stats"], ["year", "Year"], ["compare", "Compare"]];
 let view = {};
 const TABS = ["overview", "seasons", "episodes", "characters", "story"];
 const H = {
@@ -830,6 +934,8 @@ function route() {
   if (h.startsWith("char-")) return {page: "char", arg: [h.slice(5)]};
   if (h.startsWith("shows-")) { const k = h.slice(6); return {page: "shows", arg: [k === "all" ? "" : (STATUSES.find(x => slug(x) === k) || "")]}; }
   if (h === "diary-episodes") return {page: "diary", arg: ["episodes"]};
+  if (h.startsWith("year-")) return {page: "year", arg: [h.slice(5)]};
+  if (h === "compare-characters") return {page: "compare", arg: ["characters"]};
   if (h.startsWith("lists-")) return {page: "lists", arg: [h.slice(6)]};
   if (h.startsWith("awards-")) { const k = h.slice(7); const a = db.awards.find(x => slug(x.name) === k); return {page: "awards", arg: [a ? a.name : undefined]}; }
   return {page: h, arg: []};
@@ -842,7 +948,7 @@ function render() {
   }).join("");
   renderBottomNav(r);
   const app = document.getElementById("app");
-  const fn = {"": pageHome, shows: pageShows, show: pageShow, char: pageChar, diary: pageDiary, characters: pageCharacters, lists: pageLists, awards: pageAwards, stats: pageStats, }[r.page] || pageHome;
+  const fn = {"": pageHome, shows: pageShows, show: pageShow, char: pageChar, diary: pageDiary, characters: pageCharacters, lists: pageLists, awards: pageAwards, stats: pageStats, year: pageYear, compare: pageCompare, }[r.page] || pageHome;
   app.innerHTML = fn(...r.arg);
   if (r.page === "show" && r.arg[1] === "characters") { const sh = findShow(r.arg[0]); if (sh) initStandings(sh); }
   document.title = (r.page === "show" && findShow(r.arg[0]) ? findShow(r.arg[0]).title + " · " : "") + "Series Diary";
@@ -870,7 +976,7 @@ const ICONS = {
 };
 const icon = (k, fill) => `<svg viewBox="0 0 24 24" fill="${fill ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
 function renderBottomNav(r) {
-  const p = r.page, more = ["lists", "awards", "stats"].includes(p);
+  const p = r.page, more = ["lists", "awards", "stats", "year", "compare"].includes(p);
   const items = [["home", "", "Home", p === ""], ["shows", "shows", "Shows", p === "shows" || p === "show"], ["diary", "diary", "Diary", p === "diary"], ["chars", "characters", "Characters", p === "characters" || p === "char"]];
   document.getElementById("bnav").innerHTML = items.map(([ic, h, l, on]) => `<a href="#${h || "home"}" class="${on ? "on" : ""}">${icon(ic)}<span>${l}</span></a>`).join("") +
     `<a href="#" data-act="moreSheet" class="${more ? "on" : ""}">${icon("more", true)}<span>More</span></a>`;
@@ -880,6 +986,8 @@ function moreSheet() {
     <a href="#lists" data-act="close">${icon("lists")}Lists & rankings</a>
     <a href="#awards" data-act="close">${icon("awards")}Awards</a>
     <a href="#stats" data-act="close">${icon("stats")}Stats</a>
+    <a href="#year" data-act="close">${icon("diary")}Year in review</a>
+    <a href="#compare" data-act="close">${icon("shows")}Compare</a>
     <a href="#" data-act="addShow">${icon("plus")}Add a show</a>
     ${Sync.enabled ? `<a href="#" data-act="syncDialog">${icon("sync")}${Sync.user ? "Sync" : "Sign in to sync"}<span class="dim">${Sync.user ? esc(Sync.status === "synced" ? "synced" : Sync.status) : ""}</span></a>` : ""}</div>
     <div class="sheetbtns"><button class="btn" data-act="export">Export backup</button><button class="btn" data-act="import">Import backup</button>
@@ -914,6 +1022,7 @@ function pageHome() {
     <div class="stat"><b>${reviews}</b><span>Shows reviewed</span></div>
     <div class="stat"><b>${shows.filter(s => s.deepDive).length}</b><span>Deep dives</span></div>
   </div>
+  ${upNextHTML()}
   ${favs.length ? `<h2 class="sec">Favourite shows <a class="r dim" href="#lists">all rankings →</a></h2><div class="grid favs rowscroll">${favs.map(s => showCard(s)).join("")}</div>` : ""}
   <h2 class="sec">Currently watching <a class="r dim" href="#shows-watching">see all →</a></h2>
   <div class="grid rowscroll">${watching.map(s => showCard(s)).join("") || '<div class="empty">Nothing in progress.</div>'}</div>
@@ -974,7 +1083,8 @@ function pageShow(id, tabArg) {
       ${intro ? `<h2 class="sec">Notes</h2><div class="prose">${intro}</div>` : ""}
       ${th ? `<h2 class="sec">Overall thoughts</h2><div class="prose">${th}</div>` : ""}
       ${!intro && !th ? `<h2 class="sec">Overall thoughts</h2><div class="muted">No written review yet. <a href="#" data-act="editShow" data-id="${s.id}" style="color:var(--acc2)">Write one</a></div>` : ""}
-      ${s.topEpisodes.length ? `<h2 class="sec">Top ${s.topEpisodes.length} episodes</h2><ol>${s.topEpisodes.map(e => `<li>${esc(e)}</li>`).join("")}</ol>` : ""}
+      ${bestOfHTML(s)}
+      ${s.topEpisodes.length ? `<details class="oldrev" style="margin-top:12px"><summary>Your hand-made Top ${s.topEpisodes.length} from the spreadsheet</summary><ol>${s.topEpisodes.map(e => `<li>${esc(e)}</li>`).join("")}</ol></details>` : ""}
       ${awardsFor.length ? `<h2 class="sec">Awards & rankings</h2>${awardsFor.map(a => `<span class="tag">${esc(a)}</span>`).join("")}` : ""}
       ${(s.cast.length || s.gallery.length) ? `<h2 class="sec">Pictures</h2><div class="gallery">${[...s.cast, ...s.gallery].map(h => imgSrc(h) ? `<img src="${imgSrc(h)}" data-act="zoom" alt="">` : "").join("")}</div>` : ""}`;
   } else if (tab === "seasons") {
@@ -986,9 +1096,12 @@ function pageShow(id, tabArg) {
     <div class="chars">${[...s.characters].sort((a, b) => (charScore(b) ?? -1) - (charScore(a) ?? -1)).map(c => `<a class="ch" href="${H.char(c.id)}">${avatarHTML(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px;margin-top:3px">${pill(charScore(c))}${c.overall == null && charScore(c) != null ? '<span class="muted">avg</span>' : ""}${c.text.length || Object.keys(c.notes || {}).length ? '<span class="muted" title="has written notes">✎</span>' : ""}</div><div class="sp">${spark(labels.map(l => c.ratings[l] ?? null))}</div></div></a>`).join("") || '<div class="empty">No characters yet.</div>'}</div>`;
   } else if (tab === "episodes") {
     const sel = view.epSeason && view.epSeason.show === s.id ? view.epSeason.i : "all";
-    const groups = s.seasons.map((se, si) => ({se, si, eps: se.episodes.filter(e => e.rev || (view.epAll && e.t))})).filter(g => g.eps.length && (sel === "all" || g.si === sel));
+    const tagF = view.epTag || "";
+    const groups = s.seasons.map((se, si) => ({se, si, eps: se.episodes.filter(e => (tagF ? tagsOf(s, se, e).includes(tagF) && (e.rev || e.t || e.r != null) : (e.rev || (view.epAll && e.t))))})).filter(g => g.eps.length && (sel === "all" || g.si === sel));
+    const showTags = [...new Set(s.seasons.flatMap(se => se.episodes.flatMap(e => tagsOf(s, se, e))))].sort();
     body = `<div class="filters"><div class="seg"><a class="${sel === "all" ? "on" : ""}" data-act="epSeason" data-id="${s.id}" data-i="all">All</a>${s.seasons.map((se, si) => se.episodes.some(e => e.rev) ? `<a class="${sel === si ? "on" : ""}" data-act="epSeason" data-id="${s.id}" data-i="${si}">${esc(short(se.label).slice(0, 14))}</a>` : "").join("")}</div>
-      <label class="muted"><input type="checkbox" data-change="epAll" ${view.epAll ? "checked" : ""}> also episodes with only a title</label></div>` +
+      <label class="muted"><input type="checkbox" data-change="epAll" ${view.epAll ? "checked" : ""}> also episodes with only a title</label>
+      ${showTags.length ? `<select data-change="epTag"><option value="">All tags</option>${showTags.map(t => `<option ${t === tagF ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>` : ""}</div>` +
       (groups.map(g => `<h2 class="sec">${esc(g.se.label)} ${pill(g.se.score)}</h2>${g.eps.map(e => epRow(s, g.se, g.si, e, false)).join("")}`).join("") || '<div class="empty">No episode reviews yet — open a season and tap an episode to write one.</div>');
   } else if (tab === "story") {
     body = s.story.map(g => `<div class="story"><h3>${esc(g.season)}</h3>${g.items.map(it => `<div class="it">${pill(it.score)}<div><b>${esc(it.title)}</b>${it.text.length ? `<div class="prose" style="margin-top:4px">${blocks(it.text)}</div>` : ""}</div></div>`).join("")}${g.text.length ? `<div class="prose">${blocks(g.text)}</div>` : ""}</div>`).join("");
@@ -1005,7 +1118,7 @@ function pageShow(id, tabArg) {
     <div class="side"><div class="box">
       <div class="lbl">Your rating</div><div class="big">${pill(s.rating, "lg")}<span class="muted">${s.rating == null ? "not rated" : s.ratingSrc === "rankings" ? "from your TV List" : "out of 10"}</span></div>
       <div class="lbl">Episode average</div><div class="big">${pill(eAvg, "lg")}<span class="muted">${nEps} episodes</span></div>
-      <hr><div class="row acts" style="gap:6px"><button class="btn sm" data-act="editShow" data-id="${s.id}">Edit show</button><button class="btn sm" data-act="addSeason" data-id="${s.id}">+ Season</button><button class="btn sm" data-act="pics" data-t="show" data-id="${s.id}">Pictures</button></div>
+      <hr><div class="row acts" style="gap:6px"><button class="btn sm pri" data-act="logNext" data-id="${s.id}">✓ Log episode</button><button class="btn sm" data-act="editShow" data-id="${s.id}">Edit show</button><button class="btn sm" data-act="addSeason" data-id="${s.id}">+ Season</button><button class="btn sm" data-act="pics" data-t="show" data-id="${s.id}">Pictures</button><button class="btn sm" data-act="compareWith" data-id="${s.id}">Compare…</button></div>
       ${s.sources.length ? `<div class="muted src"><hr>From: ${s.sources.map(esc).join("<br>")}</div>` : ""}
     </div><div class="mtags" style="display:none">${tagsHTML}</div></div>
   </div>
@@ -1018,13 +1131,14 @@ function seasonBlock(s, se, i) {
   return `<div class="season ${open ? "open" : ""}" data-season="${s.id}|${i}">
     <div class="shd" data-act="toggleSeason" data-key="${s.id}|${i}">
       <h3>${esc(se.label)}</h3>
-      <div class="scs"><span>Your rating ${pill(se.score)}</span><span>Ep avg ${pill(avg)}</span><span>${rated.length ? rated.length + " ep" : ""}</span></div>
+      <div class="scs"><span>Your rating ${(se.watches || []).length ? `<span class="muted" title="first watch → now">${(se.watches || []).map(w => fmt(w.score)).join(" → ")} →</span>` : ""}${pill(se.score)}</span><span>Ep avg ${pill(avg)}</span><span>${rated.length ? rated.length + " ep" : ""}</span></div>
       <div class="heat">${se.episodes.map(e => e.r != null ? `<i style="background:${col(e.r)}" title="E${e.n}: ${fmt(e.r)}"></i>` : `<i class="e" title="E${e.n}${e.note ? ": " + esc(e.note) : ""}"></i>`).join("")}</div>
       ${se.text.length ? '<span class="muted" title="has a season review">✎ review</span>' : ""}${se.episodes.filter(e => e.rev).length ? `<span class="muted">${se.episodes.filter(e => e.rev).length} ep reviews</span>` : ""}
     </div>
     <div class="sbd">
       ${se.episodes.length ? `<div class="eps">${se.episodes.map(e => `<div class="${e.rev ? "hasrev" : ""}" title="${esc([epTitle(e), e.note].filter(Boolean).join(" · ") || "Episode " + e.n)}" data-act="openEp" data-id="${s.id}" data-i="${i}" data-n="${e.n}">E${e.n}<b style="background:${col(e.r)}">${e.r != null ? fmt(e.r) : "·"}</b></div>`).join("")}</div><p class="muted" style="margin-top:-6px">Tap an episode to read or write its review. <span style="color:var(--acc)">●</span> = has a review.</p>` : '<p class="muted">No episode ratings.</p>'}
-      ${se.text.length ? `<h4 style="color:var(--hi);margin:14px 0 6px">Season review</h4><div class="prose">${blocks(se.text)}</div>` : '<p class="muted">No review for this season yet.</p>'}
+      ${se.text.length ? `<h4 style="color:var(--hi);margin:14px 0 6px">Season review${(se.watches || []).length ? " · latest watch" : ""}</h4><div class="prose">${blocks(se.text)}</div>` : '<p class="muted">No review for this season yet.</p>'}
+      ${(se.watches || []).filter(w => w.text && w.text.length).map((w, k) => `<details class="oldrev"><summary>Earlier review${se.watches.length > 1 ? " " + (k + 1) : ""} · ${pill(w.score)}</summary><div class="prose">${blocks(w.text)}</div></details>`).join("")}
       ${se.episodes.some(e => e.rev || e.t) ? `<h4 style="color:var(--hi);margin:18px 0 2px">Episodes</h4>${se.episodes.filter(e => e.rev || e.t).map(e => epRow(s, se, i, e, false)).join("")}` : ""}
       <div class="row"><button class="btn sm" data-act="editSeason" data-id="${s.id}" data-i="${i}">Edit season & episodes</button></div>
     </div></div>`;
@@ -1087,7 +1201,8 @@ function pageDiary(mode) {
 
 function pageEpDiary(seg) {
   const q = (view.epQ || "").toLowerCase(), only = view.epOnlyRev !== false;
-  const list = allReviewedEps().filter(x => x.e.d && (!only || x.e.rev) && (!q || (x.s.title + " " + (x.e.t || "") + " " + (x.e.rev || "")).toLowerCase().includes(q)))
+  const tagF = view.diaryTag || "";
+  const list = allReviewedEps().filter(x => x.e.d && (!only || x.e.rev) && (!tagF || tagsOf(x.s, x.se, x.e).includes(tagF)) && (!q || (x.s.title + " " + (x.e.t || "") + " " + (x.e.rev || "")).toLowerCase().includes(q)))
     .sort((a, b) => b.e.d.localeCompare(a.e.d) || a.s.title.localeCompare(b.s.title) || b.e.n - a.e.n);
   const shown = list.slice(0, view.epLimit || 150);
   let html = "", lastM = "";
@@ -1102,9 +1217,176 @@ function pageEpDiary(seg) {
   if (lastM) html += "</tbody></table>";
   return `<h1>Diary</h1><div class="sub">Every episode you wrote a comment on, by the day you wrote it.</div>${seg}
   <div class="filters" style="margin-top:12px"><input data-input="epQ" placeholder="Search titles & reviews…" value="${esc(view.epQ || "")}" style="width:240px">
-  <label class="muted"><input type="checkbox" data-change="epOnlyRev" ${only ? "checked" : ""}> with a written review only</label><span class="muted">${list.length} episodes</span></div>
+  <label class="muted"><input type="checkbox" data-change="epOnlyRev" ${only ? "checked" : ""}> with a written review only</label>
+  <select data-change="diaryTag"><option value="">All tags</option>${[...new Set(allEpisodes().flatMap(x => tagsOf(x.s, x.se, x.e)))].sort().map(t => `<option ${t === tagF ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><span class="muted">${list.length} episodes</span></div>
   ${html || '<div class="empty">No dated episode reviews.</div>'}
   ${list.length > shown.length ? `<div style="text-align:center;margin-top:16px"><button class="btn" data-act="moreEps">Show more (${list.length - shown.length} left)</button></div>` : ""}`;
+}
+
+function statsExtrasHTML() {
+  const eps = allEpisodes().filter(x => x.e.r != null && !x.se.extra), overall = mean(eps.map(x => x.e.r));
+  const best = [...eps].sort((a, b) => b.e.r - a.e.r || (b.e.rev ? 1 : 0) - (a.e.rev ? 1 : 0) || a.s.title.localeCompare(b.s.title)).slice(0, 12);
+  const tagStats = {}; eps.forEach(x => tagsOf(x.s, x.se, x.e).forEach(t => (tagStats[t] = tagStats[t] || []).push(x.e.r)));
+  const tags = Object.entries(tagStats).filter(([, v]) => v.length >= 2).map(([t, v]) => ({t, n: v.length, avg: mean(v)})).sort((a, b) => b.avg - a.avg);
+  const changes = [];
+  allEpisodes().forEach(x => (x.e.watches || []).forEach(w => { if (w.r != null && x.e.r != null && w.r !== x.e.r) changes.push({x, from: w.r, to: x.e.r, what: `${short(x.se.label)} E${x.e.n}${x.e.t ? " · " + x.e.t : ""}`, ep: true}); }));
+  db.shows.forEach(s => s.seasons.forEach(se => (se.watches || []).forEach(w => { if (w.score != null && se.score != null && w.score !== se.score) changes.push({x: {s}, from: w.score, to: se.score, what: se.label}); })));
+  changes.sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from));
+  return `<div class="cgrid2">
+    <div class="ccard"><h3>Best episodes, all shows</h3>${best.map((x, i) => `<div class="crow" data-act="openEp" data-id="${x.s.id}" data-i="${x.si}" data-n="${x.e.n}"><span class="rk">${i + 1}</span><div class="x"><span>${esc(x.e.t || "Episode " + x.e.n)}</span><small>${esc(x.s.title)} · ${esc(short(x.se.label))} E${x.e.n}</small></div>${pill(x.e.r)}</div>`).join("")}</div>
+    <div class="ccard"><h3>By episode type</h3><div class="muted" style="margin:-6px 0 10px">Your average per tag vs. ${fmt(overall)} overall. Premieres and finales are recognised automatically; tag the rest when you log.</div>
+      ${tags.map(t => `<div class="b tagbar"><span>${esc(t.t)} <span class="dim">${t.n}</span></span><div class="track"><div class="fill" style="width:${t.avg * 10}%;background:${col(t.avg)}"></div></div><span class="${t.avg >= overall ? "up" : "down"}">${fmt(t.avg)}</span></div>`).join("") || '<div class="muted">No tagged episodes yet.</div>'}</div>
+    <div class="ccard"><h3>Changed my mind</h3><div class="muted" style="margin:-6px 0 8px">First watch vs. rewatch</div>
+      ${changes.slice(0, 10).map(c => `<div class="crow" ${c.ep ? `data-act="openEp" data-id="${c.x.s.id}" data-i="${c.x.si}" data-n="${c.x.e.n}"` : `data-go="${H.show(c.x.s.id, "seasons")}"`}><div class="x"><span>${esc(c.x.s.title)}</span><small>${esc(c.what)}</small></div><span class="muted nowrap">${fmt(c.from)} → ${fmt(c.to)}</span>${delta(c.to - c.from)}</div>`).join("") || '<div class="muted">No rewatches logged yet — tick “This is a rewatch” when you log an episode you’ve seen before.</div>'}</div>
+  </div>`;
+}
+
+/* ---------- automatic best / worst episodes ---------- */
+function epLine(x, rank) {
+  return `<div class="crow" data-act="openEp" data-id="${x.s.id}" data-i="${x.si}" data-n="${x.e.n}"><span class="rk">${rank}</span><div class="x"><span>${esc(x.e.t || "Episode " + x.e.n)}</span><small>${esc(short(x.se.label))} E${x.e.n}${tagsOf(x.s, x.se, x.e).length ? " · " + esc(tagsOf(x.s, x.se, x.e).join(", ")) : ""}</small></div>${pill(x.e.r)}</div>`;
+}
+function rankedEps(s) {
+  return s.seasons.flatMap((se, si) => se.extra ? [] : se.episodes.filter(e => e.r != null).map(e => ({s, se, si, e})));
+}
+function bestOfHTML(s) {
+  const eps = rankedEps(s);
+  if (eps.length < 6) return "";
+  const n = Math.min(10, Math.floor(eps.length / 2));
+  const top = [...eps].sort((a, b) => b.e.r - a.e.r || (b.e.rev ? 1 : 0) - (a.e.rev ? 1 : 0) || a.si - b.si || a.e.n - b.e.n).slice(0, n);
+  const low = [...eps].sort((a, b) => a.e.r - b.e.r || a.si - b.si || a.e.n - b.e.n).slice(0, n);
+  return `<div class="cgrid2"><div class="ccard"><h3>Top ${n} episodes</h3><div class="muted" style="margin:-6px 0 8px">From your ratings · updates by itself</div>${top.map((x, i) => epLine(x, i + 1)).join("")}</div>
+    <div class="ccard"><h3>Bottom ${n} episodes</h3><div class="muted" style="margin:-6px 0 8px">The ones you'd skip on a rewatch</div>${low.map((x, i) => epLine(x, i + 1)).join("")}</div></div>`;
+}
+
+/* ---------- Compare (head-to-head) ---------- */
+function pageCompare(modeArg) {
+  const mode = modeArg === "characters" ? "characters" : "shows";
+  view.cmp = view.cmp || {a: "buffy-the-vampire-slayer", b: "angel", ca: "the-walking-dead--rick", cb: "the-walking-dead--daryl"};
+  const C = view.cmp, A_COL = "#36c6ad", B_COL = "#f6a944";
+  const seg = `<div class="seg"><a href="#compare" class="${mode === "shows" ? "on" : ""}">Shows</a><a href="#compare-characters" class="${mode === "characters" ? "on" : ""}">Characters</a></div>`;
+  const row = (label, av, bv, better) => { const w = better == null ? 0 : better; return `<div class="cmprow"><span class="${w > 0 ? "win" : ""}">${av}</span><span class="lab">${label}</span><span class="${w < 0 ? "win" : ""}">${bv}</span></div>`; };
+  const cmpNum = (x, y) => x == null || y == null || x === y ? 0 : x > y ? 1 : -1;
+  if (mode === "shows") {
+    const sorted = [...db.shows].sort((x, y) => x.title.localeCompare(y.title));
+    const A = findShow(C.a) || sorted[0], B = findShow(C.b) || sorted[1];
+    const sel = (k, cur) => `<select data-change="cmp_${k}" class="cmpsel">${sorted.map(s => `<option value="${s.id}" ${s === cur ? "selected" : ""}>${esc(s.title)}</option>`).join("")}</select>`;
+    const ss = s => s.seasons.filter(se => !se.extra);
+    const n = Math.max(ss(A).length, ss(B).length), labels = Array.from({length: n}, (_, i) => "S" + (i + 1));
+    const pts = (s, f) => ss(s).map((se, i) => ({label: "S" + (i + 1), v: f(se)}));
+    const info = s => { const eps = rankedEps(s), seas = ss(s).filter(se => seasonAvg(se) != null || se.score != null);
+      const sv = se => se.score ?? seasonAvg(se);
+      const bs = [...seas].sort((x, y) => sv(y) - sv(x))[0], ws = [...seas].sort((x, y) => sv(x) - sv(y))[0];
+      const be = [...eps].sort((x, y) => y.e.r - x.e.r)[0], tc = s.characters.filter(c => charScore(c) != null).sort((x, y) => charScore(y) - charScore(x))[0];
+      return {s, rating: s.rating, avg: epAvg(s), n: eps.length, seasons: seas.length, bs, ws, sv, be, tc, revs: eps.filter(x => x.e.rev).length, chars: s.characters.length}; };
+    const a = info(A), b = info(B);
+    return `<div class="pagehead"><div><h1>Compare</h1><div class="sub" style="margin-bottom:0">Two shows, head to head.</div></div>${seg}</div>
+    <div class="cmphead"><div class="cmpside" style="--c:${A_COL}">${posterHTML(A, false)}${sel("a", A)}</div><div class="vs">vs</div><div class="cmpside" style="--c:${B_COL}">${posterHTML(B, false)}${sel("b", B)}</div></div>
+    <h2 class="sec">Season by season</h2>
+    ${lineChart([{name: A.title + " · episode avg", color: A_COL, points: pts(A, seasonAvg)}, {name: B.title + " · episode avg", color: B_COL, points: pts(B, seasonAvg)},
+      {name: A.title + " · your season rating", color: A_COL, dash: "4 4", r: 3, points: pts(A, se => se.score)}, {name: B.title + " · your season rating", color: B_COL, dash: "4 4", r: 3, points: pts(B, se => se.score)}], {labels})}
+    <h2 class="sec">Head to head</h2>
+    <div class="cmptable" style="--a:${A_COL};--b:${B_COL}">
+      ${row("Your rating", fmt(a.rating), fmt(b.rating), cmpNum(a.rating, b.rating))}
+      ${row("Episode average", fmt(a.avg), fmt(b.avg), cmpNum(a.avg, b.avg))}
+      ${row("Episodes rated", a.n, b.n, cmpNum(a.n, b.n))}
+      ${row("Seasons", a.seasons, b.seasons, 0)}
+      ${row("Best season", a.bs ? `${esc(short(a.bs.label))} · ${fmt(a.sv(a.bs))}` : "–", b.bs ? `${esc(short(b.bs.label))} · ${fmt(b.sv(b.bs))}` : "–", cmpNum(a.bs && a.sv(a.bs), b.bs && b.sv(b.bs)))}
+      ${row("Worst season", a.ws ? `${esc(short(a.ws.label))} · ${fmt(a.sv(a.ws))}` : "–", b.ws ? `${esc(short(b.ws.label))} · ${fmt(b.sv(b.ws))}` : "–", cmpNum(a.ws && a.sv(a.ws), b.ws && b.sv(b.ws)))}
+      ${row("Best episode", a.be ? `${esc(a.be.e.t || short(a.be.se.label) + " E" + a.be.e.n)} · ${fmt(a.be.e.r)}` : "–", b.be ? `${esc(b.be.e.t || short(b.be.se.label) + " E" + b.be.e.n)} · ${fmt(b.be.e.r)}` : "–", cmpNum(a.be && a.be.e.r, b.be && b.be.e.r))}
+      ${row("Top character", a.tc ? `${esc(a.tc.name)} · ${fmt(charScore(a.tc))}` : "–", b.tc ? `${esc(b.tc.name)} · ${fmt(charScore(b.tc))}` : "–", cmpNum(a.tc && charScore(a.tc), b.tc && charScore(b.tc)))}
+      ${row("Characters", a.chars, b.chars, 0)}
+      ${row("Episode reviews", a.revs, b.revs, cmpNum(a.revs, b.revs))}
+    </div>`;
+  }
+  const chars = allChars().filter(x => Object.keys(x.c.ratings).length || x.c.overall != null);
+  const findC = id => chars.find(x => x.c.id === id);
+  const A = findC(C.ca) || chars[0], B = findC(C.cb) || chars[1];
+  const groups = db.shows.filter(s => chars.some(x => x.s === s));
+  const sel = (k, cur) => `<select data-change="cmp_${k}" class="cmpsel">${groups.map(s => `<optgroup label="${esc(s.title)}">${chars.filter(x => x.s === s).map(x => `<option value="${x.c.id}" ${x === cur ? "selected" : ""}>${esc(x.c.name)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  const ser = x => charSeasons(x.s, x.c);
+  const n = Math.max(ser(A).length, ser(B).length, 1);
+  const labels = Array.from({length: n}, (_, i) => "Season " + (i + 1));
+  const pts = x => ser(x).map((e, i) => ({label: "Season " + (i + 1), v: e.v}));
+  const st = x => { const v = ser(x).map(e => e.v); return {o: charScore(x.c), avg: mean(v), n: v.length, max: v.length ? Math.max(...v) : null, min: v.length ? Math.min(...v) : null, aw: awardsMentioning(x.s.id, x.c.id).length, peak: ser(x).find(e => e.v === Math.max(...v))}; };
+  const a = st(A), b = st(B);
+  return `<div class="pagehead"><div><h1>Compare</h1><div class="sub" style="margin-bottom:0">Two characters, head to head — even from different shows.</div></div>${seg}</div>
+  <div class="cmphead"><div class="cmpside" style="--c:${A_COL}"><a href="${H.char(A.c.id)}">${avatarSm(A.c, 120)}</a><div class="muted">${esc(A.s.title)}</div>${sel("ca", A)}</div><div class="vs">vs</div>
+    <div class="cmpside" style="--c:${B_COL}"><a href="${H.char(B.c.id)}">${avatarSm(B.c, 120)}</a><div class="muted">${esc(B.s.title)}</div>${sel("cb", B)}</div></div>
+  <h2 class="sec">Their seasons side by side</h2>
+  <div class="muted" style="margin:-6px 0 8px">Lined up by their own 1st, 2nd, 3rd… season rated.</div>
+  ${lineChart([{name: A.c.name, color: A_COL, points: pts(A)}, {name: B.c.name, color: B_COL, points: pts(B)}], {labels})}
+  <h2 class="sec">Head to head</h2>
+  <div class="cmptable" style="--a:${A_COL};--b:${B_COL}">
+    ${row("Overall", fmt(a.o), fmt(b.o), cmpNum(a.o, b.o))}
+    ${row("Season average", fmt(a.avg), fmt(b.avg), cmpNum(a.avg, b.avg))}
+    ${row("Seasons rated", a.n, b.n, cmpNum(a.n, b.n))}
+    ${row("Best season", a.peak ? `${esc(short(a.peak.label))} · ${fmt(a.max)}` : "–", b.peak ? `${esc(short(b.peak.label))} · ${fmt(b.max)}` : "–", cmpNum(a.max, b.max))}
+    ${row("Lowest season", fmt(a.min), fmt(b.min), cmpNum(a.min, b.min))}
+    ${row("Awards & rankings", a.aw, b.aw, cmpNum(a.aw, b.aw))}
+  </div>`;
+}
+
+/* ---------- Year in review ---------- */
+function yearsWithData() {
+  const ys = new Set();
+  allLogs().forEach(l => ys.add(l.d.slice(0, 4)));
+  db.shows.forEach(s => { const D = s.dates; [D && D.start, D && D.end].forEach(x => { if (x && x.y) ys.add(String(x.y)); }); });
+  db.awards.forEach(a => { if (/^\d{4}$/.test(a.name)) ys.add(a.name); });
+  return [...ys].filter(y => /^\d{4}$/.test(y)).sort();
+}
+function pageYear(yArg) {
+  const years = yearsWithData();
+  if (!years.length) return `<h1>Year in review</h1><div class="empty">Log a few episodes and your year shows up here.</div>`;
+  const withLogs = years.filter(y => allLogs().some(l => l.d.startsWith(y)));
+  const Y = years.includes(yArg) ? yArg : (withLogs.slice(-1)[0] || years.slice(-1)[0]);
+  const logs = allLogs().filter(l => l.d.startsWith(Y));
+  const rated = logs.filter(l => l.r != null);
+  const words = logs.reduce((n, l) => n + (l.rev ? l.rev.split(/\s+/).length : 0), 0);
+  const showsIn = [...new Set(logs.map(l => l.s.id))].map(findShow);
+  const months = Array.from({length: 12}, (_, m) => logs.filter(l => +l.d.slice(5, 7) === m + 1).length), mmax = Math.max(1, ...months);
+  const days = [...new Set(logs.map(l => l.d))].sort();
+  let streak = 0, best = 0, bestEnd = null, prev = null;
+  days.forEach(dd => { const t = new Date(dd + "T12:00:00"); streak = prev && (t - prev) / 864e5 === 1 ? streak + 1 : 1; if (streak > best) { best = streak; bestEnd = dd; } prev = t; });
+  const byDay = {}; logs.forEach(l => byDay[l.d] = (byDay[l.d] || 0) + 1);
+  const busiest = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
+  const top = [...rated].sort((a, b) => b.r - a.r || (b.rev ? 1 : 0) - (a.rev ? 1 : 0) || a.d.localeCompare(b.d)).slice(0, 10);
+  const worst = [...rated].sort((a, b) => a.r - b.r || a.d.localeCompare(b.d)).slice(0, 5);
+  const perShow = showsIn.map(s => { const l = rated.filter(x => x.s === s); return {s, n: logs.filter(x => x.s === s).length, avg: mean(l.map(x => x.r))}; });
+  const most = [...perShow].sort((a, b) => b.n - a.n)[0];
+  const bestShows = perShow.filter(x => x.n >= 3 && x.avg != null).sort((a, b) => b.avg - a.avg).slice(0, 6);
+  const started = db.shows.filter(s => s.dates && s.dates.start && String(s.dates.start.y) === Y);
+  const finished = db.shows.filter(s => s.dates && s.dates.end && String(s.dates.end.y) === Y);
+  const chars = showsIn.flatMap(s => s.characters.filter(c => charScore(c) != null).map(c => ({s, c}))).sort((a, b) => charScore(b.c) - charScore(a.c)).slice(0, 8);
+  const award = db.awards.find(a => a.name === Y);
+  const rewatches = logs.filter(l => l.rewatch).length;
+  const logRow = l => `<div class="crow" data-act="openEp" data-id="${l.s.id}" data-i="${l.si}" data-n="${l.e.n}">${imgSrc(l.s.poster) ? `<img class="thumb" src="${imgSrc(l.s.poster)}" alt="">` : ""}<div class="x"><span>${esc(l.e.t || "Episode " + l.e.n)}</span><small>${esc(l.s.title)} · ${esc(short(l.se.label))} E${l.e.n} · ${fmtIso(l.d)}</small></div>${pill(l.r)}</div>`;
+  return `<div class="wrapped">
+    <div class="wrhead"><div><div class="muted">Year in review</div><h1 class="wry">${esc(Y)}</h1></div>
+      <div class="seg">${years.map(y => `<a href="#year-${y}" class="${y === Y ? "on" : ""}">${y}</a>`).join("")}</div></div>
+    <div class="wrbig">
+      <div><b>${logs.length}</b><span>episodes logged</span></div>
+      <div><b>${showsIn.length}</b><span>shows</span></div>
+      <div><b>${fmt(mean(rated.map(l => l.r)))}</b><span>average rating</span></div>
+      <div><b>${logs.filter(l => l.rev).length}</b><span>reviews · ${words.toLocaleString()} words</span></div>
+      <div><b>${best}</b><span>day streak${bestEnd ? " · ended " + fmtIso(bestEnd) : ""}</span></div>
+      <div><b>${rewatches}</b><span>rewatches</span></div>
+    </div>
+    ${logs.length ? `<h2 class="sec">Your year, month by month</h2>
+    <div class="hist wrmonths">${months.map((n, m) => `<div><span>${n || ""}</span><i style="height:${n / mmax * 100}%;background:var(--acc2)"></i><span>${MONTHS[m]}</span></div>`).join("")}</div>
+    <div class="muted" style="margin-top:8px">${busiest ? `Busiest day: ${fmtIso(busiest[0])} with ${busiest[1]} episode${busiest[1] > 1 ? "s" : ""}.` : ""} ${most ? `Most watched: <b style="color:var(--hi)">${esc(most.s.title)}</b> (${most.n} episodes).` : ""}</div>` : `<div class="note" style="margin-top:20px">No episodes logged with a date in ${esc(Y)} yet — the shows and awards below still count.</div>`}
+    <div class="cgrid2">
+      ${top.length ? `<div class="ccard"><h3>Best episodes of ${esc(Y)}</h3>${top.map(logRow).join("")}</div>` : ""}
+      ${worst.length ? `<div class="ccard"><h3>Worst episodes of ${esc(Y)}</h3>${worst.map(logRow).join("")}</div>` : ""}
+      ${bestShows.length ? `<div class="ccard"><h3>Best shows of the year</h3><div class="muted" style="margin:-6px 0 8px">3+ episodes logged that year, by average</div>${bestShows.map(x => `<div class="crow" data-go="${H.show(x.s.id)}">${imgSrc(x.s.poster) ? `<img class="thumb" src="${imgSrc(x.s.poster)}" alt="">` : ""}<div class="x"><span>${esc(x.s.title)}</span><small>${x.n} episodes</small></div>${pill(x.avg)}</div>`).join("")}</div>` : ""}
+      ${chars.length ? `<div class="ccard"><h3>Characters of the year</h3><div class="muted" style="margin:-6px 0 8px">Top characters from the shows you watched</div>${chars.map(x => cRow(x, pill(charScore(x.c)), x.s.title)).join("")}</div>` : ""}
+    </div>
+    ${started.length || finished.length ? `<div class="two" style="margin-top:8px">
+      <div><h2 class="sec">Started in ${esc(Y)}</h2><div class="grid sm">${started.map(s => showCard(s)).join("") || '<div class="muted">None</div>'}</div></div>
+      <div><h2 class="sec">Finished in ${esc(Y)}</h2><div class="grid sm">${finished.map(s => showCard(s)).join("") || '<div class="muted">None</div>'}</div></div></div>` : ""}
+    <h2 class="sec">${esc(Y)} awards <a class="r" href="#awards-${slug(Y)}">${award ? "open →" : ""}</a></h2>
+    ${award && award.categories.some(c => c.entries.length) ? `<div class="wrawards">${award.categories.filter(c => c.entries.length).map(c => `<div class="wraw"><span class="muted">${esc(c.name)}</span><b>${esc(c.entries[0].text)}</b></div>`).join("")}</div>`
+      : `<div class="note">No ${esc(Y)} winners yet. <a class="linkish" data-act="startYearAwards" data-y="${esc(Y)}">Start the ${esc(Y)} awards</a> — your best episodes and characters above are good nominees.</div>`}
+  </div>`;
 }
 
 /* characters */
@@ -1591,6 +1873,7 @@ function pageStats() {
     <div><h2 class="sec">Strongest seasons by episode average</h2><div class="bars">${seasons.slice(0, 10).map(x => bar(`<a href="${H.show(x.s.id, "seasons")}">${esc(x.s.title)} ${esc(short(x.se.label))}</a>`, x.v, 10, fmt(x.v), col(x.v))).join("")}</div></div>
     <div><h2 class="sec">Weakest seasons by episode average</h2><div class="bars">${seasons.slice(-10).reverse().map(x => bar(`<a href="${H.show(x.s.id, "seasons")}">${esc(x.s.title)} ${esc(short(x.se.label))}</a>`, x.v, 10, fmt(x.v), col(x.v))).join("")}</div></div>
   </div>
+  ${statsExtrasHTML()}
   <h2 class="sec">By status</h2><div class="stats">${STATUSES.map(st => `<a class="stat" href="#shows-${slug(st)}"><b>${db.shows.filter(s => s.status === st).length}</b><span>${st}</span></a>`).join("")}</div>`;
 }
 
@@ -1631,38 +1914,89 @@ function editShowModal(s) {
     ${!isNew && s.intro.length ? field("Intro notes", `<textarea id="f-intro" style="min-height:70px">${esc(blocksToText(s.intro))}</textarea>`) : ""}
     <div class="row" style="margin-top:8px">${isNew ? "" : `<button class="btn warn" data-act="deleteShow" data-id="${s.id}">Delete show</button>`}<span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveShow" data-id="${isNew ? "" : s.id}">${isNew ? "Add show" : "Save"}</button></div>`);
 }
-function episodeModal(showId, si, n) {
+function episodeModal(showId, si, n, opts = {}) {
   const s = findShow(showId), se = s.seasons[si];
   let e = se.episodes.find(x => x.n === n);
   const ns = se.episodes.map(x => x.n), k = ns.indexOf(n);
   const prev = k > 0 ? ns[k - 1] : null, next = k >= 0 && k < ns.length - 1 ? ns[k + 1] : null;
   e = e || {n, r: null};
-  const d = isoToDate(e.d);
+  const log = !!opts.log, had = e.r != null || !!e.rev;
+  const d = log ? isoToDate(todayIso()) : isoToDate(e.d);
+  const tags = tagsOf(s, se, e), custom = (e.tags || []).filter(t => !TAGS.includes(t));
+  const hist = (e.watches || []);
+  view.epTags = [...(e.tags || [])]; view.epNoTags = [...(e.notags || [])];
   openModal(`<div class="muted"><a href="${H.show(s.id)}" data-act="close">${esc(s.title)}</a> · ${esc(se.label)} · Episode ${n}</div>
+    ${log ? `<div class="row logpick"><select id="f-lsea">${s.seasons.map((x, i) => `<option value="${i}" ${i === si ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select>
+      <button class="btn sm" data-act="logStep" data-d="-1" aria-label="Previous episode">−</button><input id="f-lep" type="number" min="1" value="${n}"><button class="btn sm" data-act="logStep" data-d="1" aria-label="Next episode">+</button></div>` : ""}
     <h2 style="margin-top:4px">${esc(e.t || "Episode " + n)}</h2>
-    <div class="fgrid">${field("Episode title", `<input id="f-et" value="${esc(e.t || "")}">`)}
-      <div class="fgrid" style="gap:0 10px">${field("Rating", `<input id="f-er" type="number" min="0" max="10" step="0.5" value="${e.r ?? ""}">`)}${field("Date", `<input id="f-ed" value="${d ? dstr(d) : ""}" placeholder="dd.mm.yyyy">`)}</div></div>
-    ${field("Review", `<textarea id="f-erev" style="min-height:220px" placeholder="What did you think?">${esc(e.rev || "")}</textarea>`)}
+    <div class="field"><label>Rating</label><div class="ratechips">${Array.from({length: 10}, (_, i) => `<a data-act="rateChip" data-v="${i + 1}" style="--c:${col(i + 1)}" class="${!log && e.r === i + 1 ? "on" : ""}">${i + 1}</a>`).join("")}
+      <input id="f-er" type="number" min="0" max="10" step="0.5" value="${log ? "" : e.r ?? ""}" placeholder="7.5" aria-label="Exact rating"></div></div>
+    <div class="fgrid">${field("Episode title", `<input id="f-et" value="${esc(e.t || "")}">`)}${field("Date watched", `<input id="f-ed" value="${d ? dstr(d) : ""}" placeholder="dd.mm.yyyy">`)}</div>
+    ${field("Review", `<textarea id="f-erev" style="min-height:${log ? 140 : 200}px" placeholder="What did you think?">${log ? "" : esc(e.rev || "")}</textarea>`)}
+    <div class="field"><label>Tags</label><div class="tagchips" id="tagchips">${[...TAGS, ...custom].map(t => `<a data-act="tagChip" data-t="${esc(t)}" class="${tags.includes(t) ? "on" : ""}">${esc(t)}</a>`).join("")}<input id="f-tag" placeholder="+ own tag" autocomplete="off"></div></div>
+    ${had ? `<label class="rewatch"><input type="checkbox" id="f-rw" ${log ? "checked" : ""}> <span><b>This is a rewatch</b> — keep the earlier rating${e.r != null ? ` (${fmt(e.r)}${e.d ? ", " + fmtIso(e.d) : ""})` : ""} in this episode's history</span></label>` : ""}
+    ${hist.length || (had && !log) ? `<div class="hist-watches"><div class="muted" style="margin-bottom:6px">Watch history</div>
+      ${[...hist.map(w => ({...w, past: true})), ...(had ? [{r: e.r, d: e.d, rev: e.rev, cur: true}] : [])].map((w, i) => `<div class="wrow"><span class="muted">${i === 0 ? "First watch" : "Rewatch " + i}${w.cur ? " · current" : ""}</span><span class="muted">${w.d ? fmtIso(w.d) : "no date"}</span>${pill(w.r)}${w.rev ? `<span class="wrev">${esc(w.rev.slice(0, 120))}${w.rev.length > 120 ? "…" : ""}</span>` : ""}</div>`).join("")}</div>` : ""}
     <div class="row">
-      <button class="btn sm" data-act="epNav" data-id="${s.id}" data-i="${si}" data-n="${prev ?? ""}" ${prev == null ? "disabled style=opacity:.4" : ""}>← E${prev ?? ""}</button>
-      <button class="btn sm" data-act="epNav" data-id="${s.id}" data-i="${si}" data-n="${next ?? ""}" ${next == null ? "disabled style=opacity:.4" : ""}>E${next ?? ""} →</button>
-      <span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="saveEp" data-id="${s.id}" data-i="${si}" data-n="${n}">Save</button></div>
-    <p class="muted" style="margin:10px 0 0">← / → also save what you typed and move to the neighbouring episode.</p>`, true);
+      ${log ? "" : `<button class="btn sm" data-act="epNav" data-id="${s.id}" data-i="${si}" data-n="${prev ?? ""}" ${prev == null ? "disabled" : ""}>← E${prev ?? ""}</button>
+      <button class="btn sm" data-act="epNav" data-id="${s.id}" data-i="${si}" data-n="${next ?? ""}" ${next == null ? "disabled" : ""}>E${next ?? ""} →</button>`}
+      <span style="margin-left:auto"></span><button class="btn" data-act="close">${log ? "Cancel" : "Close"}</button><button class="btn pri" data-act="saveEp" data-id="${s.id}" data-i="${si}" data-n="${n}" data-log="${log ? 1 : ""}">${log ? "Log episode" : "Save"}</button></div>`, true);
+  const tin = document.getElementById("f-tag");
+  tin.onkeydown = ev => { if (ev.key === "Enter" || ev.key === ",") { ev.preventDefault(); const t = tin.value.trim().toLowerCase(); if (!t) return; if (!view.epTags.includes(t)) view.epTags.push(t); view.epNoTags = view.epNoTags.filter(x => x !== t);
+    if (!document.querySelector(`#tagchips a[data-t="${CSS.escape(t)}"]`)) tin.insertAdjacentHTML("beforebegin", `<a data-act="tagChip" data-t="${esc(t)}" class="on">${esc(t)}</a>`); else document.querySelector(`#tagchips a[data-t="${CSS.escape(t)}"]`).classList.add("on"); tin.value = ""; } };
+  if (log) {
+    const reopen = () => { const nsi = +val("f-lsea"), nn = Math.max(1, parseInt(val("f-lep")) || 1); episodeModal(showId, nsi, nn, {log: true}); };
+    document.getElementById("f-lsea").onchange = () => { document.getElementById("f-lep").value = 1; reopen(); };
+    document.getElementById("f-lep").onchange = reopen;
+  }
 }
 function saveEpisode(showId, si, n, quiet) {
   const s = findShow(showId), se = s.seasons[si];
   let e = se.episodes.find(x => x.n === n);
   const t = val("f-et").trim(), r = numOrNull(val("f-er")), rev = val("f-erev").trim(), d = parseDate(val("f-ed"));
-  if (!e) { if (!t && r == null && !rev) return; e = {n, r: null}; se.episodes.push(e); se.episodes.sort((a, b) => a.n - b.n); }
+  const rw = document.getElementById("f-rw"), isRewatch = rw && rw.checked;
+  const tagsTouched = JSON.stringify(view.epTags) !== JSON.stringify((e && e.tags) || []) || JSON.stringify(view.epNoTags) !== JSON.stringify((e && e.notags) || []);
+  if (!e) { if (!t && r == null && !rev && !tagsTouched) return false; e = {n, r: null}; se.episodes.push(e); se.episodes.sort((a, b) => a.n - b.n); }
   const before = JSON.stringify(e);
-  e.r = r;
+  if (isRewatch && (r != null || rev)) {
+    (e.watches = e.watches || []).push({r: e.r, d: e.d || null, rev: e.rev || null});
+    e.r = r; if (rev) e.rev = rev; else delete e.rev;
+  } else if (!isRewatch) {
+    e.r = r;
+    if (rev) e.rev = rev; else delete e.rev;
+  }
   if (t) e.t = t; else delete e.t;
-  if (rev) e.rev = rev; else delete e.rev;
   const iso = d && d.y ? dateToIso(d) : (!val("f-ed").trim() ? null : e.d);
   if (iso) e.d = iso; else delete e.d;
-  if (rev && !e.d) e.d = new Date().toISOString().slice(0, 10);
-  if (JSON.stringify(e) !== before) { save(); if (!quiet) toast("Episode saved"); }
+  if ((rev || r != null) && !e.d) e.d = todayIso();
+  if (view.epTags.length) e.tags = [...view.epTags]; else delete e.tags;
+  if (view.epNoTags.length) e.notags = [...view.epNoTags]; else delete e.notags;
+  if (JSON.stringify(e) !== before) { save(); if (!quiet) toast(isRewatch ? "Rewatch logged" : "Episode saved"); return true; }
+  return false;
 }
+function logPicker() {
+  const watching = db.shows.filter(x => x.status === "Watching"), others = db.shows.filter(x => x.status !== "Watching");
+  openModal(`<h2>Log an episode</h2>${field("Show", `<select id="f-lshow">${[["Watching", watching], ["Other shows", others]].map(([g, l]) => `<optgroup label="${g}">${l.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join("")}</optgroup>`).join("")}</select>`)}
+    <div class="row"><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="logShow">Continue</button></div>`);
+}
+function startLog(showId) {
+  const s = findShow(showId), nx = nextEpisode(s);
+  if (!nx) { toast("Add a season to this show first"); editSeasonModal(s, null); return; }
+  episodeModal(showId, nx.si, nx.n, {log: true});
+}
+function upNextHTML() {
+  const shows = db.shows.filter(s => s.status === "Watching").map(s => {
+    const last = s.seasons.flatMap(se => se.episodes).map(e => e.d).filter(Boolean).sort().slice(-1)[0] || "";
+    return {s, nx: nextEpisode(s), last};
+  }).filter(x => x.nx).sort((a, b) => b.last.localeCompare(a.last));
+  if (!shows.length) return "";
+  return `<h2 class="sec">Up next <span class="r"><a class="btn sm" data-act="logAny">+ Log any episode</a></span></h2>
+  <div class="upnext rowscroll">${shows.slice(0, 8).map(({s, nx, last}) => { const se = s.seasons[nx.si], e = se.episodes.find(x => x.n === nx.n);
+    return `<div class="upcard"><a href="${H.show(s.id, "seasons")}" class="upp">${posterHTML(s, false)}</a><div class="upx"><a href="${H.show(s.id, "seasons")}"><b>${esc(s.title)}</b></a>
+      <span class="muted">Next: ${esc(short(se.label))} · E${nx.n}${e && e.t ? " · " + esc(e.t) : ""}</span>${last ? `<span class="muted" style="font-size:11.5px">last logged ${fmtIso(last)}</span>` : ""}
+      <button class="btn sm pri" data-act="logNext" data-id="${s.id}">✓ Log E${nx.n}</button></div></div>`; }).join("")}${shows.length > 8 ? `<a class="upcard upmore" href="#shows-watching">+ ${shows.length - 8} more watching →</a>` : ""}</div>`;
+}
+
 function saveShow(id) {
   const title = val("f-title").trim();
   if (!title) { toast("Give the show a title"); return; }
@@ -1697,6 +2031,8 @@ function editSeasonModal(s, i) {
   const epInputs = n => Array.from({length: n}, (_, k) => `<div><label>E${k + 1}</label><input data-ep="${k + 1}" value="${byN[k + 1] ?? ""}" inputmode="decimal"></div>`).join("");
   openModal(`<h2>${isNew ? "Add season" : esc(s.title) + " · " + esc(se.label)}</h2>
     <div class="fgrid">${field("Name", `<input id="f-label" value="${esc(se.label)}">`)}${field("Your season rating", `<input id="f-score" type="number" min="0" max="10" step="0.5" value="${se.score ?? ""}">`)}</div>
+    ${!isNew && (se.score != null || se.text.length) ? `<label class="rewatch"><input type="checkbox" id="f-srw"> <span><b>I rewatched this season</b> — keep the earlier season rating${se.score != null ? ` (${fmt(se.score)})` : ""} and review in its history; your new rating and review replace them</span></label>` : ""}
+    ${(se.watches || []).length ? `<div class="hist-watches"><div class="muted" style="margin-bottom:6px">Season history</div>${[...se.watches, {score: se.score, d: null, cur: true}].map((w, i) => `<div class="wrow"><span class="muted">${i === 0 ? "First watch" : "Rewatch " + i}${w.cur ? " · current" : ""}</span><span class="muted">${w.d ? fmtIso(w.d) : ""}</span>${pill(w.score)}</div>`).join("")}</div>` : ""}
     ${field(`Episode ratings <span class="dim" style="text-transform:none;letter-spacing:0">(leave empty if not watched yet)</span>`, `<div class="epedit" id="epedit">${epInputs(count)}</div>`)}
     <div class="row" style="margin:-4px 0 14px"><button class="btn sm" data-act="addEp">+ episode</button><button class="btn sm" data-act="addEp" data-n="5">+5</button></div>
     ${field("Review — one paragraph per line", `<textarea id="f-text">${esc(blocksToText(se.text))}</textarea>`)}
@@ -1707,6 +2043,8 @@ function saveSeason(id, i) {
   const isNew = i === "" || i == null;
   const se = isNew ? {label: "", key: "", score: null, scoreSrc: null, text: [], episodes: [], extra: false} : s.seasons[parseInt(i)];
   const oldLabel = se.label;
+  const srw = document.getElementById("f-srw");
+  if (srw && srw.checked) { (se.watches = se.watches || []).push({score: se.score, text: clone(se.text), d: todayIso()}); }
   se.label = val("f-label").trim() || oldLabel || "Season";
   se.key = se.label.toLowerCase();
   const sc = numOrNull(val("f-score"));
@@ -1835,6 +2173,10 @@ document.addEventListener("click", async e => {
   switch (act) {
     case "close": closeModal(); if (a.tagName === "A" && a.getAttribute("href") && a.getAttribute("href") !== "#") location.hash = a.getAttribute("href"); break;
     case "moreSheet": moreSheet(); break;
+    case "startYearAwards": {
+      const y = a.dataset.y; if (!db.awards.some(x => x.name === y)) { const base = db.awards.find(x => x.name === "All Time") || db.awards[0]; db.awards.push({name: y, categories: (base ? base.categories : []).map(c => ({name: c.name, entries: []}))}); save(); }
+      location.hash = "#awards-" + slug(y); break;
+    }
     case "newList": newListModal(); break;
     case "createList": createList(); break;
     case "editList": listModal(+a.dataset.i); break;
@@ -1917,7 +2259,17 @@ document.addEventListener("click", async e => {
     case "clearImg": setImage(a.dataset.kind, id, null); break;
     case "zoom": openModal(`<div class="lightbox"><img src="${a.getAttribute("src")}" alt=""></div><div class="row" style="margin-top:12px"><span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button></div>`, true); break;
     case "openEp": e.stopPropagation(); episodeModal(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); break;
-    case "saveEp": saveEpisode(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); closeModal(); render(); break;
+    case "saveEp": { const ok = saveEpisode(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); if (a.dataset.log && !ok) { toast("Add a rating or a few words first"); break; } closeModal(); render(); break; }
+    case "logNext": startLog(id); break;
+    case "compareWith": { view.cmp = view.cmp || {a: "", b: "angel", ca: "the-walking-dead--rick", cb: "the-walking-dead--daryl"}; if (view.cmp.a !== id) { view.cmp.b = view.cmp.a && view.cmp.a !== id ? view.cmp.a : view.cmp.b; view.cmp.a = id; } location.hash = "#compare"; break; }
+    case "logAny": logPicker(); break;
+    case "logShow": startLog(val("f-lshow")); break;
+    case "logStep": { const inp = document.getElementById("f-lep"); inp.value = Math.max(1, (parseInt(inp.value) || 1) + parseInt(a.dataset.d)); inp.onchange(); break; }
+    case "rateChip": { document.getElementById("f-er").value = a.dataset.v; document.querySelectorAll(".ratechips a").forEach(x => x.classList.toggle("on", x === a)); break; }
+    case "tagChip": { const t = a.dataset.t, on = !a.classList.contains("on"); a.classList.toggle("on", on);
+      if (on) { if (!view.epTags.includes(t)) view.epTags.push(t); view.epNoTags = view.epNoTags.filter(x => x !== t); }
+      else { view.epTags = view.epTags.filter(x => x !== t); if (["premiere", "finale"].includes(t) && !view.epNoTags.includes(t)) view.epNoTags.push(t); }
+      break; }
     case "epNav": {
       if (!a.dataset.n) break;
       const cur = document.querySelector('[data-act="saveEp"]');
@@ -1967,6 +2319,7 @@ document.getElementById("importfile").addEventListener("change", async e => {
 });
 document.addEventListener("change", e => {
   const k = e.target.dataset.change; if (!k) return;
+  if (k.startsWith("cmp_")) { view.cmp[k.slice(4)] = e.target.value; render(); return; }
   if (e.target.type === "checkbox") view[k] = e.target.checked; else view[k] = e.target.value;
   render();
 });

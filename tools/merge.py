@@ -145,6 +145,19 @@ for r in D:
                 elif have != se["score"]:
                     checks.append(f"{t} › {tgt['name']} {se['label']}: sheet says {have:g}, journal says {se['score']:g} — kept sheet")
 
+# ---------- "Season N / Rewatch" journal entries become a rewatch of Season N
+for t, sh in shows.items():
+    for se in list(sh["seasons"]):
+        m = re.match(r"(?i)season\s*(\d+)\s*/\s*rewatch", se["label"])
+        if not m:
+            continue
+        base = next((x for x in sh["seasons"] if x["key"] == f"season {int(m.group(1))}"), None)
+        if not base:
+            continue
+        base.setdefault("watches", []).append({"score": base["score"], "text": base["text"], "d": None})
+        base["score"], base["text"] = se["score"], se["text"]
+        sh["seasons"].remove(se)
+
 # ---------- apply The TV List rankings on top (they win)
 for t, sh in shows.items():
     if t in show_rank:
