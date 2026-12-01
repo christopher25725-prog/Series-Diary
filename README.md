@@ -24,7 +24,6 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Diary** – shows by start/finish date, and every reviewed episode by the day it was written
 - **Lists & Awards** – the rankings and All-Time / yearly awards from *The TV List*
 - **Stats** – rating distribution, genres, strongest and weakest seasons
-- **Check** – things the importer had to guess or merge
 
 Everything can be edited in the app (add shows, seasons, episodes, characters, awards, pictures).
 

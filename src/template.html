@@ -713,7 +713,7 @@ function spark(vals, w = 90, h = 22) {
 }
 
 /* ---------------- routing ---------------- */
-const NAV = [["", "Home"], ["shows", "Shows"], ["diary", "Diary"], ["characters", "Characters"], ["lists", "Lists"], ["awards", "Awards"], ["stats", "Stats"], ["check", "Check"]];
+const NAV = [["", "Home"], ["shows", "Shows"], ["diary", "Diary"], ["characters", "Characters"], ["lists", "Lists"], ["awards", "Awards"], ["stats", "Stats"]];
 let view = {};
 const TABS = ["overview", "seasons", "episodes", "characters", "story"];
 const H = {
@@ -743,12 +743,11 @@ function render() {
   const r = route();
   document.getElementById("nav").innerHTML = NAV.map(([k, l]) => {
     const on = r.page === k || (k === "shows" && r.page === "show") || (k === "characters" && r.page === "char");
-    const cnt = k === "check" ? openChecks().length : 0;
-    return `<a href="#${k || "home"}" class="${on ? "on" : ""}">${l}${cnt ? ` <span class="dim">${cnt}</span>` : ""}</a>`;
+    return `<a href="#${k || "home"}" class="${on ? "on" : ""}">${l}</a>`;
   }).join("");
   renderBottomNav(r);
   const app = document.getElementById("app");
-  const fn = {"": pageHome, shows: pageShows, show: pageShow, char: pageChar, diary: pageDiary, characters: pageCharacters, lists: pageLists, awards: pageAwards, stats: pageStats, check: pageCheck}[r.page] || pageHome;
+  const fn = {"": pageHome, shows: pageShows, show: pageShow, char: pageChar, diary: pageDiary, characters: pageCharacters, lists: pageLists, awards: pageAwards, stats: pageStats, }[r.page] || pageHome;
   app.innerHTML = fn(...r.arg);
   document.title = (r.page === "show" && findShow(r.arg[0]) ? findShow(r.arg[0]).title + " · " : "") + "Series Diary";
 }
@@ -775,19 +774,16 @@ const ICONS = {
 };
 const icon = (k, fill) => `<svg viewBox="0 0 24 24" fill="${fill ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
 function renderBottomNav(r) {
-  const p = r.page, more = ["lists", "awards", "stats", "check"].includes(p);
-  const n = openChecks().length;
+  const p = r.page, more = ["lists", "awards", "stats"].includes(p);
   const items = [["home", "", "Home", p === ""], ["shows", "shows", "Shows", p === "shows" || p === "show"], ["diary", "diary", "Diary", p === "diary"], ["chars", "characters", "Characters", p === "characters" || p === "char"]];
   document.getElementById("bnav").innerHTML = items.map(([ic, h, l, on]) => `<a href="#${h || "home"}" class="${on ? "on" : ""}">${icon(ic)}<span>${l}</span></a>`).join("") +
-    `<a href="#" data-act="moreSheet" class="${more ? "on" : ""}">${icon("more", true)}<span>More</span>${n ? `<span class="dot">${n}</span>` : ""}</a>`;
+    `<a href="#" data-act="moreSheet" class="${more ? "on" : ""}">${icon("more", true)}<span>More</span></a>`;
 }
 function moreSheet() {
-  const n = openChecks().length;
   openModal(`<div class="sheetnav">
     <a href="#lists" data-act="close">${icon("lists")}Lists & rankings</a>
     <a href="#awards" data-act="close">${icon("awards")}Awards</a>
     <a href="#stats" data-act="close">${icon("stats")}Stats</a>
-    <a href="#check" data-act="close">${icon("check")}Please check${n ? `<span class="dim">${n} open</span>` : ""}</a>
     <a href="#" data-act="addShow">${icon("plus")}Add a show</a>
     ${Sync.enabled ? `<a href="#" data-act="syncDialog">${icon("sync")}${Sync.user ? "Sync" : "Sign in to sync"}<span class="dim">${Sync.user ? esc(Sync.status === "synced" ? "synced" : Sync.status) : ""}</span></a>` : ""}</div>
     <div class="sheetbtns"><button class="btn" data-act="export">Export backup</button><button class="btn" data-act="import">Import backup</button>
