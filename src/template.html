@@ -244,6 +244,22 @@ a.lcard:hover{border-color:var(--line2)}
 .award ol li::marker{color:var(--dim)}
 .award.click{cursor:pointer;transition:border-color .15s,transform .15s}
 @media (hover:hover){.award.click:hover{border-color:rgba(246,169,68,.45);transform:translateY(-2px)}}
+.ccbox{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.ccbox svg text{font-family:var(--font)}
+.ccq{margin-left:auto;width:200px;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:999px;padding:6px 14px;outline:none;font-size:13px}
+.ccq:focus{border-color:var(--acc2)}
+.ccchip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt);cursor:pointer;font-size:12.5px;margin:0 5px 6px 0}
+.ccchip i{width:8px;height:8px;border-radius:50%;background:#3a4552;display:inline-block}
+.ccchip.on{color:var(--hi);border-color:var(--line2)}
+.cclb{display:grid;grid-template-columns:24px 110px 1fr 32px;gap:10px;align-items:center;margin:4px 0;font-size:13px;cursor:pointer}
+.cclb .tr{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.cclb .tr div{height:100%;border-radius:99px}
+.lsrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.lsrow .place{font-family:var(--display);font-weight:800;color:var(--dim);width:22px;text-align:center;flex:none}
+.lsrow select,.lsrow input{background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:var(--r-sm);padding:8px 10px;outline:none}
+.lsrow .lshow{flex:1 1 180px}.lsrow .ldet{flex:1 1 140px}.lsrow .lrat{width:70px;flex:none;text-align:center}
+.cchk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:46vh;overflow:auto;padding:4px}
+.cchk label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.03);cursor:pointer;font-size:13.5px}
 .awlist{display:flex;flex-direction:column;gap:6px}
 .awitem{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
 a.awitem:hover{border-color:var(--line2);background:rgba(255,255,255,.06)}
@@ -402,6 +418,11 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .avatar.lg{width:128px;height:128px;font-size:44px}
   /* lists, tables */
   .lists{grid-template-columns:1fr;gap:12px}
+  .ccbox{padding:12px;margin:0 -4px}
+  .ccq{width:100%;margin-left:0;font-size:16px}
+  .cclb{grid-template-columns:22px 90px 1fr 28px;gap:8px}
+  .lsrow{padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+  .lsrow .lshow{flex:1 1 calc(100% - 34px);font-size:16px}.lsrow .ldet{flex:1 1 0;font-size:16px;margin-left:30px}.lsrow .lrat{font-size:16px}
   .awrow{gap:6px 8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
   .awrow .awtext{flex:1 1 calc(100% - 34px);font-size:16px}
   .awrow .awshow{flex:1 1 0;font-size:15px;margin-left:30px}
@@ -511,7 +532,7 @@ async function cloudInit() {
     return docs;
   } catch (e) { console.warn("account storage unavailable", e); return null; }
 }
-const metaOf = d => JSON.stringify({order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed, awards: d.awards, seedVersion: d.seedVersion});
+const metaOf = d => JSON.stringify({order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed, awards: d.awards, rankings: d.rankings, seedVersion: d.seedVersion});
 function cloudBaseline(d, docs) {
   cloud.saved = {}; cloud.docs = new Set(); cloud.imgs = new Set();
   d.shows.forEach(s => { cloud.saved[s.id] = JSON.stringify(s); });
@@ -525,6 +546,7 @@ function dbFromCloud(docs) {
   d.shows = (meta.order || []).map(id => docs["show~" + id] ? docs["show~" + id].s : seedById[id]).filter(Boolean);
   if (meta.collections) d.collections = meta.collections;
   if (meta.awards) d.awards = meta.awards;
+  if (meta.rankings) d.rankings = meta.rankings;
   d.dismissed = meta.dismissed || [];
   d.updated = meta.updated || null;
   for (const [k, v] of Object.entries(docs)) if (k.startsWith("img~") && v && v.d) d.userImages[k.slice(4)] = v.d;
@@ -569,9 +591,16 @@ let saveTimer = null;
 function save() {
   db.updated = new Date().toISOString();
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => { await store.set("db", db); noteLocalChange(); await cloudFlush(); setSaveState(); }, 400);
+  saveTimer = setTimeout(async () => { saveTimer = null; await store.set("db", db); noteLocalChange(); await cloudFlush(); setSaveState(); }, 150);
   setSaveState(true);
 }
+async function flushSave() {
+  if (!saveTimer) return;
+  clearTimeout(saveTimer); saveTimer = null;
+  await store.set("db", db); noteLocalChange(); cloudFlush(); setSaveState();
+}
+window.addEventListener("pagehide", flushSave);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
 function setSaveState(pending) {
   const el = document.getElementById("savestate");
   const when = db.updated ? " · last change " + new Date(db.updated).toLocaleString() : "";
@@ -749,6 +778,7 @@ function render() {
   const app = document.getElementById("app");
   const fn = {"": pageHome, shows: pageShows, show: pageShow, char: pageChar, diary: pageDiary, characters: pageCharacters, lists: pageLists, awards: pageAwards, stats: pageStats, }[r.page] || pageHome;
   app.innerHTML = fn(...r.arg);
+  if (r.page === "show" && r.arg[1] === "characters") { const sh = findShow(r.arg[0]); if (sh) initStandings(sh); }
   document.title = (r.page === "show" && findShow(r.arg[0]) ? findShow(r.arg[0]).title + " · " : "") + "Series Diary";
 }
 let lastRoute = {page: null, arg: []};
@@ -885,7 +915,7 @@ function pageShow(id, tabArg) {
       (s.seasons.map((se, i) => seasonBlock(s, se, i)).join("") || '<div class="empty">No seasons yet.</div>');
   } else if (tab === "characters") {
     const labels = s.seasons.filter(se => !se.extra).map(se => se.label);
-    body = `<div class="row" style="margin-bottom:14px"><span class="muted">Sorted by your rating.</span><span style="margin-left:auto"></span><button class="btn sm" data-act="addChar" data-id="${s.id}">+ Add character</button></div>
+    body = `${standingsHTML(s)}<h2 class="sec">All characters</h2><div class="row" style="margin-bottom:14px"><span class="muted">Sorted by your rating.</span><span style="margin-left:auto"></span><button class="btn sm" data-act="addChar" data-id="${s.id}">+ Add character</button></div>
     <div class="chars">${[...s.characters].sort((a, b) => (charScore(b) ?? -1) - (charScore(a) ?? -1)).map(c => `<a class="ch" href="${H.char(c.id)}">${avatarHTML(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px;margin-top:3px">${pill(charScore(c))}${c.overall == null && charScore(c) != null ? '<span class="muted">avg</span>' : ""}${c.text.length || Object.keys(c.notes || {}).length ? '<span class="muted" title="has written notes">✎</span>' : ""}</div><div class="sp">${spark(labels.map(l => c.ratings[l] ?? null))}</div></div></a>`).join("") || '<div class="empty">No characters yet.</div>'}</div>`;
   } else if (tab === "episodes") {
     const sel = view.epSeason && view.epSeason.show === s.id ? view.epSeason.i : "all";
@@ -1039,31 +1069,193 @@ function pageCharacters() {
 function rankRowHTML(r, it, i) {
   const s = it.showId ? findShow(it.showId) : null;
   const [, c] = it.charId ? findChar(it.charId) : [null, null];
-  const showName = s ? s.title : it.Show;
+  const showName = s ? s.title : (it.Show || "");
   const main = it.Character ? it.Character : showName;
   const sub = (it.Character ? [showName, it.Season] : [it.Season, it["Season/Episode"]]).filter(Boolean).map(x => String(x).trim()).join(" · ");
   const go = c ? `${H.char(c.id)}` : s ? H.show(s.id, it.Season || it["Season/Episode"] ? "seasons" : "") : "";
   const thumb = c ? avatarSm(c, 34) : s && imgSrc(s.poster) ? `<img class="thumb" style="width:26px;height:39px" src="${imgSrc(s.poster)}" alt="">` : `<span style="width:26px;flex:none"></span>`;
   return `<div class="lrow" ${go ? `data-go="${go}"` : ""}><span class="n">${esc(it.Place ?? i + 1)}</span>${thumb}<div class="x"><span>${esc(main)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</div>${pill(typeof it.Rating === "number" ? it.Rating : null)}</div>`;
 }
+const LIST_KINDS = {shows: ["Place", "Show", "Rating"], seasons: ["Place", "Season", "Show", "Rating"], episodes: ["Place", "Show", "Season/Episode", "Rating"], characters: ["Place", "Character", "Show", "Rating"]};
 function pageLists(which) {
   if (which && which.startsWith("c-")) {
     const c = db.collections.find(c => "c-" + c.id === which);
-    if (c) return `<a class="muted" href="#lists">← Lists</a><h1 style="margin-top:6px">${esc(c.name)}</h1><div class="sub">Shows you kept together on one sheet.</div><div class="grid">${c.shows.map(findShow).filter(Boolean).map(s => showCard(s)).join("")}</div>`;
+    if (c) return `<a class="muted" href="#lists">← Lists</a><div class="pagehead" style="margin-top:6px"><div><h1>${esc(c.name)}</h1><div class="sub" style="margin-bottom:0">Collection · ${c.shows.length} shows</div></div><button class="btn" data-act="editColl" data-id="${c.id}">Edit collection</button></div>
+      <div class="grid">${c.shows.map(findShow).filter(Boolean).map(s => showCard(s)).join("") || '<div class="empty">No shows yet — use “Edit collection” to add some.</div>'}</div>`;
   }
   if (which && which.startsWith("r-")) {
-    const r = db.rankings[parseInt(which.slice(2))];
-    if (r) return `<a class="muted" href="#lists">← Lists</a><h1 style="margin-top:6px">${esc(r.name)}</h1><div class="sub">${r.items.length} entries · from your TV List</div><div class="lcard" style="max-width:760px">${r.items.map((it, i) => rankRowHTML(r, it, i)).join("")}</div>`;
+    const ri = parseInt(which.slice(2)), r = db.rankings[ri];
+    if (r) return `<a class="muted" href="#lists">← Lists</a><div class="pagehead" style="margin-top:6px"><div><h1>${esc(r.name)}</h1><div class="sub" style="margin-bottom:0">${r.items.length} entries</div></div><button class="btn" data-act="editList" data-i="${ri}">Edit list</button></div>
+      <div class="lcard" style="max-width:760px">${r.items.map((it, i) => rankRowHTML(r, it, i)).join("") || '<div class="empty">Empty — use “Edit list” to add entries.</div>'}</div>`;
   }
   const stackFor = r => {
     const ps = r.items.map(it => it.showId).filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 5).map(findShow).filter(Boolean);
-    return `<div class="stack">${ps.map(s => posterHTML(s, false)).join("")}</div>`;
+    return ps.length ? `<div class="stack">${ps.map(s => posterHTML(s, false)).join("")}</div>` : "";
   };
-  return `<h1>Lists</h1><div class="sub">Your rankings from The TV List, plus the groups of shows you kept on shared sheets.</div>
+  return `<div class="pagehead"><div><h1>Lists</h1><div class="sub" style="margin-bottom:0">Your rankings and collections. Open one to change it, or start a new one.</div></div><button class="btn pri" data-act="newList">+ New list</button></div>
   <h2 class="sec">Rankings</h2>
-  <div class="lists">${db.rankings.map((r, ri) => `<div class="lcard"><a href="#lists-r-${ri}"><h3>${esc(r.name)}</h3></a>${r.items.some(i => !i.Character) ? stackFor(r) : ""}${r.items.slice(0, 5).map((it, i) => rankRowHTML(r, it, i)).join("")}${r.items.length > 5 ? `<a class="btn sm" style="margin-top:10px" href="#lists-r-${ri}">All ${r.items.length} →</a>` : ""}</div>`).join("")}</div>
+  <div class="lists">${db.rankings.map((r, ri) => `<div class="lcard"><div class="row" style="justify-content:space-between;align-items:flex-start"><a href="#lists-r-${ri}"><h3>${esc(r.name)}</h3></a><button class="btn sm" data-act="editList" data-i="${ri}">Edit</button></div>${r.items.some(i => !i.Character) ? stackFor(r) : ""}${r.items.slice(0, 5).map((it, i) => rankRowHTML(r, it, i)).join("") || '<div class="muted">Empty list</div>'}${r.items.length > 5 ? `<a class="btn sm" style="margin-top:10px" href="#lists-r-${ri}">All ${r.items.length} →</a>` : ""}</div>`).join("")}</div>
   <h2 class="sec">Collections</h2>
-  <div class="lists">${db.collections.map(c => `<a class="lcard" href="#lists-c-${c.id}"><h3>${esc(c.name)}</h3><div class="stack">${c.shows.map(findShow).filter(Boolean).map(s => posterHTML(s, false)).join("")}</div><div class="muted">${c.shows.length} shows</div></a>`).join("")}</div>`;
+  <div class="lists">${db.collections.map(c => `<a class="lcard" href="#lists-c-${c.id}"><h3>${esc(c.name)}</h3><div class="stack">${c.shows.map(findShow).filter(Boolean).slice(0, 8).map(s => posterHTML(s, false)).join("")}</div><div class="muted">${c.shows.length} shows</div></a>`).join("")}</div>`;
+}
+function newListModal() {
+  openModal(`<h2>New list</h2>${field("Name", `<input id="f-lname" placeholder="e.g. Best Season Finales">`)}
+    <div class="field"><label>What goes in it?</label><div class="cchk" style="max-height:none;grid-template-columns:1fr 1fr">
+      ${[["shows", "Ranked shows"], ["seasons", "Ranked seasons"], ["episodes", "Ranked episodes"], ["characters", "Ranked characters"], ["collection", "Collection — a group of shows, no order"]].map(([k, l], i) => `<label><input type="radio" name="lkind" value="${k}" ${i === 0 ? "checked" : ""}> ${l}</label>`).join("")}</div></div>
+    <div class="row"><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="createList">Create</button></div>`);
+}
+function createList() {
+  const name = val("f-lname").trim() || "New list";
+  const kind = (document.querySelector('input[name=lkind]:checked') || {}).value || "shows";
+  if (kind === "collection") {
+    const id = uniqueId(slug(name), new Set(db.collections.map(c => c.id)));
+    db.collections.push({id, name, shows: []}); save(); location.hash = "#lists-c-" + id; render(); collModal(id);
+  } else {
+    db.rankings.push({name, columns: LIST_KINDS[kind], items: []}); save();
+    const ri = db.rankings.length - 1; location.hash = "#lists-r-" + ri; render(); listModal(ri);
+  }
+}
+function listModal(ri) {
+  const r = db.rankings[ri];
+  const dets = r.columns.filter(c => !["Place", "Show", "Rating"].includes(c));
+  const ph = {Season: "Season 5", "Season/Episode": "S.5 E.16/Felina", Character: "Walter White"};
+  const showOpts = it => { const known = it.showId && findShow(it.showId); let o = `<option value="">— show —</option>`;
+    if (!known && it.Show) o += `<option value="raw:${esc(it.Show)}" selected>${esc(it.Show)} (as written)</option>`;
+    return o + db.shows.map(s => `<option value="${s.id}" ${known && s.id === it.showId ? "selected" : ""}>${esc(s.title)}</option>`).join(""); };
+  const row = (it, i) => `<div class="lsrow"><span class="place">${i + 1}</span><select class="lshow">${showOpts(it)}</select>
+    ${dets.map(dc => `<input class="ldet" data-col="${esc(dc)}" value="${esc(it[dc] ?? "")}" placeholder="${esc(ph[dc] || dc)}" title="${esc(dc)}">`).join("")}
+    <input class="lrat" type="number" min="0" max="10" step="0.5" value="${typeof it.Rating === "number" ? it.Rating : ""}" placeholder="Rating">
+    <span class="awbtns"><button class="btn sm" data-act="lsMove" data-d="-1" aria-label="Move up">↑</button><button class="btn sm" data-act="lsMove" data-d="1" aria-label="Move down">↓</button><button class="btn sm warn" data-act="lsDel" aria-label="Remove">✕</button></span></div>`;
+  view.lsRowTpl = row({}, 0);
+  openModal(`<h2>Edit list</h2>${field("Name", `<input id="f-lname" value="${esc(r.name)}">`)}
+    <div class="field"><label>Entries — top is #1. Columns: ${esc(r.columns.filter(c => c !== "Place").join(", "))}</label><div id="lsrows">${r.items.map(row).join("")}</div></div>
+    <div class="row" style="margin:-4px 0 16px"><button class="btn sm" data-act="lsAdd">+ Add entry</button></div>
+    <div class="row"><button class="btn warn" data-act="delList" data-i="${ri}">Delete list</button><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveList" data-i="${ri}">Save</button></div>`, true);
+}
+function renumberLs() { document.querySelectorAll("#lsrows .lsrow .place").forEach((p, i) => p.textContent = i + 1); }
+function saveList(ri) {
+  const r = db.rankings[ri];
+  r.name = val("f-lname").trim() || r.name;
+  r.items = [...document.querySelectorAll("#lsrows .lsrow")].map((row, i) => {
+    const sv = row.querySelector(".lshow").value, it = {Place: i + 1};
+    if (sv.startsWith("raw:")) { it.Show = sv.slice(4); it.showId = null; } else if (sv) { it.showId = sv; it.Show = findShow(sv).title; } else { it.Show = ""; it.showId = null; }
+    row.querySelectorAll(".ldet").forEach(inp => { const v = inp.value.trim(); if (v) it[inp.dataset.col] = v; });
+    const rt = numOrNull(row.querySelector(".lrat").value); if (rt != null) it.Rating = rt;
+    if (r.columns.includes("Character")) it.charId = it.showId && it.Character ? charIdFor(it.showId, it.Character) : null;
+    return it;
+  }).filter(it => it.Show || it.Character || it.Season || it["Season/Episode"]);
+  save(); closeModal(); render(); toast("List saved");
+}
+function collModal(id) {
+  const c = db.collections.find(x => x.id === id);
+  openModal(`<h2>Edit collection</h2>${field("Name", `<input id="f-cname" value="${esc(c.name)}">`)}
+    <div class="field"><label>Shows in this collection</label><input id="f-cfind" placeholder="Filter shows…" style="margin-bottom:8px" autocomplete="off">
+    <div class="cchk" id="cchk">${[...db.shows].sort((a, b) => a.title.localeCompare(b.title)).map(s => `<label data-t="${esc(s.title.toLowerCase())}"><input type="checkbox" value="${s.id}" ${c.shows.includes(s.id) ? "checked" : ""}> ${esc(s.title)}</label>`).join("")}</div></div>
+    <div class="row"><button class="btn warn" data-act="delColl" data-id="${c.id}">Delete collection</button><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveColl" data-id="${c.id}">Save</button></div>`, true);
+  document.getElementById("f-cfind").oninput = e => { const q = e.target.value.toLowerCase(); document.querySelectorAll("#cchk label").forEach(l => l.style.display = l.dataset.t.includes(q) ? "" : "none"); };
+}
+function saveColl(id) {
+  const c = db.collections.find(x => x.id === id);
+  c.name = val("f-cname").trim() || c.name;
+  const picked = [...document.querySelectorAll("#cchk input:checked")].map(i => i.value);
+  c.shows = [...c.shows.filter(x => picked.includes(x)), ...picked.filter(x => !c.shows.includes(x))];
+  db.shows.forEach(s => { s.collections = (s.collections || []).filter(x => x !== id); if (c.shows.includes(s.id)) s.collections.push(id); });
+  save(); closeModal(); render(); toast("Collection saved");
+}
+
+/* ---------- character standings chart (Characters tab) ---------- */
+const CC_COLS = ["#36c6ad", "#f6a944", "#9d8cff", "#ff7a9a", "#5ab8ff", "#b5e05a"];
+function ccData(s) {
+  const labels = s.seasons.filter(se => !se.extra).map(se => se.label).filter(l => s.characters.some(c => c.ratings[l] != null));
+  const rows = s.characters.map(c => ({id: c.id, name: c.name, v: labels.map(l => c.ratings[l] ?? null)})).filter(r => r.v.some(x => x != null));
+  return {labels, rows};
+}
+function ccState(s, d) {
+  if (!view.cc || view.cc.show !== s.id) {
+    const seen = r => r.v.filter(x => x != null).length;
+    const best = [...d.rows].sort((a, b) => seen(b) - seen(a) || (charScore(findChar(b.id)[1]) ?? 0) - (charScore(findChar(a.id)[1]) ?? 0)).slice(0, d.rows.length > 12 ? 5 : 3).map(r => r.id);
+    const counts = d.labels.map((_, i) => d.rows.filter(r => r.v[i] != null).length);
+    view.cc = {show: s.id, pinned: best, mode: "rating", season: counts.lastIndexOf(Math.max(...counts)), hover: null, q: ""};
+  }
+  return view.cc;
+}
+function standingsHTML(s) {
+  const d = ccData(s);
+  if (d.rows.length < 2 || !d.labels.length) return "";
+  return `<h2 class="sec">Standings <span class="r"><span class="seg" id="ccmode"><a data-m="rating">Rating</a><a data-m="rank">Ranking</a></span></span></h2>
+  <div class="ccbox"><div id="ccinfo" class="muted" style="min-height:20px;margin-bottom:4px"></div>
+  <svg id="ccsvg" viewBox="0 0 680 360" width="100%" style="display:block;max-width:none"></svg>
+  <div class="row" style="margin:12px 0 6px;gap:8px"><span class="muted">Pinned (up to 6)</span><input id="ccq" class="ccq" placeholder="Find a character to pin" autocomplete="off"></div>
+  <div id="ccchips"></div>
+  <div class="row" style="margin:18px 0 8px;gap:8px"><b style="color:var(--hi);font-family:var(--display)">Season standings</b><span class="seg" id="ccseasons" style="margin-left:auto"></span></div>
+  <div id="ccboard"></div></div>`;
+}
+function initStandings(s) {
+  const svg = document.getElementById("ccsvg"); if (!svg) return;
+  const d = ccData(s), st = ccState(s, d), S = d.labels.map(short), RAW = d.rows;
+  let W = 680, Ht = 360, L = 34, R = 92, T = 14, B = 26, cw = 1;
+  const cx = i => L + cw * (i + .5);
+  const measure = () => { W = Math.round(Math.min(1100, Math.max(320, svg.getBoundingClientRect().width || 680))); R = W < 500 ? 70 : 92; L = W < 500 ? 28 : 34; Ht = W < 500 ? 320 : 360; cw = (W - L - R) / S.length; svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`); };
+  const ranks = i => { const p = RAW.filter(r => r.v[i] != null).sort((a, b) => b.v[i] - a.v[i] || a.name.localeCompare(b.name)); const m = {}; p.forEach((r, k) => m[r.id] = k + 1); return [m, p.length]; };
+  const RK = S.map((_, i) => ranks(i)), maxN = Math.max(2, ...RK.map(x => x[1]));
+  const pc = id => { const i = st.pinned.indexOf(id); return i < 0 ? null : CC_COLS[i]; };
+  const byId = Object.fromEntries(RAW.map(r => [r.id, r]));
+  const hint = "Hover or tap a dot to see who it is · tap again to pin their line";
+  const info = (id, i) => { const r = byId[id]; document.getElementById("ccinfo").innerHTML = id ? `<a href="${H.char(id)}" style="color:var(--hi);font-weight:600">${esc(r.name)}</a> · ${esc(S[i])} · rated ${fmt(r.v[i])} · #${RK[i][0][id]} of ${RK[i][1]} that season` : hint; };
+  function pos() {
+    const P = {};
+    S.forEach((_, i) => {
+      if (st.mode === "rating") {
+        const g = {}; RAW.forEach(r => { const v = r.v[i]; if (v != null) (g[v] = g[v] || []).push(r); });
+        Object.entries(g).forEach(([v, rs]) => { rs.sort((a, b) => (st.pinned.includes(b.id) - st.pinned.includes(a.id)) || a.name.localeCompare(b.name));
+          const k = rs.length, sp = Math.min(9, (cw - 10) / Math.max(1, k - 1));
+          rs.forEach((r, j) => { (P[r.id] = P[r.id] || [])[i] = [cx(i) + (j - (k - 1) / 2) * sp, T + (10 - v) / 9 * (Ht - T - B)]; }); });
+      } else { const [m] = RK[i]; Object.entries(m).forEach(([id, rk]) => { (P[id] = P[id] || [])[i] = [cx(i), T + (rk - 1) / (maxN - 1) * (Ht - T - B)]; }); }
+    });
+    return P;
+  }
+  function draw() {
+    measure(); const P = pos(); let g = "";
+    if (st.mode === "rating") for (let v = 1; v <= 10; v++) { const y = T + (10 - v) / 9 * (Ht - T - B); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/><text x="${L - 10}" y="${y + 4}" text-anchor="end" fill="#6b7a8a" font-size="11">${v}</text>`; }
+    else [1, 5, 10, 15, 20, 30, 40].filter(k => k <= maxN).forEach(k => { const y = T + (k - 1) / (maxN - 1) * (Ht - T - B); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/><text x="${L - 10}" y="${y + 4}" text-anchor="end" fill="#6b7a8a" font-size="11">#${k}</text>`; });
+    S.forEach((lab, i) => { if (i === st.season) g += `<rect x="${cx(i) - cw / 2 + 2}" y="${T - 6}" width="${cw - 4}" height="${Ht - T - B + 12}" rx="10" fill="rgba(255,255,255,.04)"/>`;
+      g += `<text x="${cx(i)}" y="${Ht - 6}" text-anchor="middle" fill="${i === st.season ? "#f4f7fa" : "#8492a2"}" font-size="11" style="cursor:pointer" data-s="${i}">${esc(lab.slice(0, 8))}</text>`; });
+    const line = (id, stroke, w, op) => { let dd = "", pen = false; const pts = P[id] || []; for (let i = 0; i < S.length; i++) { const p = pts[i]; if (!p) { pen = false; continue; } dd += (pen ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); pen = true; } return `<path d="${dd}" fill="none" stroke="${stroke}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round"/>`; };
+    RAW.forEach(r => { if (!st.pinned.includes(r.id) && r.id !== st.hover) g += line(r.id, "#8492a2", 1, .14); });
+    if (st.hover && !st.pinned.includes(st.hover)) g += line(st.hover, "#f4f7fa", 2, .9);
+    st.pinned.forEach(id => { if (P[id]) g += line(id, pc(id), 2.6, 1); });
+    RAW.forEach(r => { const c = pc(r.id); (P[r.id] || []).forEach((p, i) => { if (!p) return; const big = c || r.id === st.hover;
+      g += `<circle cx="${p[0]}" cy="${p[1]}" r="${big ? 5.2 : 3.8}" fill="${c || (st.mode === "rating" ? col(r.v[i]) : "#6b7887")}" stroke="#11161d" stroke-width="1.2" opacity="${big ? 1 : .85}" data-id="${r.id}" data-i="${i}" style="cursor:pointer"/>`; }); });
+    const labs = st.pinned.map(id => { const pts = P[id] || []; let last = -1; pts.forEach((p, i) => { if (p) last = i; }); return last < 0 ? null : {id, x: cx(last) + cw / 2 - 2, y: pts[last][1] + 4}; }).filter(Boolean).sort((a, b) => a.y - b.y);
+    for (let k = 1; k < labs.length; k++) if (labs[k].x === labs[k - 1].x && labs[k].y - labs[k - 1].y < 13) labs[k].y = labs[k - 1].y + 13;
+    let lim = Ht - B + 2;
+    for (let k = labs.length - 1; k >= 0; k--) { if (labs[k].y > lim) labs[k].y = lim; if (k > 0 && labs[k - 1].x === labs[k].x) lim = labs[k].y - 13; else lim = Ht - B + 2; }
+    labs.forEach(l => { g += `<text x="${l.x}" y="${l.y}" fill="${pc(l.id)}" font-size="12" font-weight="600">${esc(byId[l.id].name.slice(0, 14))}</text>`; });
+    svg.innerHTML = g;
+    svg.querySelectorAll("circle").forEach(c => {
+      c.onmouseenter = () => { info(c.dataset.id, +c.dataset.i); if (st.hover !== c.dataset.id) { st.hover = c.dataset.id; draw(); } };
+      c.onclick = () => { if (st.hover === c.dataset.id || window.matchMedia("(hover:hover)").matches) toggle(c.dataset.id); else { st.hover = c.dataset.id; info(c.dataset.id, +c.dataset.i); draw(); } };
+    });
+    svg.querySelectorAll("text[data-s]").forEach(t => t.onclick = () => { st.season = +t.dataset.s; draw(); });
+    svg.onmouseleave = () => { if (st.hover === null) return; st.hover = null; info(null); draw(); };
+    const q = st.q.toLowerCase();
+    document.getElementById("ccchips").innerHTML = RAW.filter(r => st.pinned.includes(r.id) || (q && r.name.toLowerCase().includes(q)))
+      .sort((a, b) => (st.pinned.indexOf(a.id) + 1 || 99) - (st.pinned.indexOf(b.id) + 1 || 99))
+      .map(r => `<span class="ccchip ${st.pinned.includes(r.id) ? "on" : ""}" data-id="${r.id}"><i style="${pc(r.id) ? "background:" + pc(r.id) : ""}"></i>${esc(r.name)}${st.pinned.includes(r.id) ? ' <span class="dim">×</span>' : ' <span class="dim">+</span>'}</span>`).join("") || '<span class="muted">Nobody pinned</span>';
+    document.querySelectorAll("#ccchips .ccchip").forEach(c => c.onclick = () => toggle(c.dataset.id));
+    document.getElementById("ccseasons").innerHTML = S.map((lab, i) => `<a data-s="${i}" class="${i === st.season ? "on" : ""}">${esc(lab.slice(0, 10))}</a>`).join("");
+    document.querySelectorAll("#ccseasons a").forEach(a => a.onclick = () => { st.season = +a.dataset.s; draw(); });
+    const [m, cnt] = RK[st.season]; const list = RAW.filter(r => r.v[st.season] != null).sort((a, b) => m[a.id] - m[b.id]);
+    document.getElementById("ccboard").innerHTML = `<div class="muted" style="margin-bottom:6px">${cnt} characters in ${esc(d.labels[st.season])}</div>` + list.map(r => { const v = r.v[st.season], c = pc(r.id);
+      return `<div class="cclb" data-id="${r.id}"><span class="dim" style="text-align:right">${m[r.id]}</span><span style="color:${c || "var(--txt)"};${c ? "font-weight:600" : ""};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span><div class="tr"><div style="width:${v * 10}%;background:${c || col(v)}"></div></div><span style="text-align:right;color:var(--hi)">${fmt(v)}</span></div>`; }).join("");
+    document.querySelectorAll("#ccboard .cclb").forEach(b => b.onclick = () => toggle(b.dataset.id));
+    document.querySelectorAll("#ccmode a").forEach(a => a.classList.toggle("on", a.dataset.m === st.mode));
+  }
+  function toggle(id) { if (st.pinned.includes(id)) st.pinned = st.pinned.filter(x => x !== id); else { if (st.pinned.length >= 6) st.pinned.shift(); st.pinned.push(id); } draw(); }
+  document.querySelectorAll("#ccmode a").forEach(a => a.onclick = () => { st.mode = a.dataset.m; draw(); });
+  const qi = document.getElementById("ccq"); qi.value = st.q; qi.oninput = () => { st.q = qi.value.trim(); draw(); };
+  info(null); draw();
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!document.body.contains(svg)) { ro.disconnect(); return; } const w = Math.round(svg.getBoundingClientRect().width); if (w && Math.abs(w - W) > 4) draw(); }); ro.observe(svg); }
 }
 
 /* awards */
@@ -1427,6 +1619,23 @@ document.addEventListener("click", async e => {
   switch (act) {
     case "close": closeModal(); if (a.tagName === "A" && a.getAttribute("href") && a.getAttribute("href") !== "#") location.hash = a.getAttribute("href"); break;
     case "moreSheet": moreSheet(); break;
+    case "newList": newListModal(); break;
+    case "createList": createList(); break;
+    case "editList": listModal(+a.dataset.i); break;
+    case "saveList": saveList(+a.dataset.i); break;
+    case "lsAdd": { document.getElementById("lsrows").insertAdjacentHTML("beforeend", view.lsRowTpl); renumberLs(); const sels = document.querySelectorAll("#lsrows .lshow"); sels[sels.length - 1].focus(); break; }
+    case "lsDel": a.closest(".lsrow").remove(); renumberLs(); break;
+    case "lsMove": { const r = a.closest(".lsrow"); if (a.dataset.d === "-1" && r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling); if (a.dataset.d === "1" && r.nextElementSibling) r.parentNode.insertBefore(r.nextElementSibling, r); renumberLs(); break; }
+    case "delList":
+      if (a.dataset.sure) { db.rankings.splice(+a.dataset.i, 1); save(); closeModal(); location.hash = "#lists"; render(); }
+      else { a.dataset.sure = 1; a.textContent = "Click again to delete"; }
+      break;
+    case "editColl": collModal(id); break;
+    case "saveColl": saveColl(id); break;
+    case "delColl":
+      if (a.dataset.sure) { db.collections = db.collections.filter(c => c.id !== id); db.shows.forEach(s => s.collections = (s.collections || []).filter(x => x !== id)); save(); closeModal(); location.hash = "#lists"; render(); }
+      else { a.dataset.sure = 1; a.textContent = "Click again to delete"; }
+      break;
     case "syncDialog": syncDialog(); break;
     case "syncNow": Sync.sync(); break;
     case "syncOut": Sync.signOut().then(syncDialog); break;
@@ -1562,7 +1771,7 @@ function stable(v) {
 }
 function dbToRows(d) {
   const m = {};
-  m[SYNC_PREFIX + "state"] = {order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed || [], awards: d.awards, seedVersion: d.seedVersion};
+  m[SYNC_PREFIX + "state"] = {order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed || [], awards: d.awards, rankings: d.rankings, seedVersion: d.seedVersion};
   for (const s of d.shows) m[SYNC_PREFIX + "show:" + s.id] = {show: s};
   return m;
 }
@@ -1576,7 +1785,7 @@ function rowsToDb(map, base) {
   const order = st && Array.isArray(st.order) ? st.order : Object.keys(byId);
   d.shows = order.map(id => byId[id] || seedById[id]).filter(Boolean);
   for (const id of Object.keys(byId)) if (!order.includes(id)) d.shows.push(byId[id]);
-  if (st) { if (st.collections) d.collections = st.collections; if (st.dismissed) d.dismissed = st.dismissed; if (st.awards) d.awards = st.awards; d.seedVersion = st.seedVersion || "remote"; }
+  if (st) { if (st.collections) d.collections = st.collections; if (st.dismissed) d.dismissed = st.dismissed; if (st.awards) d.awards = st.awards; if (st.rankings) d.rankings = st.rankings; d.seedVersion = st.seedVersion || "remote"; }
   migrate(d);
   d.updated = new Date().toISOString();
   return d;

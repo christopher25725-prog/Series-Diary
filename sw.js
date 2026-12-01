@@ -1,6 +1,6 @@
 // Series Diary offline helper: keeps a copy of the app so it opens without internet.
 // Network first, so a new version on GitHub is picked up whenever you're online.
-const CACHE = "series-diary-v7";
+const CACHE = "series-diary-v8";
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png", "./icons/favicon-64.png"];

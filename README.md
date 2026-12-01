@@ -22,7 +22,8 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Episode reviews** – tap any episode to read or write its review (title, rating, date)
 - **Characters** – per-season ratings, journal write-ups and portraits; a ranking across all shows
 - **Diary** – shows by start/finish date, and every reviewed episode by the day it was written
-- **Lists & Awards** – the rankings and All-Time / yearly awards from *The TV List*
+- **Character standings** – on each show's Characters tab: every character's rating (or rank) per season as a chart, pin characters to follow their line, season-by-season standings
+- **Lists & Awards** – ranked lists and collections (create, edit, reorder, delete) and the All-Time / yearly awards
 - **Stats** – rating distribution, genres, strongest and weakest seasons
 
 Everything can be edited in the app (add shows, seasons, episodes, characters, awards, pictures).
