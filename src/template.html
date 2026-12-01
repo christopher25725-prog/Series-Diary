@@ -255,6 +255,12 @@ a.lcard:hover{border-color:var(--line2)}
 .cclb .tr{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
 .cclb .tr div{height:100%;border-radius:99px}
 .lsrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.grip{flex:none;width:28px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--dim);font-size:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.grip:hover{background:rgba(255,255,255,.06);color:var(--hi)}
+.grip:active{cursor:grabbing}
+.dragging{position:relative;z-index:5;background:#1d2530!important;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px rgba(54,198,173,.5);transition:none!important}
+.sorting{user-select:none;-webkit-user-select:none}
+.sorting .awrow:not(.dragging),.sorting .lsrow:not(.dragging){transition:transform .12s}
 .lsrow .place{font-family:var(--display);font-weight:800;color:var(--dim);width:22px;text-align:center;flex:none}
 .lsrow select,.lsrow input{background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:var(--r-sm);padding:8px 10px;outline:none}
 .lsrow .lshow{flex:1 1 180px}.lsrow .ldet{flex:1 1 140px}.lsrow .lrat{width:70px;flex:none;text-align:center}
@@ -422,10 +428,10 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .ccq{width:100%;margin-left:0;font-size:16px}
   .cclb{grid-template-columns:22px 90px 1fr 28px;gap:8px}
   .lsrow{padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
-  .lsrow .lshow{flex:1 1 calc(100% - 34px);font-size:16px}.lsrow .ldet{flex:1 1 0;font-size:16px;margin-left:30px}.lsrow .lrat{font-size:16px}
+  .lsrow .lshow{flex:1 1 calc(100% - 74px);font-size:16px}.lsrow .ldet{flex:1 1 0;font-size:16px;margin-left:66px}.lsrow .lrat{font-size:16px}
   .awrow{gap:6px 8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
-  .awrow .awtext{flex:1 1 calc(100% - 34px);font-size:16px}
-  .awrow .awshow{flex:1 1 0;font-size:15px;margin-left:30px}
+  .awrow .awtext{flex:1 1 calc(100% - 74px);font-size:16px}
+  .awrow .awshow{flex:1 1 0;font-size:15px;margin-left:66px}
   .awrow .awbtns .btn{width:38px;height:38px;padding:0}
   .lcard,.award{padding:14px}
   table.lst td{padding:8px 5px;font-size:13.5px}
@@ -1122,15 +1128,16 @@ function listModal(ri) {
   const showOpts = it => { const known = it.showId && findShow(it.showId); let o = `<option value="">— show —</option>`;
     if (!known && it.Show) o += `<option value="raw:${esc(it.Show)}" selected>${esc(it.Show)} (as written)</option>`;
     return o + db.shows.map(s => `<option value="${s.id}" ${known && s.id === it.showId ? "selected" : ""}>${esc(s.title)}</option>`).join(""); };
-  const row = (it, i) => `<div class="lsrow"><span class="place">${i + 1}</span><select class="lshow">${showOpts(it)}</select>
+  const row = (it, i) => `<div class="lsrow"><span class="grip" tabindex="0" role="button" aria-label="Drag to reorder" title="Drag to reorder">⠿</span><span class="place">${i + 1}</span><select class="lshow">${showOpts(it)}</select>
     ${dets.map(dc => `<input class="ldet" data-col="${esc(dc)}" value="${esc(it[dc] ?? "")}" placeholder="${esc(ph[dc] || dc)}" title="${esc(dc)}">`).join("")}
     <input class="lrat" type="number" min="0" max="10" step="0.5" value="${typeof it.Rating === "number" ? it.Rating : ""}" placeholder="Rating">
-    <span class="awbtns"><button class="btn sm" data-act="lsMove" data-d="-1" aria-label="Move up">↑</button><button class="btn sm" data-act="lsMove" data-d="1" aria-label="Move down">↓</button><button class="btn sm warn" data-act="lsDel" aria-label="Remove">✕</button></span></div>`;
+    <span class="awbtns"><button class="btn sm warn" data-act="lsDel" aria-label="Remove">✕</button></span></div>`;
   view.lsRowTpl = row({}, 0);
   openModal(`<h2>Edit list</h2>${field("Name", `<input id="f-lname" value="${esc(r.name)}">`)}
-    <div class="field"><label>Entries — top is #1. Columns: ${esc(r.columns.filter(c => c !== "Place").join(", "))}</label><div id="lsrows">${r.items.map(row).join("")}</div></div>
+    <div class="field"><label>Entries — top is #1, drag ⠿ to reorder. Columns: ${esc(r.columns.filter(c => c !== "Place").join(", "))}</label><div id="lsrows">${r.items.map(row).join("")}</div></div>
     <div class="row" style="margin:-4px 0 16px"><button class="btn sm" data-act="lsAdd">+ Add entry</button></div>
     <div class="row"><button class="btn warn" data-act="delList" data-i="${ri}">Delete list</button><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveList" data-i="${ri}">Save</button></div>`, true);
+  makeSortable(document.getElementById("lsrows"), ".lsrow", renumberLs);
 }
 function renumberLs() { document.querySelectorAll("#lsrows .lsrow .place").forEach((p, i) => p.textContent = i + 1); }
 function saveList(ri) {
@@ -1344,15 +1351,64 @@ function awardModal(ai, ci, edit) {
   }
   const opts = sel => `<option value="" ${!sel ? "selected" : ""}>Auto-link</option><option value="none" ${sel === "none" ? "selected" : ""}>No link</option>` +
     db.shows.map(s => `<option value="${s.id}" ${sel === s.id ? "selected" : ""}>${esc(s.title)}</option>`).join("");
-  const row = (e, i) => `<div class="awrow"><span class="place">${i + 1}</span><input class="awtext" value="${esc(e.text)}" placeholder="e.g. Faith (Buffy)"><select class="awshow" title="Which show this entry links to">${opts(e.manual)}</select>
-    <span class="awbtns"><button class="btn sm" data-act="awMove" data-d="-1" aria-label="Move up">↑</button><button class="btn sm" data-act="awMove" data-d="1" aria-label="Move down">↓</button><button class="btn sm warn" data-act="awDel" aria-label="Remove">✕</button></span></div>`;
+  const row = (e, i) => `<div class="awrow"><span class="grip" tabindex="0" role="button" aria-label="Drag to reorder" title="Drag to reorder">⠿</span><span class="place">${i + 1}</span><input class="awtext" value="${esc(e.text)}" placeholder="e.g. Faith (Buffy)"><select class="awshow" title="Which show this entry links to">${opts(e.manual)}</select>
+    <span class="awbtns"><button class="btn sm warn" data-act="awDel" aria-label="Remove">✕</button></span></div>`;
   view.awRowTpl = row({text: "", manual: ""}, 0);
   openModal(`<div class="muted">${esc(a.name)} awards</div><h2 style="margin-top:2px">Edit category</h2>
     ${field("Category name", `<input id="f-cat" value="${esc(cat.name)}">`)}
-    <div class="field"><label>Places — first is the winner. Write it like “Faith (Buffy)” and it links to the show and character by itself.</label>
+    <div class="field"><label>Places — first is the winner. Drag ⠿ to reorder. Write it like “Faith (Buffy)” and it links to the show and character by itself.</label>
     <div id="awrows">${cat.entries.map(row).join("")}</div></div>
     <div class="row" style="margin:-4px 0 16px"><button class="btn sm" data-act="awAdd">+ Add place</button></div>
     <div class="row"><button class="btn warn" data-act="delCat" data-a="${ai}" data-c="${ci}">Delete category</button><span style="margin-left:auto"></span><button class="btn" data-act="openAward" data-a="${ai}" data-c="${ci}">Cancel</button><button class="btn pri" data-act="saveAward" data-a="${ai}" data-c="${ci}">Save</button></div>`, true);
+  makeSortable(document.getElementById("awrows"), ".awrow", renumberAw);
+}
+/* Drag-to-reorder for editor rows: works with mouse and touch (pointer events), plus ↑/↓ keys on the handle. */
+function makeSortable(box, rowSel, after) {
+  if (!box) return;
+  const scrollerOf = el => { while (el && el !== document.body) { const o = getComputedStyle(el).overflowY; if (/(auto|scroll)/.test(o) && el.scrollHeight > el.clientHeight) return el; el = el.parentElement; } return document.scrollingElement; };
+  box.addEventListener("pointerdown", e => {
+    const grip = e.target.closest(".grip"); if (!grip || !box.contains(grip)) return;
+    if (e.button !== undefined && e.button > 0) return;
+    e.preventDefault();
+    const row = grip.closest(rowSel), scroller = scrollerOf(box);
+    const grab = e.clientY - row.getBoundingClientRect().top;
+    let lastY = e.clientY, timer = null;
+    row.classList.add("dragging"); box.classList.add("sorting");
+    try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+    const place = () => {
+      let moved = true;
+      while (moved) {
+        moved = false;
+        const top = lastY - grab, prev = row.previousElementSibling, next = row.nextElementSibling;
+        if (prev) { const r = prev.getBoundingClientRect(); if (top < r.top + r.height / 2) { box.insertBefore(prev, row.nextSibling); moved = true; continue; } }
+        if (next) { const r = next.getBoundingClientRect(); if (top + row.offsetHeight > r.top + r.height / 2) { box.insertBefore(next, row); moved = true; } }
+      }
+      row.style.transform = "";
+      const natural = row.getBoundingClientRect().top;
+      row.style.transform = `translateY(${lastY - grab - natural}px)`;
+      after();
+    };
+    const edge = () => {   // scroll the editor while holding a row near the top/bottom edge
+      const vh = window.innerHeight, step = lastY < 80 ? -14 : lastY > vh - 80 ? 14 : 0;
+      if (step) { scroller.scrollBy(0, step); place(); }
+    };
+    const move = ev => { lastY = ev.clientY; place(); };
+    const up = () => {
+      clearInterval(timer); row.classList.remove("dragging"); box.classList.remove("sorting"); row.style.transform = "";
+      document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+      after();
+    };
+    timer = setInterval(edge, 30);
+    document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+  });
+  box.addEventListener("keydown", e => {
+    const grip = e.target.closest(".grip"); if (!grip || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const row = grip.closest(rowSel);
+    if (e.key === "ArrowUp" && row.previousElementSibling) box.insertBefore(row, row.previousElementSibling);
+    if (e.key === "ArrowDown" && row.nextElementSibling) box.insertBefore(row.nextElementSibling, row);
+    after(); grip.focus();
+  });
 }
 function renumberAw() { document.querySelectorAll("#awrows .awrow .place").forEach((p, i) => p.textContent = i + 1); }
 function saveAward(ai, ci) {
