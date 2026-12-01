@@ -120,7 +120,7 @@ a.tag:hover{border-color:var(--acc2);color:var(--hi)}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px}
 .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .st-Watching{background:rgba(54,198,173,.14);color:#6fe3cf}.st-OnHold{background:rgba(246,169,68,.14);color:#ffc77f}
-.st-Offscreen{background:rgba(150,140,255,.15);color:#bdb6ff}.st-Finished{background:rgba(110,220,130,.13);color:#93e8a4}.st-Watchlist{background:rgba(255,255,255,.08);color:#c4ccd5}
+.st-Offscreen{background:rgba(150,140,255,.15);color:#bdb6ff}.st-Finished{background:rgba(110,220,130,.13);color:#93e8a4}.st-Watchlist{background:rgba(255,255,255,.08);color:#c4ccd5}.st-Dropped{background:rgba(229,97,92,.14);color:#ff9d98}
 
 /* buttons, forms */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--txt);transition:background .15s,border-color .15s,transform .1s;white-space:nowrap}
@@ -212,7 +212,10 @@ a.stat:hover{border-color:var(--line2)}
 .story .it b{color:var(--hi)}
 .gallery{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .gallery img{height:170px;border-radius:12px;border:1px solid var(--line);cursor:zoom-in;scroll-snap-align:start;flex:none}
-.charhead{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+.charhead{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;position:relative;z-index:2}
+.hero.chero{height:280px}
+.hero.chero+.charhead{margin-top:-120px}
+.hero.chero+.charhead .cmain{padding-top:96px}
 .charhead .cmain{flex:1;min-width:260px}
 
 /* tables / lists */
@@ -244,6 +247,16 @@ a.lcard:hover{border-color:var(--line2)}
 .award ol li::marker{color:var(--dim)}
 .award.click{cursor:pointer;transition:border-color .15s,transform .15s}
 @media (hover:hover){.award.click:hover{border-color:rgba(246,169,68,.45);transform:translateY(-2px)}}
+.picsec{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.picsec:first-of-type{padding-top:0}
+.picprev{flex:none;background:var(--bg3);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.picprev img{width:100%;height:100%;object-fit:cover}
+.picprev.tall{width:90px;height:135px}.picprev.wide{width:200px;height:112px}.picprev.round{width:110px;height:110px;border-radius:50%}
+.picbody{flex:1;min-width:0}.picbody b{color:var(--hi);font-size:15px}
+.picurl{flex:1 1 180px;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:999px;padding:6px 12px;outline:none;font-size:13px}
+.picks{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.picks img{height:64px;border-radius:8px;cursor:pointer;border:2px solid transparent;flex:none}
+.picks img:hover{border-color:var(--line2)}.picks img.on{border-color:var(--acc2)}
 .cgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
 .ccard{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
 .ccard h3{font-size:17px;font-weight:800;margin-bottom:10px}
@@ -453,12 +466,16 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .erev{grid-template-columns:44px 1fr;gap:2px 10px}
   .erev .en{font-size:12.5px}
   .charhead{gap:16px;flex-direction:column;align-items:center;text-align:center}
+  .hero.chero{height:200px}
+  .hero.chero+.charhead{margin-top:-92px}
+  .hero.chero+.charhead .cmain{padding-top:0}
   .charhead .cmain{width:100%;min-width:0}
   .charhead .cmain .row{justify-content:center}
   .avatar.lg{width:128px;height:128px;font-size:44px}
   /* lists, tables */
   .lists{grid-template-columns:1fr;gap:12px}
   .cgrid2{grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .picsec{flex-direction:column;gap:10px}.picprev.wide{width:100%;height:150px}.picurl{font-size:16px;flex-basis:100%}
   .ccard{padding:14px}
   .fame.rowscroll>*{flex:0 0 38%!important}
   .famecard .avatar,.famecard img.avatar{width:72px!important;height:72px!important}
@@ -531,8 +548,8 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 const SEED_VERSION = "__SEED_VERSION__";
 const SEED = JSON.parse(document.getElementById("seed").textContent);
 const IMAGES = JSON.parse(document.getElementById("images").textContent);
-const STATUSES = ["Watching", "On Hold", "Offscreen", "Finished", "Watchlist"];
-const STATUS_HELP = {"Watching":"currently watching","On Hold":"waiting for the next season","Offscreen":"on in the background","Finished":"done","Watchlist":"not started yet"};
+const STATUSES = ["Watching", "On Hold", "Offscreen", "Finished", "Dropped", "Watchlist"];
+const STATUS_HELP = {"Watching":"currently watching","On Hold":"waiting for the next season","Offscreen":"on in the background","Finished":"done","Dropped":"stopped watching","Watchlist":"not started yet"};
 let db = null;
 
 /* ---------------- storage (IndexedDB, falls back to localStorage, then memory) ---------------- */
@@ -937,7 +954,8 @@ function pageShow(id, tabArg) {
   const s = findShow(id);
   if (!s) return `<div class="empty">Show not found. <a href="#shows">Back to shows</a></div>`;
   const tab = tabArg || "overview";
-  const back = imgSrc(s.cast[0]) || imgSrc(s.poster);
+  const back = imgSrc(s.banner) || imgSrc(s.cast[0]) || imgSrc(s.poster);
+  const blurBack = !s.banner && !s.cast[0];
   const eAvg = epAvg(s), nEps = allEps(s).length;
   const tabs = [["overview", "Overview"], ["seasons", `Seasons <span class="dim">${s.seasons.length}</span>`], ["characters", `Characters <span class="dim">${s.characters.length}</span>`]];
   const nRev = s.seasons.reduce((n, se) => n + se.episodes.filter(e => e.rev).length, 0);
@@ -975,9 +993,9 @@ function pageShow(id, tabArg) {
   } else if (tab === "story") {
     body = s.story.map(g => `<div class="story"><h3>${esc(g.season)}</h3>${g.items.map(it => `<div class="it">${pill(it.score)}<div><b>${esc(it.title)}</b>${it.text.length ? `<div class="prose" style="margin-top:4px">${blocks(it.text)}</div>` : ""}</div></div>`).join("")}${g.text.length ? `<div class="prose">${blocks(g.text)}</div>` : ""}</div>`).join("");
   }
-  return `<div class="hero"><div class="bgimg ${s.cast[0] ? "" : "blur"}" style="${back ? `background-image:url('${back}')` : `background:${gradient(s.title)}`}"></div></div>
+  return `<div class="hero"><div class="bgimg ${blurBack ? "blur" : ""}" style="${back ? `background-image:url('${back}')` : `background:${gradient(s.title)}`}"></div></div>
   <div class="showhead">
-    <div class="pcol">${posterHTML(s, false)}<div class="row" style="margin-top:10px;gap:6px"><button class="btn sm" data-act="setImg" data-kind="poster" data-id="${s.id}">${s.poster ? "Change poster" : "Add poster"}</button></div></div>
+    <div class="pcol">${posterHTML(s, false)}<div class="row" style="margin-top:10px;gap:6px"><button class="btn sm" data-act="pics" data-t="show" data-id="${s.id}">🖼 Change pictures</button></div></div>
     <div class="info">
       <h1>${esc(s.title)}</h1>
       <div class="sub">${[dateRange(s) && `<span>${esc(dateRange(s))}</span>`, s.year && s.status === "Finished" ? `finished ${esc(s.year)}` : ""].filter(Boolean).join(" · ")}</div>
@@ -987,7 +1005,7 @@ function pageShow(id, tabArg) {
     <div class="side"><div class="box">
       <div class="lbl">Your rating</div><div class="big">${pill(s.rating, "lg")}<span class="muted">${s.rating == null ? "not rated" : s.ratingSrc === "rankings" ? "from your TV List" : "out of 10"}</span></div>
       <div class="lbl">Episode average</div><div class="big">${pill(eAvg, "lg")}<span class="muted">${nEps} episodes</span></div>
-      <hr><div class="row acts" style="gap:6px"><button class="btn sm" data-act="editShow" data-id="${s.id}">Edit show</button><button class="btn sm" data-act="addSeason" data-id="${s.id}">+ Season</button><button class="btn sm" data-act="setImg" data-kind="poster" data-id="${s.id}">Poster</button><button class="btn sm" data-act="setImg" data-kind="backdrop" data-id="${s.id}">Backdrop</button></div>
+      <hr><div class="row acts" style="gap:6px"><button class="btn sm" data-act="editShow" data-id="${s.id}">Edit show</button><button class="btn sm" data-act="addSeason" data-id="${s.id}">+ Season</button><button class="btn sm" data-act="pics" data-t="show" data-id="${s.id}">Pictures</button></div>
       ${s.sources.length ? `<div class="muted src"><hr>From: ${s.sources.map(esc).join("<br>")}</div>` : ""}
     </div><div class="mtags" style="display:none">${tagsHTML}</div></div>
   </div>
@@ -1018,8 +1036,10 @@ function pageChar(id) {
   const rated = labels.filter(l => c.ratings[l] != null);
   const mentions = awardsMentioning(s.id, c.id);
   const notes = labels.filter(l => c.notes && c.notes[l]).concat(Object.keys(c.notes || {}).filter(l => !labels.includes(l)));
-  return `<div class="charhead">
-    <div>${avatarHTML(c, "lg")}<div style="margin-top:10px;text-align:center"><button class="btn sm" data-act="setImg" data-kind="char" data-id="${c.id}">${c.image ? "Change image" : "Add image"}</button></div></div>
+  const cban = imgSrc(c.banner), sban = imgSrc(s.banner) || imgSrc(s.cast[0]) || imgSrc(c.image) || imgSrc(s.poster);
+  return `<div class="hero chero"><div class="bgimg ${cban ? "" : "blur"}" style="${cban || sban ? `background-image:url('${cban || sban}')` : `background:${gradient(c.name)}`}"></div></div>
+  <div class="charhead">
+    <div>${avatarHTML(c, "lg")}<div style="margin-top:10px;text-align:center"><button class="btn sm" data-act="pics" data-t="char" data-id="${c.id}">🖼 Change pictures</button></div></div>
     <div class="cmain">
       <a class="muted" href="${H.show(s.id, "characters")}">← ${esc(s.title)}</a>
       <h1 style="margin-top:6px">${esc(c.name)}</h1>
@@ -1583,7 +1603,7 @@ function pageCheck() {
 
 /* ---------------- modals & editing ---------------- */
 function openModal(html, wide) { const d = document.getElementById("dlg"); d.className = "dlg" + (wide ? " wide" : ""); d.innerHTML = html; document.getElementById("modal").classList.add("open"); const f = d.querySelector("input,textarea,select"); if (f) f.focus(); }
-function closeModal() { document.getElementById("modal").classList.remove("open"); if (Sync.pendingRender) { Sync.pendingRender = false; render(); } }
+function closeModal() { view.picsOpen = null; document.getElementById("modal").classList.remove("open"); if (Sync.pendingRender) { Sync.pendingRender = false; render(); } }
 document.getElementById("modal").addEventListener("mousedown", e => { if (e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeModal();
@@ -1734,18 +1754,31 @@ function saveChar(showId, id) {
   save(); closeModal();
   location.hash = H.char(c.id); render();
 }
-function imageModal(kind, id) {
-  const label = kind === "char" ? "character image" : kind === "backdrop" ? "backdrop (wide picture behind the title)" : "poster";
-  openModal(`<h2>Set ${label}</h2>
-    <p class="muted">Upload a picture from your computer, or paste a link to an image online.</p>
-    <div class="row" style="margin-bottom:14px"><button class="btn pri" data-act="pickFile" data-kind="${kind}" data-id="${id}">Upload picture…</button></div>
-    ${field("…or image link", `<input id="f-url" placeholder="https://…">`)}
-    <div class="row"><button class="btn warn" data-act="clearImg" data-kind="${kind}" data-id="${id}">Remove</button><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveUrl" data-kind="${kind}" data-id="${id}">Use link</button></div>`);
+function picturesModal(t, id) {
+  const isShow = t === "show";
+  const s = isShow ? findShow(id) : findChar(id)[0], c = isShow ? null : findChar(id)[1];
+  const pool = [...new Set([s.banner, ...(s.cast || []), ...(s.gallery || []), s.poster, ...s.characters.map(x => x.image)].filter(h => h && imgSrc(h)))];
+  const sec = (kind, title, help, cur, shape, picks) => `<div class="picsec">
+    <div class="picprev ${shape}">${imgSrc(cur) ? `<img src="${imgSrc(cur)}" alt="">` : `<span class="muted">none</span>`}</div>
+    <div class="picbody"><b>${title}</b><div class="muted" style="margin-bottom:8px">${help}</div>
+      <div class="row" style="gap:6px"><button class="btn sm pri" data-act="pickFile" data-kind="${kind}" data-id="${id}">Upload…</button>
+      <input class="picurl" data-kind="${kind}" placeholder="…or paste an image link" autocomplete="off"><button class="btn sm" data-act="saveUrl" data-kind="${kind}" data-id="${id}">Use link</button>
+      ${cur ? `<button class="btn sm warn" data-act="clearImg" data-kind="${kind}" data-id="${id}">Remove</button>` : ""}</div>
+      ${picks && pool.length ? `<div class="muted" style="margin:10px 0 6px">Or pick one of ${esc(s.title)}'s pictures:</div><div class="picks">${pool.map(h => `<img src="${imgSrc(h)}" alt="" data-act="pickExisting" data-kind="${kind}" data-id="${id}" data-ref="${esc(h)}" class="${h === cur ? "on" : ""}">`).join("")}</div>` : ""}
+    </div></div>`;
+  openModal(`<h2>${esc(isShow ? s.title : c.name)} · pictures</h2>
+    ${isShow
+      ? sec("poster", "Poster", "The tall cover picture.", s.poster, "tall", true) + sec("banner", "Banner", "The wide picture behind the title." + (!s.banner && s.cast[0] ? " Right now the first cast photo is used." : !s.banner ? " Right now a blurred poster is used." : ""), s.banner, "wide", true)
+      : sec("char", "Portrait", "The round picture of the character.", c.image, "round", true) + sec("charbanner", "Banner", "The wide picture at the top of the character page." + (c.banner ? "" : " Right now the show's banner is used."), c.banner, "wide", true)}
+    <div class="row"><span style="margin-left:auto"></span><button class="btn pri" data-act="close">Done</button></div>`, true);
+  view.picsOpen = {t, id};
 }
 function setImage(kind, id, ref) {
-  if (kind === "char") { const [, c] = findChar(id); c.image = ref; }
-  else { const s = findShow(id); if (kind === "poster") s.poster = ref; else { s.cast = s.cast.filter(h => h !== ref); if (ref) s.cast.unshift(ref); } }
-  save(); closeModal(); render();
+  if (kind === "char") findChar(id)[1].image = ref;
+  else if (kind === "charbanner") findChar(id)[1].banner = ref;
+  else { const s = findShow(id); if (kind === "poster") s.poster = ref; else s.banner = ref; }
+  save(); render();
+  const p = view.picsOpen; if (p) picturesModal(p.t, p.id); else closeModal();
 }
 function resizeImage(file, maxW) {
   return new Promise((res, rej) => {
@@ -1767,7 +1800,7 @@ let pendingImg = null;
 document.getElementById("imgfile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f || !pendingImg) return;
   try {
-    const data = await resizeImage(f, pendingImg.kind === "backdrop" ? 1100 : pendingImg.kind === "char" ? 360 : 420);
+    const data = await resizeImage(f, /banner|backdrop/.test(pendingImg.kind) ? 1100 : pendingImg.kind === "char" ? 360 : 420);
     const key = "u" + Date.now().toString(36);
     db.userImages[key] = data;
     setImage(pendingImg.kind, pendingImg.id, key); toast("Picture saved");
@@ -1876,9 +1909,11 @@ document.addEventListener("click", async e => {
       if (a.dataset.sure) { const [s, c] = findChar(id); s.characters = s.characters.filter(x => x !== c); save(); closeModal(); location.hash = H.show(s.id, "characters"); }
       else { a.dataset.sure = 1; a.textContent = "Click again to delete"; }
       break;
-    case "setImg": imageModal(a.dataset.kind, id); break;
+    case "setImg": picturesModal(a.dataset.kind === "char" ? "char" : "show", id); break;
+    case "pics": picturesModal(a.dataset.t, id); break;
+    case "pickExisting": setImage(a.dataset.kind, id, a.dataset.ref); toast("Picture set"); break;
     case "pickFile": pendingImg = {kind: a.dataset.kind, id}; document.getElementById("imgfile").click(); break;
-    case "saveUrl": { const u = val("f-url").trim(); if (!/^https?:\/\//.test(u) && !u.startsWith("data:image")) { toast("That doesn't look like an image link"); break; } setImage(a.dataset.kind, id, u); break; }
+    case "saveUrl": { const inp = document.querySelector(`.picurl[data-kind="${a.dataset.kind}"]`); const u = (inp ? inp.value : "").trim(); if (!/^https?:\/\//.test(u) && !u.startsWith("data:image")) { toast("That doesn't look like an image link"); break; } setImage(a.dataset.kind, id, u); break; }
     case "clearImg": setImage(a.dataset.kind, id, null); break;
     case "zoom": openModal(`<div class="lightbox"><img src="${a.getAttribute("src")}" alt=""></div><div class="row" style="margin-top:12px"><span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button></div>`, true); break;
     case "openEp": e.stopPropagation(); episodeModal(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); break;
@@ -2039,9 +2074,9 @@ const Sync = {
       obj[key] = done.get(v); changed = true;
     };
     for (const s of d.shows) {
-      await fix(s, "poster");
+      await fix(s, "poster"); await fix(s, "banner");
       for (let i = 0; i < (s.cast || []).length; i++) await fix(s.cast, i);
-      for (const c of s.characters) await fix(c, "image");
+      for (const c of s.characters) { await fix(c, "image"); await fix(c, "banner"); }
     }
     return changed;
   },
