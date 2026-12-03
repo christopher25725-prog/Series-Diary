@@ -2869,6 +2869,9 @@ if (servedFromWeb()) {
 .dsw-menu small{display:block;color:#93a0b0;font-size:12px;margin-top:1px}
 .dsw-btn{cursor:pointer}
 header .iconbtn.dsw-btn{display:inline-flex;color:inherit}
+header .iconbtn.dsw-btn{flex:none;margin-left:2px}
+@media (min-width:821px){header .search{flex:0 1 180px;min-width:120px}header .search input{min-width:0;width:100%}}
+@media (min-width:821px){nav.main a{padding:7px 9px}}
 </style>
 <script>
 (function () {
@@ -2885,7 +2888,7 @@ header .iconbtn.dsw-btn{display:inline-flex;color:inherit}
     b.type = "button"; b.className = 'iconbtn' + " dsw-btn"; b.setAttribute("aria-label", "Switch diary"); b.setAttribute("aria-haspopup", "menu"); b.title = "Your other diaries";
     b.innerHTML = '<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><rect x="1" y="1" width="6" height="6" rx="1.6"/><rect x="9" y="1" width="6" height="6" rx="1.6"/><rect x="1" y="9" width="6" height="6" rx="1.6"/><rect x="9" y="9" width="6" height="6" rx="1.6"/></svg>';
     var ref = '#syncBtn' ? host.querySelector('#syncBtn') : null;
-    host.insertBefore(b, ref && ref.parentNode === host ? ref : host.firstChild);
+    host.appendChild(b);  // far right of the top bar
     b.addEventListener("click", function (ev) {
       ev.stopPropagation(); if (m) return close();
       m = document.createElement("div"); m.className = "dsw-menu"; m.setAttribute("role", "menu");
