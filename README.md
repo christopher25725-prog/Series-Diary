@@ -16,7 +16,8 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 
 ## What's in it
 
-- **Shows** – poster grid with status (Watching, On Hold, Offscreen, Finished, Dropped, Watchlist), genre filters and sorting
+- **Shows** – poster grid with status (Watching, On Hold, Offscreen, Finished, Dropped, Watchlist), genre filters and sorting, plus All / TV / Anime
+- **Anime** – my MyAnimeList list (everything I watched) built in: seasons folded into one show, movies, OVAs and specials as extras, English titles with the Japanese ones underneath, my MyAnimeList scores and how many episodes I watched of each season
 - **Show pages** – your rating vs. the episode average, a season-by-season chart, season reviews,
   every episode's rating as a colour strip, episode reviews, characters and story-arc breakdowns
 - **Episode reviews** – tap any episode to read or write its review (title, rating, date)
@@ -54,7 +55,8 @@ The app's starting data is imported from my Excel lists and Word journals. To re
    `The_TV_List.xlsx`, `Current_Shows.xlsx`, `Sci_Fi_List.xlsx`, `Horror_Mystery_Lists.xlsx`,
    `Thriller_List.xlsx`, `Fantasy_List.xlsx`, `Cartoon_List.xlsx`, `Drama_Sitcom_List.xlsx`,
    `TV_Journal_2024.docx`, `TV_Journal_2025.docx`, `Current_Shows.docx`, `Not_Airing_atm.docx`,
-   `Offscreen.docx`, `Deep_Dives.docx`
+   `Offscreen.docx`, `Deep_Dives.docx`, and for the anime `animelist.xml` (my MyAnimeList export)
+   plus `mal_lookup.json` (English titles, posters, genres and related seasons from MyAnimeList)
 2. Install the Python packages: `pip install openpyxl python-docx pillow`
 3. From the repository root run:
 
@@ -63,6 +65,7 @@ The app's starting data is imported from my Excel lists and Word journals. To re
    python tools/extract_xlsx.py   # ratings, characters, rankings, awards, posters, cell comments
    python tools/extract_docx.py   # reviews, character breakdowns, story arcs, pictures
    python tools/merge.py          # merge, normalise names, write the "please check" list
+   python tools/anime.py          # add the MyAnimeList anime (skipped if those files are missing)
    python tools/build.py          # src/template.html + data -> index.html
    ```
 

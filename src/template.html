@@ -61,6 +61,12 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(12,15,19,.72);backdr
 header.top .wrap{display:flex;align-items:center;gap:18px;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--hi);white-space:nowrap}
 nav.main{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.alttitle{color:var(--dim);font-size:15px;margin:-4px 0 6px}
+.xmalbar{height:8px;border-radius:5px;background:var(--bg3);overflow:hidden;margin:12px 0 6px}.malbar i{display:block;height:100%;background:var(--acc2);transition:width .3s}
+.malsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.malsum div{background:var(--bg3);border-radius:10px;padding:10px 12px}.malsum b{display:block;font-size:22px;color:var(--hi)}.malsum span{font-size:12.5px;color:var(--dim)}
+.malprev{max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin:8px 0;font-size:13.5px}
+.malprev div{padding:5px 0;border-bottom:1px solid var(--line);display:flex;gap:8px}.malprev div:last-child{border:0}.malprev .dim{margin-left:auto;white-space:nowrap}
 nav.main a{padding:7px 13px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--dim);white-space:nowrap;transition:color .15s,background .15s}
 nav.main a:hover{color:var(--hi);background:rgba(255,255,255,.05)}
 nav.main a.on{color:var(--hi);background:rgba(255,255,255,.09)}
@@ -781,6 +787,16 @@ function migrate(d) {
     (base.watches = base.watches || []).push({score: base.score, text: base.text, d: null});
     base.score = se.score; base.text = se.text; s.seasons.splice(s.seasons.indexOf(se), 1);
   }
+  // anime from the MyAnimeList list: each new one is added once, so a show you delete later stays deleted
+  d.seedAdded = d.seedAdded || [];
+  const have = new Set(d.shows.map(s => s.id));
+  for (const ss of SEED.shows) {
+    if (ss.mal && !have.has(ss.id) && !d.seedAdded.includes(ss.id)) { d.shows.push(clone(ss)); d.seedAdded.push(ss.id); }
+    if (ss.malIds) {
+      const s = d.shows.find(x => x.id === ss.id);
+      if (s && !s.malIds) { s.malIds = ss.malIds; s.anime = true; if (!s.alt && ss.alt) s.alt = ss.alt; if (!s.poster && ss.poster) s.poster = ss.poster; if (!s.genres.includes("Anime")) s.genres.push("Anime"); }
+    }
+  }
   d.seedVersion = SEED_VERSION;
   return true;
 }
@@ -1061,7 +1077,8 @@ function pageShows(status, genreArg) {
   const genres = [...new Set(db.shows.flatMap(s => s.genres))].sort();
   const g = view.genre || "";
   const sort = view.sort || "title";
-  let list = db.shows.filter(s => (!st || s.status === st) && (!g || s.genres.includes(g)) && (!view.filter || s.title.toLowerCase().includes(view.filter.toLowerCase())));
+  const kind = view.kind || "", hasAnime = db.shows.some(isAnime);
+  let list = db.shows.filter(s => (!st || s.status === st) && (!g || s.genres.includes(g)) && (!kind || (kind === "anime") === isAnime(s)) && (!view.filter || (s.title + " " + (s.alt || "")).toLowerCase().includes(view.filter.toLowerCase())));
   const by = {
     title: (a, b) => a.title.localeCompare(b.title),
     rating: (a, b) => (showScore(b) ?? -1) - (showScore(a) ?? -1),
@@ -1073,6 +1090,7 @@ function pageShows(status, genreArg) {
   return `<div class="pagehead"><h1>Shows</h1><button class="btn pri" data-act="addShow">+ Add show</button></div>
   <div class="filters">
     <div class="seg"><a class="${!st ? "on" : ""}" href="#shows-all">All ${db.shows.length}</a>${STATUSES.map(s => `<a class="${st === s ? "on" : ""}" href="#shows-${slug(s)}" title="${STATUS_HELP[s]}">${s} ${counts(s)}</a>`).join("")}</div>
+    ${hasAnime ? `<div class="seg"><a class="${!kind ? "on" : ""}" data-act="kind" data-k="">All</a><a class="${kind === "tv" ? "on" : ""}" data-act="kind" data-k="tv">TV ${db.shows.filter(x => !isAnime(x)).length}</a><a class="${kind === "anime" ? "on" : ""}" data-act="kind" data-k="anime">Anime ${db.shows.filter(isAnime).length}</a></div>` : ""}
     <select data-change="genre"><option value="">All genres</option>${genres.map(x => `<option ${x === g ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
     <select data-change="sort">${[["title", "A–Z"], ["rating", "Highest rated"], ["episodes", "Most episodes rated"], ["recent", "Recently started"]].map(([k, l]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select>
     <input data-input="filter" placeholder="Filter…" value="${esc(view.filter || "")}" style="width:150px">
@@ -1132,6 +1150,7 @@ function pageShow(id, tabArg) {
     <div class="pcol">${posterHTML(s, false)}<div class="row" style="margin-top:10px;gap:6px"><button class="btn sm" data-act="pics" data-t="show" data-id="${s.id}">🖼 Change pictures</button></div></div>
     <div class="info">
       <h1>${esc(s.title)}</h1>
+      ${s.alt ? `<div class="alttitle">${esc(s.alt)}</div>` : ""}
       <div class="sub">${[dateRange(s) && `<span>${esc(dateRange(s))}</span>`, s.year && s.status === "Finished" ? `finished ${esc(s.year)}` : ""].filter(Boolean).join(" · ")}</div>
       <div class="row" style="gap:8px;margin-bottom:12px"><span class="${stCls(s.status)}">${esc(s.status)}</span>${s.deepDive ? '<span class="st" style="background:#3c2a12;color:var(--acc)">Deep dive</span>' : ""}</div>
       <div class="tags">${tagsHTML}</div>
@@ -1152,12 +1171,12 @@ function seasonBlock(s, se, i) {
   return `<div class="season ${open ? "open" : ""}" data-season="${s.id}|${i}">
     <div class="shd" data-act="toggleSeason" data-key="${s.id}|${i}">
       <h3>${esc(se.label)}</h3>
-      <div class="scs"><span>Your rating ${(se.watches || []).length ? `<span class="muted" title="first watch → now">${(se.watches || []).map(w => fmt(w.score)).join(" → ")} →</span>` : ""}${pill(se.score)}</span><span>Ep avg ${pill(avg)}</span><span>${rated.length ? rated.length + " ep" : ""}</span></div>
+      <div class="scs"><span>Your rating ${(se.watches || []).length ? `<span class="muted" title="first watch → now">${(se.watches || []).map(w => fmt(w.score)).join(" → ")} →</span>` : ""}${pill(se.score)}</span><span>Ep avg ${pill(avg)}</span><span>${rated.length ? rated.length + " ep" : se.mal ? `${se.mal.watched}${se.mal.total ? " of " + se.mal.total : ""} ep watched${se.mal.rewatched ? ` · rewatched ${se.mal.rewatched}×` : ""}` : ""}</span></div>
       <div class="heat">${se.episodes.map(e => e.r != null ? `<i style="background:${col(e.r)}" title="E${e.n}: ${fmt(e.r)}"></i>` : `<i class="e" title="E${e.n}${e.note ? ": " + esc(e.note) : ""}"></i>`).join("")}</div>
       ${se.text.length ? '<span class="muted" title="has a season review">✎ review</span>' : ""}${se.episodes.filter(e => e.rev).length ? `<span class="muted">${se.episodes.filter(e => e.rev).length} ep reviews</span>` : ""}
     </div>
     <div class="sbd">
-      ${se.episodes.length ? `<div class="eps">${se.episodes.map(e => `<div class="${e.rev ? "hasrev" : ""}" title="${esc([epTitle(e), e.note].filter(Boolean).join(" · ") || "Episode " + e.n)}" data-act="openEp" data-id="${s.id}" data-i="${i}" data-n="${e.n}">E${e.n}<b style="background:${col(e.r)}">${e.r != null ? fmt(e.r) : "·"}</b></div>`).join("")}</div><p class="muted" style="margin-top:-6px">Tap an episode to read or write its review. <span style="color:var(--acc)">●</span> = has a review.</p>` : '<p class="muted">No episode ratings.</p>'}
+      ${se.episodes.length ? `<div class="eps">${se.episodes.map(e => `<div class="${e.rev ? "hasrev" : ""}" title="${esc([epTitle(e), e.note].filter(Boolean).join(" · ") || "Episode " + e.n)}" data-act="openEp" data-id="${s.id}" data-i="${i}" data-n="${e.n}">E${e.n}<b style="background:${col(e.r)}">${e.r != null ? fmt(e.r) : "·"}</b></div>`).join("")}</div><p class="muted" style="margin-top:-6px">Tap an episode to read or write its review. <span style="color:var(--acc)">●</span> = has a review.</p>` : se.mal ? `<p class="muted">Rated as a whole on MyAnimeList${se.mal.title ? ` (“${esc(se.mal.title)}”, ${esc(se.mal.type)})` : ""} · ${se.mal.watched}${se.mal.total ? " of " + se.mal.total : ""} episodes watched.</p>` : '<p class="muted">No episode ratings.</p>'}
       ${se.text.length ? `<h4 style="color:var(--hi);margin:14px 0 6px">Season review${(se.watches || []).length ? " · latest watch" : ""}</h4><div class="prose">${blocks(se.text)}</div>` : '<p class="muted">No review for this season yet.</p>'}
       ${(se.watches || []).filter(w => w.text && w.text.length).map((w, k) => `<details class="oldrev"><summary>Earlier review${se.watches.length > 1 ? " " + (k + 1) : ""} · ${pill(w.score)}</summary><div class="prose">${blocks(w.text)}</div></details>`).join("")}
       ${se.episodes.some(e => e.rev || e.t) ? `<h4 style="color:var(--hi);margin:18px 0 2px">Episodes</h4>${se.episodes.filter(e => e.rev || e.t).map(e => epRow(s, se, i, e, false)).join("")}` : ""}
@@ -2443,6 +2462,10 @@ async function tmdbNewPick(tid) {
 }
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "f-tnew") { e.preventDefault(); tmdbNewSearch(); } });
 
+
+/* ---------------- anime (from the MyAnimeList list, built into the data) ---------------- */
+const isAnime = s => !!s.anime || (s.genres || []).includes("Anime");
+
 /* ---------------- search ---------------- */
 const q = document.getElementById("q"), sres = document.getElementById("sres");
 q.addEventListener("input", () => {
@@ -2552,6 +2575,7 @@ document.addEventListener("click", async e => {
     case "setImg": picturesModal(a.dataset.kind === "char" ? "char" : "show", id); break;
     case "pics": picturesModal(a.dataset.t, id); break;
     case "tmdbOpen": tmdbModal(); break;
+    case "kind": view.kind = a.dataset.k; render(); break;
     case "tmdbSave": tmdbSaveKey(); break;
     case "tmdbForget": db.tmdbKey = null; try { localStorage.removeItem(TMDB_LS); } catch (err) {} save(); render(); tmdbModal(); toast("TMDB key removed"); break;
     case "tmdbFillAll": tmdbFillAll(); break;
@@ -2651,7 +2675,7 @@ function stable(v) {
 }
 function dbToRows(d) {
   const m = {};
-  m[SYNC_PREFIX + "state"] = {order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed || [], awards: d.awards, rankings: d.rankings, seedVersion: d.seedVersion, tmdbKey: d.tmdbKey || null};
+  m[SYNC_PREFIX + "state"] = {order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed || [], awards: d.awards, rankings: d.rankings, seedVersion: d.seedVersion, tmdbKey: d.tmdbKey || null, seedAdded: d.seedAdded || []};
   for (const s of d.shows) m[SYNC_PREFIX + "show:" + s.id] = {show: s};
   return m;
 }
@@ -2665,7 +2689,7 @@ function rowsToDb(map, base) {
   const order = st && Array.isArray(st.order) ? st.order : Object.keys(byId);
   d.shows = order.map(id => byId[id] || seedById[id]).filter(Boolean);
   for (const id of Object.keys(byId)) if (!order.includes(id)) d.shows.push(byId[id]);
-  if (st) { if (st.collections) d.collections = st.collections; if (st.dismissed) d.dismissed = st.dismissed; if (st.awards) d.awards = st.awards; if (st.rankings) d.rankings = st.rankings; if (st.tmdbKey) d.tmdbKey = st.tmdbKey; d.seedVersion = st.seedVersion || "remote"; }
+  if (st) { if (st.collections) d.collections = st.collections; if (st.dismissed) d.dismissed = st.dismissed; if (st.awards) d.awards = st.awards; if (st.rankings) d.rankings = st.rankings; if (st.tmdbKey) d.tmdbKey = st.tmdbKey; if (Array.isArray(st.seedAdded)) d.seedAdded = st.seedAdded; d.seedVersion = st.seedVersion || "remote"; }
   migrate(d);
   d.updated = new Date().toISOString();
   return d;
