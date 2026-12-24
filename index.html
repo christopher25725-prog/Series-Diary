@@ -388,6 +388,20 @@ a.lcard:hover{border-color:var(--line2)}
 .cb-lift{opacity:.3}.cb-ghost{position:fixed;left:0;top:0;z-index:90;pointer-events:none;background:var(--bg4);border-color:var(--acc2);box-shadow:0 14px 34px rgba(0,0,0,.55)}
 .cb-chip.cb-on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 .cb-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cb-ah,.cb-ar{display:grid;grid-template-columns:168px minmax(0,1fr) 62px;gap:12px;align-items:center}
+.cb-ah{position:sticky;top:64px;z-index:4;background:rgba(13,17,22,.96);padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:6px}
+.cb-ar{padding:4px 0;border-radius:12px}.cb-ar:hover{background:rgba(255,255,255,.035)}
+.cb-cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.cb-all button{border:0;background:none;color:var(--dim);font:650 13px var(--font);cursor:pointer;padding:0;touch-action:manipulation}
+.cb-ah .cb-cells button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border-radius:9px;color:var(--txt)}.cb-ah small{font-size:11px;font-weight:500;color:var(--dim)}
+.cb-ah button.cb-sort{text-align:left;padding:8px 10px;border-radius:9px;justify-self:start;white-space:nowrap}.cb-ah button.cb-ovr{justify-self:center;padding:8px 6px}
+.cb-ah button:hover{background:rgba(255,255,255,.06)}.cb-ah button.on{background:var(--bg4);color:var(--hi)}
+.cb-all .cb-who1{display:flex;align-items:center;gap:10px;min-width:0;text-align:left}.cb-who1 b{color:var(--hi);font-size:14.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-band{height:34px;border-radius:11px;background:rgba(255,255,255,.035)}
+.cb-band button{height:34px;color:#fff;font-weight:750;font-size:14.5px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.cb-band .cb-s0{border-radius:11px 0 0 11px}.cb-band .cb-s1{border-radius:0 11px 11px 0}.cb-band .cb-s0.cb-s1{border-radius:11px}
+.cb-band button:hover{filter:brightness(1.18)}
+span.cb-ovr{justify-self:center}
 #cbtime{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px}#cbtime text{font-family:var(--font)}
 .cb-rest{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.cb-rest summary{cursor:pointer;color:var(--dim);font-size:14px;padding:6px 0}.cb-rest .cb-chip{opacity:.8}
 .cb-rest .cb-who{padding-top:8px}
@@ -602,6 +616,9 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .scopesel{margin-left:0;width:100%;max-width:none;font-size:16px}
   .mvps{grid-template-columns:1fr}
   .cb-top .btn{min-height:42px}.cb-btns{flex:1;justify-content:flex-end}.cb-row{grid-template-columns:38px minmax(0,1fr);gap:9px}.cb-n{height:42px;font-size:17px}.cb-chip{height:42px;gap:6px;padding-right:11px;font-size:13.5px}.avatar.cb-av{width:32px;height:32px}
+  .cb-top .seg{width:100%}.cb-top .seg a{flex:1;text-align:center}
+  .cb-ah{top:104px;grid-template-columns:auto 1fr;gap:4px 8px;margin:0 -16px 6px;padding:6px 16px}.cb-ah .cb-cells{grid-column:1/-1;margin-left:42px}.cb-ah button.cb-sort{order:-1;padding:7px 10px}.cb-ah button.cb-ovr{justify-self:end}
+  .cb-ar{grid-template-columns:32px minmax(0,1fr) auto;gap:3px 10px;padding:7px 0}.cb-ar .cb-who1{grid-column:1/3;grid-row:1}.cb-ar .cb-who1 .cb-av{align-self:start;margin-bottom:-26px}.cb-ar span.cb-ovr{grid-column:3;grid-row:1}.cb-ar .cb-band{grid-column:2/-1;grid-row:2;height:30px}.cb-band button{height:30px;font-size:13.5px}
   .cb-nums{gap:4px}.cb-nums button{height:44px;border-radius:9px;font-size:14px}.cb-foot{bottom:calc(-18px - var(--safe-b));padding-bottom:calc(18px + var(--safe-b));margin-bottom:calc(-18px - var(--safe-b))}#cbtime{padding:10px 6px}
   .lsrow{padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
   .lsrow .lshow{flex:1 1 calc(100% - 74px);font-size:16px}.lsrow .ldet{flex:1 1 0;font-size:16px;margin-left:66px}.lsrow .lrat{font-size:16px}
@@ -1706,6 +1723,21 @@ function cbBoard(s, l) {
     ${rest.length ? `<details class="cb-rest" ${rest.length <= 6 && all ? "open" : ""}><summary>${rest.length} not rated${all ? " yet" : " in " + esc(l)}</summary><div class="cb-who">${rest.map(c => cbChip(s, c, l)).join("")}</div></details>` : ""}
     <p class="muted cb-hint">${all ? "Average of your season ratings, or your own overall rating where you gave one. Tap someone to see every season." : "Tap someone to change their rating, or drag them to another row (on the phone: hold, then drag)."}</p>`;
 }
+/* everyone at once: a row per character, one bar running through the seasons they were in */
+function cbAll(s, st) {
+  const L = cbLabels(s).filter(l => cbCount(s, l)), k = st.sort || "first";
+  const first = c => L.findIndex(l => c.ratings[l] != null), n = c => L.filter(l => c.ratings[l] != null).length;
+  const by = {first: (a, b) => first(a) - first(b) || n(b) - n(a) || charScore(b) - charScore(a), score: (a, b) => charScore(b) - charScore(a) || n(b) - n(a)};
+  const cmp = by[k] || ((a, b) => (b.ratings[k] ?? -1) - (a.ratings[k] ?? -1) || charScore(b) - charScore(a));
+  const list = s.characters.filter(c => n(c)).sort((a, b) => cmp(a, b) || a.name.localeCompare(b.name));
+  const bar = c => L.map((l, i) => {
+    const v = c.ratings[l]; if (v == null) return `<span class="cb-gap"></span>`;
+    const p = i ? c.ratings[L[i - 1]] : null, x = i < L.length - 1 ? c.ratings[L[i + 1]] : null;   // colours blend into the seasons next to them
+    return `<button type="button" class="${p == null ? "cb-s0" : ""} ${x == null ? "cb-s1" : ""}" style="background:linear-gradient(90deg,${col(p == null ? v : (p + v) / 2)},${col(v)} 35%,${col(v)} 65%,${col(x == null ? v : (x + v) / 2)})" data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}" aria-label="${esc(c.name)}, ${esc(l)}: ${fmt(v)}">${fmt(v)}</button>`; }).join("");
+  return `<div class="cb-all" style="--n:${L.length}"><div class="cb-ah"><button type="button" class="cb-sort ${k === "first" ? "on" : ""}" data-act="cbSort" data-l="first">First seen</button><div class="cb-cells">${L.map(l => `<button type="button" class="${k === l ? "on" : ""}" data-act="cbSort" data-l="${esc(l)}" title="Sort by ${esc(l)}">${esc(short(l).slice(0, 5))}<small>${fmt(mean(s.characters.map(c => c.ratings[l]).filter(v => v != null)))}</small></button>`).join("")}</div><button type="button" class="cb-sort cb-ovr ${k === "score" ? "on" : ""}" data-act="cbSort" data-l="score">All time</button></div>
+    ${list.map(c => `<div class="cb-ar"><button type="button" class="cb-who1" data-act="charSheet" data-id="${c.id}" data-l="all">${avatarHTML(c, "cb-av")}<b>${esc(c.name)}</b></button><div class="cb-cells cb-band">${bar(c)}</div><span class="cb-ovr">${pill(charScore(c))}</span></div>`).join("")}</div>
+    <p class="muted cb-hint">Tap a season on top to sort by it (the small number is the cast's average). Tap a bar to change that rating.</p>`;
+}
 function cbTime(s, st) {
   const L = cbLabels(s).filter(l => cbCount(s, l)), pins = st.pins.map(id => s.characters.find(c => c.id === id)).filter(Boolean);
   const pool = s.characters.filter(c => Object.keys(c.ratings).length).sort((a, b) => Object.keys(b.ratings).length - Object.keys(a.ratings).length || a.name.localeCompare(b.name));
@@ -1714,11 +1746,11 @@ function cbTime(s, st) {
 }
 function charsTabHTML(s) {
   const st = cbState(s), L = cbLabels(s), next = cbNext(s), multi = L.filter(l => cbCount(s, l)).length > 1;
-  if (st.mode === "time" && !multi) st.mode = "board";
+  if (!multi) st.mode = "board";
   const btn = st.l === "all" ? next : st.l;
-  return `<div class="cb-top"><div class="seg">${multi ? `<a class="${st.mode === "board" ? "on" : ""}" data-act="cbMode" data-m="board">Board</a><a class="${st.mode === "time" ? "on" : ""}" data-act="cbMode" data-m="time">Over time</a>` : `<a class="on">Board</a>`}</div>
+  return `<div class="cb-top"><div class="seg">${multi ? `<a class="${st.mode === "board" ? "on" : ""}" data-act="cbMode" data-m="board">Board</a><a class="${st.mode === "time" ? "on" : ""}" data-act="cbMode" data-m="time">Over time</a><a class="${st.mode === "graph" ? "on" : ""}" data-act="cbMode" data-m="graph">Graph</a>` : `<a class="on">Board</a>`}</div>
       <span class="cb-btns">${btn && s.characters.length ? `<button class="btn pri sm" data-act="rateSheet" data-id="${s.id}" data-l="${esc(btn)}">★ Rate ${esc(short(btn))}</button>` : ""}<button class="btn sm" data-act="addChar" data-id="${s.id}" title="Add a character">+ Add</button></span></div>
-    ${st.mode === "time" ? cbTime(s, st) : `<div class="cb-strip" id="cbstrip"><a class="${st.l === "all" ? "on" : ""}" data-act="cbSeason" data-l="all">All time</a>${L.map(l => `<a class="${st.l === l ? "on" : ""} ${cbCount(s, l) ? "" : "cb-todo"}" data-act="cbSeason" data-l="${esc(l)}" title="${esc(l)}">${esc(short(l))}</a>`).join("")}</div>${cbBoard(s, st.l)}`}`;
+    ${st.mode === "time" ? cbAll(s, st) : st.mode === "graph" ? cbTime(s, st) : `<div class="cb-strip" id="cbstrip"><a class="${st.l === "all" ? "on" : ""}" data-act="cbSeason" data-l="all">All time</a>${L.map(l => `<a class="${st.l === l ? "on" : ""} ${cbCount(s, l) ? "" : "cb-todo"}" data-act="cbSeason" data-l="${esc(l)}" title="${esc(l)}">${esc(short(l))}</a>`).join("")}</div>${cbBoard(s, st.l)}`}`;
 }
 function initBoard(s) {
   const strip = document.getElementById("cbstrip"), on = strip && strip.querySelector(".on");
@@ -2677,6 +2709,7 @@ document.addEventListener("click", async e => {
     }
     case "cbSeason": view.cb.l = a.dataset.l; render(); break;
     case "cbMode": view.cb.mode = a.dataset.m; render(); break;
+    case "cbSort": view.cb.sort = a.dataset.l; render(); break;
     case "cbPin": { const P = view.cb.pins; if (P.includes(id)) view.cb.pins = P.filter(x => x !== id); else { if (P.length >= 6) { toast("Six is the most — tap one to take it out"); break; } P.push(id); } const y0 = window.scrollY; render(); window.scrollTo(0, y0); break; }
     case "charSheet": charSheet(id, a.dataset.l); break;
     case "rateSheet": rateSheet(id, a.dataset.l); break;

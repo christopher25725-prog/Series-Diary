@@ -23,7 +23,7 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Episode reviews** – tap any episode to read or write its review (title, rating, date)
 - **Characters** – per-season ratings, journal write-ups and portraits; a ranking across all shows
 - **Diary** – shows by start/finish date, and every reviewed episode by the day it was written
-- **Character board** – on each show's Characters tab: everyone in rows by score, for all time or any season, with who went up or down since the season before; drag someone to another row to change their rating. *★ Rate* opens a season with 1–10 buttons for the whole cast that save as you tap, and *Over time* draws up to six characters as a graph
+- **Character board** – on each show's Characters tab: everyone in rows by score, for all time or any season, with who went up or down since the season before; drag someone to another row to change their rating. *★ Rate* opens a season with 1–10 buttons for the whole cast that save as you tap, *Over time* shows everyone at once (portrait, then one coloured bar through the seasons they were in; tap a season to sort by it), and *Graph* compares up to six characters as lines
 - **Lists & Awards** – ranked lists and collections (create, edit, reorder, delete) and the All-Time / yearly awards
 - **Stats** – rating distribution, genres, strongest and weakest seasons, best episodes overall, averages by episode type and "changed my mind" rewatches
 - **Quick logging** – *Up next* on Home and *✓ Log episode* on each show: pick the episode, tap a rating, done
