@@ -364,20 +364,51 @@ a.lcard:hover{border-color:var(--line2)}
 .mvp .x{flex:1;min-width:0}.mvp b{display:block;color:var(--hi);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mvp small{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scopesel{margin-left:auto;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:999px;padding:8px 14px;outline:none;max-width:260px}
 @media (max-width:1000px){.fame{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.ccbox{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
-.ccbox svg text{font-family:var(--font)}
-.ccq{margin-left:auto;width:200px;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:999px;padding:6px 14px;outline:none;font-size:13px}
-.ccq:focus{border-color:var(--acc2)}
-.ccchip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt);cursor:pointer;font-size:12.5px;margin:0 5px 6px 0}
-.ccchip i{width:8px;height:8px;border-radius:50%;background:#3a4552;display:inline-block}
-.ccchip.on{color:var(--hi);border-color:var(--line2)}
-.cclb{display:grid;grid-template-columns:24px 130px 1fr 42px;gap:10px;align-items:center;margin:4px 0;font-size:13px;cursor:pointer}
-.ccsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.ccsum>div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
-.ccsum b{color:var(--hi);font-family:var(--display);font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cchead{cursor:default;font-size:11.5px;color:var(--dim);margin-bottom:2px}
-.cclb .tr{height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
-.cclb .tr div{height:100%;border-radius:99px}
+/* characters board */
+.cb-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.cb-btns{display:flex;gap:8px;flex-wrap:wrap}.cb-btns .btn{white-space:nowrap;flex:none}
+.cb-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;padding-bottom:2px}.cb-strip::-webkit-scrollbar{display:none}
+.cb-strip a{flex:none;min-width:46px;text-align:center;padding:9px 13px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);color:var(--txt);font-weight:650;font-size:14px;cursor:pointer;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.cb-strip a.on{background:var(--hi);color:#11161d;border-color:var(--hi)}
+.cb-strip a.cb-todo:not(.on){border-style:dashed;border-color:var(--line2);color:var(--dim);background:none}
+.cb-sum{color:var(--dim);font-size:14px;margin-bottom:12px;line-height:1.6}.cb-sum b{color:var(--hi);font-weight:650}
+.cb-up{color:#7fe8a4;font-weight:700}.cb-dn{color:#ff9d98;font-weight:700}.cb-new{color:var(--acc2);font-weight:700}
+.cb-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line);align-items:start}
+.cb-row:first-child{border-top:0}
+.cb-n{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:19px;font-family:var(--display)}
+.cb-who{display:flex;flex-wrap:wrap;gap:8px}
+.cb-empty{display:none}.cb-dragging .cb-empty{display:grid}
+.cb-dragging .cb-row{min-height:60px}.cb-row.cb-over{background:rgba(54,198,173,.12);box-shadow:0 0 0 2px var(--acc2);border-radius:14px}
+.cb-chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 13px 0 5px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--hi);font:600 14px var(--font);cursor:pointer;max-width:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.cb-chip:hover{border-color:var(--line2);background:var(--bg3)}
+.cb-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-chip small{font-size:12px;color:var(--dim);font-weight:650;font-variant-numeric:tabular-nums}
+.cb-chip small.cb-up{color:#7fe8a4}.cb-chip small.cb-dn{color:#ff9d98}.cb-chip small.cb-new{color:var(--acc2)}
+.avatar.cb-av{width:34px;height:34px;font-size:12.5px;flex:none;pointer-events:none}
+.cb-lift{opacity:.3}.cb-ghost{position:fixed;left:0;top:0;z-index:90;pointer-events:none;background:var(--bg4);border-color:var(--acc2);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.cb-chip.cb-on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.cb-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#cbtime{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px}#cbtime text{font-family:var(--font)}
+.cb-rest{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.cb-rest summary{cursor:pointer;color:var(--dim);font-size:14px;padding:6px 0}.cb-rest .cb-chip{opacity:.8}
+.cb-rest .cb-who{padding-top:8px}
+.cb-hint{margin:16px 0 0;font-size:13px}
+.cb-none{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:44px 18px;border:1px dashed var(--line2);border-radius:var(--r)}.cb-none b{color:var(--hi);font-size:18px}.cb-none span{color:var(--dim)}.cb-none .btn{margin-top:12px}
+.cb-shead{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}.cb-shead h2{margin:0 0 4px}.cb-shead p{margin:0}
+.cb-shead select{flex:none;max-width:46%;background:var(--bg3);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--hi);font-weight:650;font-size:16px}
+.cb-rate{padding:13px 0;border-bottom:1px solid var(--line)}
+.cb-rh{display:flex;align-items:center;gap:10px;margin-bottom:9px}.cb-rh b{color:var(--hi);font-size:15.5px}.cb-rh .muted{margin-left:auto;font-size:13.5px}
+.cb-nums{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.cb-nums button{height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--txt);font:700 15px var(--font);cursor:pointer;padding:0;touch-action:manipulation}
+.cb-nums button:hover{border-color:var(--c)}
+.cb-nums button.cb-was{border:2px solid var(--line2);color:var(--hi)}
+.cb-nums button.on{background:var(--c);border-color:var(--c);color:#fff}
+.cb-add{display:flex;gap:8px;margin:16px 0 4px}.cb-add input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:12px;padding:11px 13px;font-size:16px;color:var(--hi);outline:none}.cb-add input:focus{border-color:var(--acc2)}
+.cb-foot{position:sticky;bottom:-24px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#141a22;padding:14px 0 24px;margin:8px 0 -24px;border-top:1px solid var(--line)}
+.cb-chead{display:flex;gap:14px;align-items:center;margin-bottom:16px}.dlg .cb-chead h2{margin:0 0 2px}
+.cb-bars{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.cb-bars button{flex:1 0 42px;height:150px;display:grid;grid-template-rows:1fr 22px 20px;justify-items:center;align-items:end;border:0;background:none;border-radius:12px;padding:8px 4px;cursor:pointer;color:var(--dim);font:500 12px var(--font)}
+.cb-bars button.on{background:rgba(255,255,255,.08);color:var(--hi)}.cb-bars i{display:block;width:22px;border-radius:6px 6px 3px 3px}.cb-bars b{color:var(--hi);font-size:14px;align-self:center}
+.cb-pick{margin-top:16px}.cb-pick>b{display:block;color:var(--hi);margin-bottom:8px}.cb-note{margin-top:16px;max-height:26vh;overflow:auto}
 .lsrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .grip{flex:none;width:28px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--dim);font-size:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .grip:hover{background:rgba(255,255,255,.06);color:var(--hi)}
@@ -570,10 +601,8 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .cgcard{padding:12px 6px}.cgcard .avatar,.cgcard img.avatar{width:64px!important;height:64px!important}
   .scopesel{margin-left:0;width:100%;max-width:none;font-size:16px}
   .mvps{grid-template-columns:1fr}
-  .ccbox{padding:12px;margin:0 -4px}
-  .ccq{width:100%;margin-left:0;font-size:16px}
-  .cclb{grid-template-columns:22px 96px 1fr 34px;gap:8px}
-  .ccsum{grid-template-columns:1fr 1fr 1fr;gap:6px}.ccsum>div{padding:8px}.ccsum b{font-size:15px}
+  .cb-top .btn{min-height:42px}.cb-btns{flex:1;justify-content:flex-end}.cb-row{grid-template-columns:38px minmax(0,1fr);gap:9px}.cb-n{height:42px;font-size:17px}.cb-chip{height:42px;gap:6px;padding-right:11px;font-size:13.5px}.avatar.cb-av{width:32px;height:32px}
+  .cb-nums{gap:4px}.cb-nums button{height:44px;border-radius:9px;font-size:14px}.cb-foot{bottom:calc(-18px - var(--safe-b));padding-bottom:calc(18px + var(--safe-b));margin-bottom:calc(-18px - var(--safe-b))}#cbtime{padding:10px 6px}
   .lsrow{padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
   .lsrow .lshow{flex:1 1 calc(100% - 74px);font-size:16px}.lsrow .ldet{flex:1 1 0;font-size:16px;margin-left:66px}.lsrow .lrat{font-size:16px}
   .awrow{gap:6px 8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
@@ -986,7 +1015,9 @@ function render() {
   const app = document.getElementById("app");
   const fn = {"": pageHome, shows: pageShows, show: pageShow, char: pageChar, diary: pageDiary, characters: pageCharacters, lists: pageLists, awards: pageAwards, stats: pageStats, year: pageYear, compare: pageCompare, }[r.page] || pageHome;
   app.innerHTML = fn(...r.arg);
-  if (r.page === "show" && r.arg[1] === "characters") { const sh = findShow(r.arg[0]); if (sh) initStandings(sh); }
+  const tabOn = app.querySelector(".tabs .on"), tabBox = tabOn && tabOn.closest(".tabs");
+  if (tabBox && tabBox.scrollWidth > tabBox.clientWidth) tabBox.scrollLeft += tabOn.getBoundingClientRect().left - tabBox.getBoundingClientRect().left - (tabBox.clientWidth - tabOn.offsetWidth) / 2;
+  if (r.page === "show" && r.arg[1] === "characters") { const sh = findShow(r.arg[0]); if (sh) initBoard(sh); }
   document.title = (r.page === "show" && findShow(r.arg[0]) ? findShow(r.arg[0]).title + " · " : "") + "Series Diary";
 }
 let lastRoute = {page: null, arg: []};
@@ -1130,9 +1161,7 @@ function pageShow(id, tabArg) {
     body = `<div class="row" style="margin-bottom:12px"><span class="muted">Tap a season to read your review and see every episode.</span><span style="margin-left:auto"></span><button class="btn sm" data-act="addSeason" data-id="${s.id}">+ Add season</button></div>` +
       (s.seasons.map((se, i) => seasonBlock(s, se, i)).join("") || '<div class="empty">No seasons yet.</div>');
   } else if (tab === "characters") {
-    const labels = s.seasons.filter(se => !se.extra).map(se => se.label);
-    body = `${standingsHTML(s)}<h2 class="sec">All characters</h2><div class="row" style="margin-bottom:14px"><span class="muted">Sorted by your rating.</span><span style="margin-left:auto"></span><button class="btn sm" data-act="addChar" data-id="${s.id}">+ Add character</button></div>
-    <div class="chars">${[...s.characters].sort((a, b) => (charScore(b) ?? -1) - (charScore(a) ?? -1)).map(c => `<a class="ch" href="${H.char(c.id)}">${avatarHTML(c)}<div style="min-width:0"><div class="nm">${esc(c.name)}</div><div class="row" style="gap:6px;margin-top:3px">${pill(charScore(c))}${c.overall == null && charScore(c) != null ? '<span class="muted">avg</span>' : ""}${c.text.length || Object.keys(c.notes || {}).length ? '<span class="muted" title="has written notes">✎</span>' : ""}</div><div class="sp">${spark(labels.map(l => c.ratings[l] ?? null))}</div></div></a>`).join("") || '<div class="empty">No characters yet.</div>'}</div>`;
+    body = charsTabHTML(s);
   } else if (tab === "episodes") {
     const sel = view.epSeason && view.epSeason.show === s.id ? view.epSeason.i : "all";
     const tagF = view.epTag || "";
@@ -1180,7 +1209,7 @@ function seasonBlock(s, se, i) {
       ${se.text.length ? `<h4 style="color:var(--hi);margin:14px 0 6px">Season review${(se.watches || []).length ? " · latest watch" : ""}</h4><div class="prose">${blocks(se.text)}</div>` : '<p class="muted">No review for this season yet.</p>'}
       ${(se.watches || []).filter(w => w.text && w.text.length).map((w, k) => `<details class="oldrev"><summary>Earlier review${se.watches.length > 1 ? " " + (k + 1) : ""} · ${pill(w.score)}</summary><div class="prose">${blocks(w.text)}</div></details>`).join("")}
       ${se.episodes.some(e => e.rev || e.t) ? `<h4 style="color:var(--hi);margin:18px 0 2px">Episodes</h4>${se.episodes.filter(e => e.rev || e.t).map(e => epRow(s, se, i, e, false)).join("")}` : ""}
-      <div class="row"><button class="btn sm" data-act="editSeason" data-id="${s.id}" data-i="${i}">Edit season & episodes</button></div>
+      <div class="row"><button class="btn sm" data-act="editSeason" data-id="${s.id}" data-i="${i}">Edit season & episodes</button>${se.extra ? "" : `<button class="btn sm" data-act="rateSheet" data-id="${s.id}" data-l="${esc(se.label)}">★ Rate characters</button>`}</div>
     </div></div>`;
 }
 function pageChar(id) {
@@ -1199,11 +1228,11 @@ function pageChar(id) {
       <h1 style="margin-top:6px">${esc(c.name)}</h1>
       ${c.aliases && c.aliases.length ? `<div class="muted">also written as ${c.aliases.map(esc).join(", ")}</div>` : ""}
       <div class="row" style="margin:14px 0">${pill(charScore(c), "lg")}<span class="muted">${c.overall != null ? (c.overallSrc === "rankings" ? "overall, from your TV List rankings" : "overall rating") : charScore(c) != null ? "average of season ratings" : "not rated yet"}</span>
-      <span style="margin-left:auto"></span><button class="btn sm" data-act="editChar" data-id="${c.id}">Edit character</button></div>
+      <span style="margin-left:auto"></span>${labels.length ? `<button class="btn sm pri" data-act="charSheet" data-id="${c.id}">★ Rate</button>` : ""}<button class="btn sm" data-act="editChar" data-id="${c.id}">Edit character</button></div>
       ${mentions.length ? `<div>${mentions.map(a => `<span class="tag">🏆 ${esc(a)}</span>`).join("")}</div>` : ""}
     </div></div>
   ${rated.length ? `<h2 class="sec">Ratings by season</h2>${rated.length > 1 ? lineChart([{name: c.name, color: "#f2a33a", points: labels.map(l => ({label: l, v: c.ratings[l] ?? null}))}], {labels}) : ""}
-    <div class="eps">${labels.map(l => `<div>${esc(short(l).slice(0, 12))}<b style="background:${col(c.ratings[l] ?? null)}">${c.ratings[l] != null ? fmt(c.ratings[l]) : "·"}</b></div>`).join("")}</div>` : ""}
+    <p class="muted" style="margin:0 0 8px">Tap a season to change its rating.</p><div class="eps">${labels.map(l => `<div data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}">${esc(short(l).slice(0, 12))}<b style="background:${col(c.ratings[l] ?? null)}">${c.ratings[l] != null ? fmt(c.ratings[l]) : "·"}</b></div>`).join("")}</div>` : ""}
   ${c.text.length ? `<h2 class="sec">Overall</h2><div class="prose">${blocks(c.text)}</div>` : ""}
   ${notes.length ? `<h2 class="sec">Season notes</h2>${notes.map(l => `<div class="story"><h3>${esc(l)} ${c.ratings[l] != null ? pill(c.ratings[l]) : ""}</h3><div class="prose">${blocks(c.notes[l])}</div></div>`).join("")}` : ""}
   ${!c.text.length && !notes.length ? `<h2 class="sec">Notes</h2><div class="muted">No write-up yet — add one with “Edit character”.</div>` : ""}
@@ -1618,120 +1647,200 @@ function saveColl(id) {
   save(); closeModal(); render(); toast("Collection saved");
 }
 
-/* ---------- character standings chart (Characters tab) ---------- */
+/* ---------- characters tab: one board (rows by score), a rating sheet, and a graph over time ---------- */
 const CC_COLS = ["#36c6ad", "#f6a944", "#9d8cff", "#ff7a9a", "#5ab8ff", "#b5e05a"];
-function ccData(s) {
-  const labels = s.seasons.filter(se => !se.extra).map(se => se.label).filter(l => s.characters.some(c => c.ratings[l] != null));
-  const rows = s.characters.map(c => ({id: c.id, name: c.name, v: labels.map(l => c.ratings[l] ?? null), own: c.overall})).filter(r => r.v.some(x => x != null));
-  rows.forEach(r => { r.avg = mean(r.v); r.n = r.v.filter(x => x != null).length; r.all = r.own ?? r.avg; r.v = [...r.v, r.all]; });
-  return {labels, rows};
+const cbLabels = s => s.seasons.filter(se => !se.extra).map(se => se.label);
+const cbCount = (s, l) => s.characters.filter(c => c.ratings[l] != null).length;
+/* the season that's waiting for ratings: the first one with nobody rated, or far fewer than the season before it */
+function cbNext(s) {
+  const L = cbLabels(s), n = L.map(l => cbCount(s, l));
+  if (!n.some(Boolean)) return L[0] || null;
+  for (let i = n.findIndex(Boolean) + 1; i < L.length; i++) if (n[i] < Math.max(1, n[i - 1] * .34)) return L[i];
+  return null;
 }
-function ccState(s, d) {
-  if (!view.cc || view.cc.show !== s.id) {
-    const seen = r => r.v.filter(x => x != null).length;
-    const best = [...d.rows].sort((a, b) => seen(b) - seen(a) || (charScore(findChar(b.id)[1]) ?? 0) - (charScore(findChar(a.id)[1]) ?? 0)).slice(0, d.rows.length > 12 ? 5 : 3).map(r => r.id);
-    const counts = d.labels.map((_, i) => d.rows.filter(r => r.v[i] != null).length);
-    view.cc = {show: s.id, pinned: best, mode: "rating", season: counts.lastIndexOf(Math.max(...counts)), hover: null, q: ""};
+function cbState(s) {
+  if (!view.cb || view.cb.show !== s.id) {
+    const seen = c => Object.keys(c.ratings).length;
+    view.cb = {show: s.id, l: "all", mode: "board", pins: s.characters.filter(c => seen(c) > 1).sort((a, b) => seen(b) - seen(a) || (charScore(b) ?? 0) - (charScore(a) ?? 0)).slice(0, 4).map(c => c.id)};
   }
-  return view.cc;
+  if (view.cb.l !== "all" && !cbLabels(s).includes(view.cb.l)) view.cb.l = "all";
+  return view.cb;
 }
-function standingsHTML(s) {
-  const d = ccData(s);
-  if (d.rows.length < 2 || !d.labels.length) return "";
-  return `<h2 class="sec">Standings <span class="r"><span class="seg" id="ccmode"><a data-m="rating">Rating</a><a data-m="rank">Ranking</a></span></span></h2>
-  <div class="ccbox"><div id="ccinfo" class="muted" style="min-height:20px;margin-bottom:4px"></div>
-  <svg id="ccsvg" viewBox="0 0 680 360" width="100%" style="display:block;max-width:none"></svg>
-  <div class="row" style="margin:12px 0 6px;gap:8px"><span class="muted">Pinned (up to 6)</span><input id="ccq" class="ccq" placeholder="Find a character to pin" autocomplete="off"></div>
-  <div id="ccchips"></div>
-  <div class="row" style="margin:18px 0 8px;gap:8px"><b style="color:var(--hi);font-family:var(--display)">Season standings</b><span class="seg" id="ccseasons" style="margin-left:auto"></span></div>
-  <div id="ccboard"></div></div>`;
+const cbPrev = (s, c, l) => { const L = cbLabels(s); for (let i = L.indexOf(l) - 1; i >= 0; i--) if (c.ratings[L[i]] != null) return {l: L[i], v: c.ratings[L[i]]}; return null; };
+function setCharRating(s, c, l, v) {
+  if (v == null) delete c.ratings[l]; else c.ratings[l] = v;
+  save(); view.dirtyModal = true;
 }
-function initStandings(s) {
-  const svg = document.getElementById("ccsvg"); if (!svg) return;
-  const d = ccData(s), st = ccState(s, d), S = [...d.labels.map(short), "All time"], RAW = d.rows, AT = S.length - 1;
-  let W = 680, Ht = 360, L = 34, R = 92, T = 14, B = 26, cw = 1;
-  const cx = i => L + cw * (i + .5) + (i === AT ? cw * .35 : 0);
-  const measure = () => { W = Math.round(Math.min(1100, Math.max(320, svg.getBoundingClientRect().width || 680))); R = W < 500 ? 70 : 92; L = W < 500 ? 28 : 34; Ht = W < 500 ? 320 : 360; cw = (W - L - R) / (S.length + .35); svg.setAttribute("viewBox", `0 0 ${W} ${Ht}`); };
-  const ranks = i => { const p = RAW.filter(r => r.v[i] != null).sort((a, b) => b.v[i] - a.v[i] || (i === AT ? b.avg - a.avg || b.n - a.n : 0) || a.name.localeCompare(b.name)); const m = {}; p.forEach((r, k) => m[r.id] = k + 1); return [m, p.length]; };
-  const RK = S.map((_, i) => ranks(i)), maxN = Math.max(2, ...RK.map(x => x[1]));
-  const pc = id => { const i = st.pinned.indexOf(id); return i < 0 ? null : CC_COLS[i]; };
-  const byId = Object.fromEntries(RAW.map(r => [r.id, r]));
-  const hint = "Hover or tap a dot to see who it is · tap again to pin their line";
-  const info = (id, i) => { const r = byId[id]; document.getElementById("ccinfo").innerHTML = !id ? hint : i === AT
-    ? `<a href="${H.char(id)}" style="color:var(--hi);font-weight:600">${esc(r.name)}</a> · all time · ${r.own != null ? "overall " + fmt(r.own) + " · " : ""}average ${fmt(r.avg)} over ${r.n} season${r.n > 1 ? "s" : ""} · #${RK[i][0][id]} of ${RK[i][1]}`
-    : `<a href="${H.char(id)}" style="color:var(--hi);font-weight:600">${esc(r.name)}</a> · ${esc(S[i])} · rated ${fmt(r.v[i])} · #${RK[i][0][id]} of ${RK[i][1]} that season`; };
-  function pos() {
-    const P = {};
-    S.forEach((_, i) => {
-      if (st.mode === "rating") {
-        const g = {}; RAW.forEach(r => { const v = r.v[i]; if (v != null) (g[v] = g[v] || []).push(r); });
-        Object.entries(g).forEach(([v, rs]) => { rs.sort((a, b) => (st.pinned.includes(b.id) - st.pinned.includes(a.id)) || a.name.localeCompare(b.name));
-          const k = rs.length, sp = Math.min(9, (cw - 10) / Math.max(1, k - 1));
-          rs.forEach((r, j) => { (P[r.id] = P[r.id] || [])[i] = [cx(i) + (j - (k - 1) / 2) * sp, T + (10 - v) / 9 * (Ht - T - B)]; }); });
-      } else { const [m] = RK[i]; Object.entries(m).forEach(([id, rk]) => { (P[id] = P[id] || [])[i] = [cx(i), T + (rk - 1) / (maxN - 1) * (Ht - T - B)]; }); }
-    });
-    return P;
+function cbChip(s, c, l) {
+  const all = l === "all", v = all ? charScore(c) : c.ratings[l];
+  let sub = "";
+  if (all) { if (v != null) sub = `<small>${fmt(v)}</small>`; }
+  else if (v != null) {
+    const p = cbPrev(s, c, l), d = p ? v - p.v : null;
+    sub = !p ? (cbLabels(s).indexOf(l) > 0 ? '<small class="cb-new">new</small>' : "") : d > 0 ? `<small class="cb-up">▲${fmt(d)}</small>` : d < 0 ? `<small class="cb-dn">▼${fmt(-d)}</small>` : "";
   }
-  function draw() {
-    measure(); const P = pos(); let g = "";
-    if (st.mode === "rating") for (let v = 1; v <= 10; v++) { const y = T + (10 - v) / 9 * (Ht - T - B); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/><text x="${L - 10}" y="${y + 4}" text-anchor="end" fill="#6b7a8a" font-size="11">${v}</text>`; }
-    else [1, 5, 10, 15, 20, 30, 40].filter(k => k <= maxN).forEach(k => { const y = T + (k - 1) / (maxN - 1) * (Ht - T - B); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/><text x="${L - 10}" y="${y + 4}" text-anchor="end" fill="#6b7a8a" font-size="11">#${k}</text>`; });
-    const ax = cx(AT) - cw / 2 - cw * .17;
-    g += `<rect x="${cx(AT) - cw / 2 + 2}" y="${T - 6}" width="${cw - 4}" height="${Ht - T - B + 12}" rx="10" fill="rgba(246,169,68,.06)"/><line x1="${ax}" x2="${ax}" y1="${T - 6}" y2="${Ht - B + 6}" stroke="rgba(255,255,255,.1)" stroke-dasharray="2 4"/>`;
-    S.forEach((lab, i) => { if (i === st.season) g += `<rect x="${cx(i) - cw / 2 + 2}" y="${T - 6}" width="${cw - 4}" height="${Ht - T - B + 12}" rx="10" fill="rgba(255,255,255,.04)"/>`;
-      g += `<text x="${cx(i)}" y="${Ht - 6}" text-anchor="middle" fill="${i === st.season ? "#f4f7fa" : i === AT ? "#f6a944" : "#8492a2"}" font-size="11" font-weight="${i === AT ? 600 : 400}" style="cursor:pointer" data-s="${i}">${esc(i === AT ? (W < 500 ? "All" : "All time") : lab.slice(0, 8))}</text>`; });
-    const line = (id, stroke, w, op) => { let dd = "", pen = false, last = null; const pts = P[id] || []; for (let i = 0; i < AT; i++) { const p = pts[i]; if (!p) { pen = false; continue; } dd += (pen ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); pen = true; last = p; }
-      let out = `<path d="${dd}" fill="none" stroke="${stroke}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round"/>`;
-      if (last && pts[AT]) out += `<path d="M${last[0].toFixed(1)} ${last[1].toFixed(1)}L${pts[AT][0].toFixed(1)} ${pts[AT][1].toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="${Math.max(1, w - .6)}" opacity="${op * .8}" stroke-dasharray="3 4"/>`;
-      return out; };
-    RAW.forEach(r => { if (!st.pinned.includes(r.id) && r.id !== st.hover) g += line(r.id, "#8492a2", 1, .14); });
-    if (st.hover && !st.pinned.includes(st.hover)) g += line(st.hover, "#f4f7fa", 2, .9);
-    st.pinned.forEach(id => { if (P[id]) g += line(id, pc(id), 2.6, 1); });
-    RAW.forEach(r => { const c = pc(r.id); (P[r.id] || []).forEach((p, i) => { if (!p) return; const big = c || r.id === st.hover;
-      g += `<circle cx="${p[0]}" cy="${p[1]}" r="${big ? 5.2 : 3.8}" fill="${c || (st.mode === "rating" ? col(r.v[i]) : "#6b7887")}" stroke="#11161d" stroke-width="1.2" opacity="${big ? 1 : .85}" data-id="${r.id}" data-i="${i}" style="cursor:pointer"/>`; }); });
-    const labs = st.pinned.map(id => { const pts = P[id] || []; let last = -1; pts.forEach((p, i) => { if (p) last = i; }); return last < 0 ? null : {id, x: cx(last) + cw / 2 - 2, y: pts[last][1] + 4}; }).filter(Boolean).sort((a, b) => a.y - b.y);
-    for (let k = 1; k < labs.length; k++) if (labs[k].x === labs[k - 1].x && labs[k].y - labs[k - 1].y < 13) labs[k].y = labs[k - 1].y + 13;
-    let lim = Ht - B + 2;
-    for (let k = labs.length - 1; k >= 0; k--) { if (labs[k].y > lim) labs[k].y = lim; if (k > 0 && labs[k - 1].x === labs[k].x) lim = labs[k].y - 13; else lim = Ht - B + 2; }
-    labs.forEach(l => { g += `<text x="${l.x}" y="${l.y}" fill="${pc(l.id)}" font-size="12" font-weight="600">${esc(byId[l.id].name.slice(0, 14))}</text>`; });
-    svg.innerHTML = g;
-    svg.querySelectorAll("circle").forEach(c => {
-      c.onmouseenter = () => { info(c.dataset.id, +c.dataset.i); if (st.hover !== c.dataset.id) { st.hover = c.dataset.id; draw(); } };
-      c.onclick = () => { if (st.hover === c.dataset.id || window.matchMedia("(hover:hover)").matches) toggle(c.dataset.id); else { st.hover = c.dataset.id; info(c.dataset.id, +c.dataset.i); draw(); } };
-    });
-    svg.querySelectorAll("text[data-s]").forEach(t => t.onclick = () => { st.season = +t.dataset.s; draw(); });
-    svg.onmouseleave = () => { if (st.hover === null) return; st.hover = null; info(null); draw(); };
-    const q = st.q.toLowerCase();
-    document.getElementById("ccchips").innerHTML = RAW.filter(r => st.pinned.includes(r.id) || (q && r.name.toLowerCase().includes(q)))
-      .sort((a, b) => (st.pinned.indexOf(a.id) + 1 || 99) - (st.pinned.indexOf(b.id) + 1 || 99))
-      .map(r => `<span class="ccchip ${st.pinned.includes(r.id) ? "on" : ""}" data-id="${r.id}"><i style="${pc(r.id) ? "background:" + pc(r.id) : ""}"></i>${esc(r.name)}${st.pinned.includes(r.id) ? ' <span class="dim">×</span>' : ' <span class="dim">+</span>'}</span>`).join("") || '<span class="muted">Nobody pinned</span>';
-    document.querySelectorAll("#ccchips .ccchip").forEach(c => c.onclick = () => toggle(c.dataset.id));
-    document.getElementById("ccseasons").innerHTML = S.map((lab, i) => `<a data-s="${i}" class="${i === st.season ? "on" : ""}" ${i === AT ? 'style="color:var(--acc)"' : ""}>${esc(lab.slice(0, 10))}</a>`).join("");
-    document.querySelectorAll("#ccseasons a").forEach(a => a.onclick = () => { st.season = +a.dataset.s; draw(); });
-    const [m, cnt] = RK[st.season]; const list = RAW.filter(r => r.v[st.season] != null).sort((a, b) => m[a.id] - m[b.id]);
-    if (st.season === AT) {
-      const top = list[0], most = [...RAW].sort((a, b) => b.n - a.n || b.all - a.all)[0], cast = mean(RAW.map(r => r.avg));
-      document.getElementById("ccboard").innerHTML = `<div class="ccsum">
-          <div><span class="muted">Highest ranked</span><b>${esc(top.name)}</b><span class="muted">${fmt(top.all)} ${top.own != null ? "overall" : "average"}</span></div>
-          <div><span class="muted">Most seasons</span><b>${esc(most.name)}</b><span class="muted">${most.n} seasons · avg ${fmt(most.avg)}</span></div>
-          <div><span class="muted">Cast average</span><b>${fmt(cast)}</b><span class="muted">${cnt} characters</span></div></div>
-        <div class="cclb cchead"><span></span><span>Character</span><span>Overall</span><span style="text-align:right">Ø</span></div>` +
-        list.map(r => { const c = pc(r.id);
-          return `<div class="cclb" data-id="${r.id}"><span class="dim" style="text-align:right">${m[r.id]}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:${c || "var(--txt)"};${c ? "font-weight:600" : ""}">${esc(r.name)}</span> <span class="dim" style="font-size:11.5px">${r.n}×</span></span><div class="tr"><div style="width:${r.all * 10}%;background:${c || col(r.all)}"></div></div><span style="text-align:right;color:var(--hi)" title="overall ${r.own != null ? fmt(r.own) : "not set"} · average ${fmt(r.avg)}">${fmt(r.all)}<small class="dim" style="display:block;font-size:10.5px;line-height:1">Ø ${fmt(r.avg)}</small></span></div>`; }).join("");
-      document.querySelectorAll("#ccboard .cclb[data-id]").forEach(b => b.onclick = () => toggle(b.dataset.id));
-      document.querySelectorAll("#ccmode a").forEach(a => a.classList.toggle("on", a.dataset.m === st.mode));
-      return;
-    }
-    document.getElementById("ccboard").innerHTML = `<div class="muted" style="margin-bottom:6px">${cnt} characters in ${esc(d.labels[st.season])}</div>` + list.map(r => { const v = r.v[st.season], c = pc(r.id);
-      return `<div class="cclb" data-id="${r.id}"><span class="dim" style="text-align:right">${m[r.id]}</span><span style="color:${c || "var(--txt)"};${c ? "font-weight:600" : ""};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span><div class="tr"><div style="width:${v * 10}%;background:${c || col(v)}"></div></div><span style="text-align:right;color:var(--hi)">${fmt(v)}</span></div>`; }).join("");
-    document.querySelectorAll("#ccboard .cclb").forEach(b => b.onclick = () => toggle(b.dataset.id));
-    document.querySelectorAll("#ccmode a").forEach(a => a.classList.toggle("on", a.dataset.m === st.mode));
+  return `<button type="button" class="cb-chip" data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}">${avatarHTML(c, "cb-av")}<span>${esc(c.name)}</span>${sub}</button>`;
+}
+function cbBoard(s, l) {
+  const all = l === "all", val0 = c => all ? charScore(c) : c.ratings[l] ?? null;
+  const rated = s.characters.filter(c => val0(c) != null).sort((a, b) => val0(b) - val0(a) || a.name.localeCompare(b.name));
+  const rest = s.characters.filter(c => val0(c) == null).sort((a, b) => (charScore(b) ?? -1) - (charScore(a) ?? -1));
+  const tier = v => Math.max(1, Math.min(10, Math.floor(v + 1e-6)));
+  const rows = [];
+  for (let t = 10; t >= 1; t--) {
+    const L = rated.filter(c => tier(val0(c)) === t);
+    if (!L.length && all) continue;
+    rows.push(`<div class="cb-row ${L.length ? "" : "cb-empty"}" data-tier="${t}"><b class="cb-n" style="background:${col(t)}">${t}</b><div class="cb-who">${L.map(c => cbChip(s, c, l)).join("")}</div></div>`);
   }
-  function toggle(id) { if (st.pinned.includes(id)) st.pinned = st.pinned.filter(x => x !== id); else { if (st.pinned.length >= 6) st.pinned.shift(); st.pinned.push(id); } draw(); }
-  document.querySelectorAll("#ccmode a").forEach(a => a.onclick = () => { st.mode = a.dataset.m; draw(); });
-  const qi = document.getElementById("ccq"); qi.value = st.q; qi.oninput = () => { st.q = qi.value.trim(); draw(); };
-  info(null); draw();
-  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!document.body.contains(svg)) { ro.disconnect(); return; } const w = Math.round(svg.getBoundingClientRect().width); if (w && Math.abs(w - W) > 4) draw(); }); ro.observe(svg); }
+  if (!rated.length) return `<div class="cb-none"><b>${all ? "No characters rated yet" : "Nobody rated in " + esc(l) + " yet"}</b><span>${s.characters.length ? "Tap a number for each character and you're done." : "Add the characters, then tap a number for each."}</span>
+    <button class="btn pri" data-act="rateSheet" data-id="${s.id}" data-l="${esc(all ? cbNext(s) || "" : l)}">${all && !cbNext(s) ? "+ Add characters" : "Rate " + esc(all ? cbNext(s) : l)}</button></div>`;
+  let sum;
+  if (all) {
+    const top = rated[0], most = [...rated].sort((a, b) => Object.keys(b.ratings).length - Object.keys(a.ratings).length)[0], n = Object.keys(most.ratings).length;
+    sum = `Highest <b>${esc(top.name)} ${fmt(val0(top))}</b>${n > 1 ? ` · Most seasons <b>${esc(most.name)} (${n})</b>` : ""} · Cast average <b>${fmt(mean(rated.map(val0)))}</b>`;
+  } else {
+    const ch = rated.map(c => { const p = cbPrev(s, c, l); return p && {c, d: c.ratings[l] - p.v}; }).filter(Boolean).sort((a, b) => b.d - a.d), up = ch[0], dn = ch[ch.length - 1];
+    sum = `<b>${rated.length}</b> characters · average <b>${fmt(mean(rated.map(val0)))}</b>${up && up.d > 0 ? ` · Up most <b>${esc(up.c.name)}</b> <span class="cb-up">▲${fmt(up.d)}</span>` : ""}${dn && dn.d < 0 ? ` · Down most <b>${esc(dn.c.name)}</b> <span class="cb-dn">▼${fmt(-dn.d)}</span>` : ""}`;
+  }
+  return `<div class="cb-sum">${sum}</div><div class="cb-board" id="cbboard" data-show="${s.id}" data-l="${esc(l)}">${rows.join("")}</div>
+    ${rest.length ? `<details class="cb-rest" ${rest.length <= 6 && all ? "open" : ""}><summary>${rest.length} not rated${all ? " yet" : " in " + esc(l)}</summary><div class="cb-who">${rest.map(c => cbChip(s, c, l)).join("")}</div></details>` : ""}
+    <p class="muted cb-hint">${all ? "Average of your season ratings, or your own overall rating where you gave one. Tap someone to see every season." : "Tap someone to change their rating, or drag them to another row (on the phone: hold, then drag)."}</p>`;
+}
+function cbTime(s, st) {
+  const L = cbLabels(s).filter(l => cbCount(s, l)), pins = st.pins.map(id => s.characters.find(c => c.id === id)).filter(Boolean);
+  const pool = s.characters.filter(c => Object.keys(c.ratings).length).sort((a, b) => Object.keys(b.ratings).length - Object.keys(a.ratings).length || a.name.localeCompare(b.name));
+  return `<div class="cb-sum">Pick up to six characters to compare.</div><div id="cbtime"></div>
+    <div class="cb-picks">${pool.map(c => { const i = pins.indexOf(c); return `<button type="button" class="cb-chip ${i >= 0 ? "cb-on" : ""}" style="${i >= 0 ? "--c:" + CC_COLS[i] : ""}" data-act="cbPin" data-id="${c.id}">${avatarHTML(c, "cb-av")}<span>${esc(c.name)}</span></button>`; }).join("")}</div>`;
+}
+function charsTabHTML(s) {
+  const st = cbState(s), L = cbLabels(s), next = cbNext(s), multi = L.filter(l => cbCount(s, l)).length > 1;
+  if (st.mode === "time" && !multi) st.mode = "board";
+  const btn = st.l === "all" ? next : st.l;
+  return `<div class="cb-top"><div class="seg">${multi ? `<a class="${st.mode === "board" ? "on" : ""}" data-act="cbMode" data-m="board">Board</a><a class="${st.mode === "time" ? "on" : ""}" data-act="cbMode" data-m="time">Over time</a>` : `<a class="on">Board</a>`}</div>
+      <span class="cb-btns">${btn && s.characters.length ? `<button class="btn pri sm" data-act="rateSheet" data-id="${s.id}" data-l="${esc(btn)}">★ Rate ${esc(short(btn))}</button>` : ""}<button class="btn sm" data-act="addChar" data-id="${s.id}" title="Add a character">+ Add</button></span></div>
+    ${st.mode === "time" ? cbTime(s, st) : `<div class="cb-strip" id="cbstrip"><a class="${st.l === "all" ? "on" : ""}" data-act="cbSeason" data-l="all">All time</a>${L.map(l => `<a class="${st.l === l ? "on" : ""} ${cbCount(s, l) ? "" : "cb-todo"}" data-act="cbSeason" data-l="${esc(l)}" title="${esc(l)}">${esc(short(l))}</a>`).join("")}</div>${cbBoard(s, st.l)}`}`;
+}
+function initBoard(s) {
+  const strip = document.getElementById("cbstrip"), on = strip && strip.querySelector(".on");
+  if (on) strip.scrollLeft = on.offsetLeft - strip.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
+  const box = document.getElementById("cbtime");
+  if (box) { drawTime(s, box); if (window.ResizeObserver) { let w0 = box.clientWidth; const ro = new ResizeObserver(() => { if (!box.isConnected) return ro.disconnect(); if (Math.abs(box.clientWidth - w0) > 4) { w0 = box.clientWidth; drawTime(s, box); } }); ro.observe(box); } }
+  const board = document.getElementById("cbboard");
+  if (board && board.dataset.l !== "all") boardDrag(s, board);
+}
+/* the graph: only the picked characters, nothing else in the way */
+function drawTime(s, box) {
+  const L = cbLabels(s).filter(l => cbCount(s, l)), pins = view.cb.pins.map(id => s.characters.find(c => c.id === id)).filter(Boolean);
+  if (!pins.length) { box.innerHTML = '<div class="cb-none"><b>Nobody picked</b><span>Tap a few characters below.</span></div>'; return; }
+  const W = Math.max(300, Math.min(1100, box.clientWidth || 680)), sm = W < 500, H0 = sm ? 300 : 360, l0 = 24, r0 = sm ? 74 : 110, t0 = 14, b0 = 26;
+  const vals = pins.flatMap(c => L.map(l => c.ratings[l])).filter(v => v != null), lo = Math.max(1, Math.floor(Math.min(...vals)) - 1), hi = Math.min(10, Math.ceil(Math.max(...vals)) + 1);
+  const x = i => l0 + 8 + (L.length > 1 ? i / (L.length - 1) : .5) * (W - l0 - r0 - 16), y = v => t0 + (hi - v) / (hi - lo) * (H0 - t0 - b0);
+  let g = "";
+  for (let v = lo; v <= hi; v++) g += `<line x1="${l0}" x2="${W - r0}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.07)"/><text x="${l0 - 8}" y="${y(v) + 4}" text-anchor="end" fill="#8492a2" font-size="12">${v}</text>`;
+  L.forEach((l, i) => g += `<text x="${x(i)}" y="${H0 - 6}" text-anchor="middle" fill="#8492a2" font-size="${sm ? 11 : 12}">${esc(short(l).slice(0, sm ? 5 : 10))}</text>`);
+  const ends = [], off = k => (k - (pins.length - 1) / 2) * 3;   // equal ratings run side by side instead of on top of each other
+  pins.forEach((c, k) => {
+    let d = "", pen = false, last = null, dots = "";
+    L.forEach((l, i) => { const v = c.ratings[l]; if (v == null) { pen = false; return; } const X = x(i).toFixed(1), Y = (y(v) + off(k)).toFixed(1); d += (pen ? "L" : "M") + X + " " + Y; pen = true; last = +Y; dots += `<circle cx="${X}" cy="${Y}" r="4.5" fill="${CC_COLS[k]}" stroke="#11161d" stroke-width="1.5"><title>${esc(c.name)} · ${esc(l)}: ${fmt(v)}</title></circle>`; });
+    g += `<path d="${d}" fill="none" stroke="${CC_COLS[k]}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+    ends.push({c, k, y: last + 4});
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+  for (let i = ends.length - 1, lim = H0 - b0 + 6; i >= 0; i--) { ends[i].y = Math.min(ends[i].y, lim); lim = ends[i].y - 15; }
+  ends.forEach(e => g += `<text x="${W - r0 + 8}" y="${e.y}" fill="${CC_COLS[e.k]}" font-size="12.5" font-weight="650">${esc(e.c.name.slice(0, sm ? 9 : 14))}</text>`);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H0}" width="100%" style="display:block" role="img" aria-label="Ratings per season of ${esc(pins.map(c => c.name).join(", "))}">${g}</svg>`;
+}
+/* drag a character to another row: straight away with the mouse, after a short hold on a touch screen */
+function boardDrag(s, board) {
+  let d = null;
+  const cancelHold = () => { if (d && d.t) { clearTimeout(d.t); d.t = null; } };
+  const start = () => {
+    d.on = true; const y0 = d.chip.getBoundingClientRect().top; board.classList.add("cb-dragging"); window.scrollBy(0, d.chip.getBoundingClientRect().top - y0); d.chip.classList.add("cb-lift");   // the empty rows open up without moving the board under the finger
+    const r = d.chip.getBoundingClientRect(); d.dx = d.x - r.left; d.dy = Math.min(d.y - r.top, r.height);
+    d.g = d.chip.cloneNode(true); d.g.className = "cb-chip cb-ghost"; d.g.style.width = r.width + "px"; document.body.appendChild(d.g); move();
+    if (d.touch && navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+  };
+  const move = () => {
+    d.g.style.transform = `translate(${d.x - d.dx}px,${d.y - d.dy}px)`;
+    const el = document.elementFromPoint(d.x, d.y), row = el && el.closest(".cb-row");
+    board.querySelectorAll(".cb-over").forEach(x => x !== row && x.classList.remove("cb-over")); if (row) row.classList.add("cb-over"); d.row = row;
+    if (d.y < 90) window.scrollBy(0, -8); else if (d.y > innerHeight - 90) window.scrollBy(0, 8);
+  };
+  const end = drop => {
+    if (!d) return; cancelHold(); const o = d; d = null;
+    document.removeEventListener("pointermove", onMove); document.removeEventListener("pointerup", onUp); document.removeEventListener("pointercancel", onCancel); document.removeEventListener("touchmove", onTouch);
+    if (!o.on) return;
+    o.g.remove(); board.classList.remove("cb-dragging"); o.chip.classList.remove("cb-lift");
+    const stop = e => { e.stopPropagation(); e.preventDefault(); }; window.addEventListener("click", stop, {capture: true, once: true}); setTimeout(() => window.removeEventListener("click", stop, true), 60);
+    if (drop && o.row) { const c = s.characters.find(x => x.id === o.chip.dataset.id), v = +o.row.dataset.tier, was = c.ratings[board.dataset.l]; if (Math.floor(was ?? 0) !== v) { setCharRating(s, c, board.dataset.l, v); view.dirtyModal = false; render(); toast(`${c.name}: ${was != null ? fmt(was) + " → " : ""}${v}`); return; } }
+    board.querySelectorAll(".cb-over").forEach(x => x.classList.remove("cb-over"));
+  };
+  const onMove = e => { if (!d || e.pointerId !== d.id) return; const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0); d.x = e.clientX; d.y = e.clientY; if (d.on) return move(); if (d.touch) { if (far > 8) end(false); } else if (far > 5) start(); };
+  const onUp = () => end(true), onCancel = () => end(false), onTouch = e => { if (d && d.on) e.preventDefault(); };
+  board.addEventListener("pointerdown", e => {
+    const chip = e.target.closest(".cb-chip"); if (!chip || e.button > 0 || d) return;
+    d = {chip, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch: e.pointerType === "touch"};
+    if (d.touch) d.t = setTimeout(() => { if (d) { d.t = null; start(); } }, 320);
+    document.addEventListener("pointermove", onMove); document.addEventListener("pointerup", onUp); document.addEventListener("pointercancel", onCancel); document.addEventListener("touchmove", onTouch, {passive: false});
+  });
+  board.addEventListener("contextmenu", e => { if (e.target.closest(".cb-chip") && matchMedia("(pointer:coarse)").matches) e.preventDefault(); });
+  board.addEventListener("dragstart", e => e.preventDefault());
+}
+/* 1–10 buttons that save as you tap; tapping the chosen number again takes the rating away */
+const cbNums = (c, l, prev) => `<div class="cb-nums" role="group" aria-label="Rating for ${esc(c.name)}">${Array.from({length: 10}, (_, i) => i + 1).map(n => `<button type="button" data-act="cbRate" data-id="${c.id}" data-l="${esc(l)}" data-v="${n}" style="--c:${col(n)}" class="${c.ratings[l] != null && Math.floor(c.ratings[l]) === n ? "on" : ""} ${prev && Math.floor(prev.v) === n ? "cb-was" : ""}" aria-pressed="${c.ratings[l] === n}">${n}</button>`).join("")}</div>`;
+function rateRow(s, c, l) {
+  const p = cbPrev(s, c, l);
+  return `<div class="cb-rate ${c.ratings[l] != null ? "cb-done" : ""}" data-row="${c.id}"><div class="cb-rh">${avatarHTML(c, "cb-av")}<b>${esc(c.name)}</b><span class="muted">${p ? `${esc(short(p.l))}: ${fmt(p.v)}` : ""}</span></div>${cbNums(c, l, p)}</div>`;
+}
+function rateSheet(showId, l) {
+  const s = findShow(showId), L = cbLabels(s);
+  if (!l) { if (!L.length) { toast("Add a season to the show first"); return; } l = L[0]; }
+  view.rateL = l;
+  // likely in this season: rated here already, or in the last two seasons that have ratings
+  const recent = L.slice(0, L.indexOf(l)).filter(x => cbCount(s, x)).slice(-2);
+  const near = c => c.ratings[l] != null || !recent.length || recent.some(x => c.ratings[x] != null) || !Object.keys(c.ratings).length;
+  const last = c => (cbPrev(s, c, l) || {v: charScore(c) ?? -1}).v;
+  const sort = a => [...a].sort((x, y) => last(y) - last(x) || x.name.localeCompare(y.name));
+  const A = sort(s.characters.filter(near)), B = sort(s.characters.filter(c => !near(c)));
+  openModal(`<div class="cb-shead"><div><h2>Rate the characters</h2><p class="muted">Tap a number, it saves by itself. Skip anyone who isn't in it.</p></div>
+      <select id="cbratel" aria-label="Season">${L.map(x => `<option value="${esc(x)}" ${x === l ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+    <div id="cbrows">${A.map(c => rateRow(s, c, l)).join("")}</div>
+    <div class="cb-add"><input id="f-cbnew" placeholder="New character in this season" autocomplete="off"><button class="btn" data-act="cbAdd" data-id="${s.id}">Add</button></div>
+    ${B.length ? `<details class="cb-rest"><summary>${B.length} from earlier seasons</summary>${B.map(c => rateRow(s, c, l)).join("")}</details>` : ""}
+    <div class="cb-foot"><span class="muted" id="cbprog"></span><button class="btn pri" data-act="cbDone">Done</button></div>`);
+  if (document.activeElement) document.activeElement.blur();
+  document.getElementById("cbratel").onchange = e => rateSheet(showId, e.target.value);
+  document.getElementById("f-cbnew").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); cbAddChar(showId); } };
+  rateProgress(s);
+}
+function rateProgress(s) { const el = document.getElementById("cbprog"); if (el) { const n = cbCount(s, view.rateL); el.textContent = n ? `${n} rated in ${view.rateL}` : `Nobody rated in ${view.rateL} yet`; } }
+function cbAddChar(showId) {
+  const s = findShow(showId), inp = document.getElementById("f-cbnew"), name = inp.value.trim(); if (!name) { inp.focus(); return; }
+  if (s.characters.some(c => c.name.toLowerCase() === name.toLowerCase())) { toast(name + " is already in the list"); return; }
+  const c = newChar(s, name); save(); view.dirtyModal = true;
+  document.getElementById("cbrows").insertAdjacentHTML("beforeend", rateRow(s, c, view.rateL)); inp.value = ""; inp.focus();
+}
+function newChar(s, name) {
+  const c = {id: uniqueId(s.id + "--" + slug(name), new Set(allChars().map(x => x.c.id))), name, aliases: [], ratings: {}, overall: null, overallSrc: null, text: [], notes: {}, image: null};
+  s.characters.push(c); return c;
+}
+function cbRate(id, l, v) {
+  const [s, c] = findChar(id); if (!c) return;
+  setCharRating(s, c, l, c.ratings[l] === v ? null : v);
+  const row = document.querySelector(`#dlg [data-row="${CSS.escape(id)}"]`);
+  if (row) { row.outerHTML = rateRow(s, c, l); rateProgress(s); } else charSheet(id, l);
+}
+/* one character: every season as a bar, tap a season, tap a number */
+function charSheet(id, l) {
+  const [s, c] = findChar(id), L = cbLabels(s); if (!c) return;
+  if (!l || l === "all") l = L.filter(x => c.ratings[x] != null).pop() || cbNext(s) || L[0];
+  const bars = L.map(x => { const v = c.ratings[x] ?? null; return `<button type="button" class="${x === l ? "on" : ""}" data-act="charSheet" data-id="${c.id}" data-l="${esc(x)}" title="${esc(x)}"><i style="height:${v == null ? 3 : v * 10}%;background:${v == null ? "var(--bg4)" : col(v)}"></i><b>${v == null ? "–" : fmt(v)}</b><span>${esc(short(x).slice(0, 6))}</span></button>`; }).join("");
+  openModal(`<div class="cb-chead">${avatarHTML(c)}<div><h2>${esc(c.name)}</h2><span class="muted">${esc(s.title)}${charScore(c) != null ? ` · ${c.overall != null ? "overall" : "average"} ${fmt(charScore(c))}` : ""}</span></div></div>
+    ${L.length ? `<div class="cb-bars" id="cbbars">${bars}</div><div class="cb-pick"><b>${esc(l)}</b>${cbNums(c, l, cbPrev(s, c, l))}</div>${c.notes && c.notes[l] ? `<div class="prose cb-note">${blocks(c.notes[l])}</div>` : ""}` : '<p class="muted">Add a season to the show first.</p>'}
+    <div class="row" style="margin-top:18px"><a class="btn" data-act="cbOpen" data-id="${c.id}" href="${H.char(c.id)}">Open character page</a><span style="margin-left:auto"></span><button class="btn pri" data-act="cbDone">Done</button></div>`);
+  if (document.activeElement) document.activeElement.blur();
+  const b = document.getElementById("cbbars"), on = b && b.querySelector(".on"); if (on) b.scrollLeft = on.offsetLeft - b.offsetLeft - (b.clientWidth - on.offsetWidth) / 2;
 }
 
 /* awards */
@@ -1926,7 +2035,7 @@ function pageCheck() {
 
 /* ---------------- modals & editing ---------------- */
 function openModal(html, wide) { const d = document.getElementById("dlg"); d.className = "dlg" + (wide ? " wide" : ""); d.innerHTML = html; document.getElementById("modal").classList.add("open"); const f = d.querySelector("input,textarea,select"); if (f) f.focus(); }
-function closeModal() { view.picsOpen = null; document.getElementById("modal").classList.remove("open"); if (Sync.pendingRender) { Sync.pendingRender = false; render(); } }
+function closeModal() { view.picsOpen = null; document.getElementById("modal").classList.remove("open"); if (Sync.pendingRender || view.dirtyModal) { Sync.pendingRender = false; view.dirtyModal = false; render(); } }
 document.getElementById("modal").addEventListener("mousedown", e => { if (e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeModal();
@@ -2110,7 +2219,7 @@ function editCharModal(s, c) {
   const extra = Object.keys(c.ratings).filter(l => !labels.includes(l));
   openModal(`<h2>${isNew ? "Add character to " + esc(s.title) : "Edit " + esc(c.name)}</h2>
     <div class="fgrid">${field("Name", `<input id="f-name" value="${esc(c.name)}">`)}${field("Overall rating (empty = season average)", `<input id="f-overall" type="number" min="0" max="10" step="0.5" value="${c.overall ?? ""}">`)}</div>
-    ${field("Rating per season", `<div class="crate" id="crate">${[...labels, ...extra].map(l => `<div class="field" style="margin:0"><label>${esc(short(l))}</label><input data-l="${esc(l)}" value="${c.ratings[l] ?? ""}" inputmode="decimal"></div>`).join("") || '<span class="muted">Add seasons to the show first.</span>'}</div>`)}
+    <details class="cb-rest" style="margin:0 0 14px"><summary>Type season ratings by hand (for half points)</summary><div class="crate" id="crate" style="padding-top:8px">${[...labels, ...extra].map(l => `<div class="field" style="margin:0"><label>${esc(short(l))}</label><input data-l="${esc(l)}" value="${c.ratings[l] ?? ""}" inputmode="decimal"></div>`).join("") || '<span class="muted">Add seasons to the show first.</span>'}</div></details>
     ${field("Overall notes — one paragraph per line", `<textarea id="f-ctext">${esc(blocksToText(c.text))}</textarea>`)}
     ${labels.length ? field("Season notes", `<select id="f-nsel">${labels.map(l => `<option>${esc(l)}</option>`).join("")}</select><textarea id="f-nsea" style="min-height:90px;margin-top:6px" placeholder="Notes for the selected season">${esc(blocksToText((c.notes || {})[labels[0]]))}</textarea>`) : ""}
     <div class="row">${isNew ? "" : `<button class="btn warn" data-act="deleteChar" data-id="${c.id}">Delete character</button>`}<span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveChar" data-show="${s.id}" data-id="${isNew ? "" : c.id}">Save</button></div>`, true);
@@ -2123,7 +2232,7 @@ function saveChar(showId, id) {
   const name = val("f-name").trim();
   if (!name) { toast("Give the character a name"); return; }
   let c = id ? findChar(id)[1] : null;
-  if (!c) { c = {id: uniqueId(s.id + "--" + slug(name), new Set(allChars().map(x => x.c.id))), name, aliases: [], ratings: {}, overall: null, overallSrc: null, text: [], notes: {}, image: null}; s.characters.push(c); }
+  const added = !c; if (!c) c = newChar(s, name);
   c.name = name;
   const o = numOrNull(val("f-overall")); if (o !== c.overall) { c.overall = o; c.overallSrc = "app"; }
   c.ratings = {};
@@ -2133,6 +2242,7 @@ function saveChar(showId, id) {
   if (sel) { view.charNotesDraft[sel.value] = textToBlocks(val("f-nsea")); }
   c.notes = Object.fromEntries(Object.entries(view.charNotesDraft || {}).filter(([, v]) => v && v.length));
   save(); closeModal();
+  if (added && route().page === "show") { render(); if (cbLabels(s).length && !Object.keys(c.ratings).length) charSheet(c.id, view.cb && view.cb.l); return; }
   location.hash = H.char(c.id); render();
 }
 function picturesModal(t, id) {
@@ -2565,6 +2675,15 @@ document.addEventListener("click", async e => {
       for (let k = 1; k <= add; k++) box.insertAdjacentHTML("beforeend", `<div><label>E${n + k}</label><input data-ep="${n + k}" inputmode="decimal"></div>`);
       break;
     }
+    case "cbSeason": view.cb.l = a.dataset.l; render(); break;
+    case "cbMode": view.cb.mode = a.dataset.m; render(); break;
+    case "cbPin": { const P = view.cb.pins; if (P.includes(id)) view.cb.pins = P.filter(x => x !== id); else { if (P.length >= 6) { toast("Six is the most — tap one to take it out"); break; } P.push(id); } const y0 = window.scrollY; render(); window.scrollTo(0, y0); break; }
+    case "charSheet": charSheet(id, a.dataset.l); break;
+    case "rateSheet": rateSheet(id, a.dataset.l); break;
+    case "cbRate": cbRate(id, a.dataset.l, +a.dataset.v); break;
+    case "cbAdd": cbAddChar(id); break;
+    case "cbDone": { if (document.getElementById("cbrows") && view.cb && cbCount(findShow(view.cb.show) || {characters: []}, view.rateL)) view.cb.l = view.rateL; view.dirtyModal = true; closeModal(); break; }
+    case "cbOpen": closeModal(); location.hash = H.char(id); break;
     case "addChar": editCharModal(findShow(id), null); break;
     case "editChar": { const [s, c] = findChar(id); editCharModal(s, c); break; }
     case "saveChar": saveChar(a.dataset.show, id); break;
