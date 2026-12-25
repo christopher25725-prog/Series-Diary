@@ -2535,7 +2535,7 @@ async function charPicsRun() {
   if (!CHARPICS.enabled || CHARPICS.busy || !navigator.onLine) return;
   CHARPICS.busy = true; let res = {}, tried = new Set();
   try {
-    const here = () => { const r = route(); return r.page === "show" ? r.id : ""; };
+    const here = () => { const r = route(); return r.page === "show" ? r.arg[0] : r.page === "char" ? (findChar(r.arg[0])[0] || {}).id : ""; };
     for (;;) {
       const todo = db.shows.filter(s => !tried.has(s.id) && CHARPICS.needs(s)); if (!todo.length) break;
       const s = todo.find(x => x.id === here()) || todo[0]; tried.add(s.id);                       // the show you're looking at goes first
