@@ -417,12 +417,15 @@ span.cb-ovr{justify-self:center}
 .cb-nums button.cb-was{border:2px solid var(--line2);color:var(--hi)}
 .cb-nums button.on{background:var(--c);border-color:var(--c);color:#fff}
 .cb-add{display:flex;gap:8px;margin:16px 0 4px}.cb-add input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:12px;padding:11px 13px;font-size:16px;color:var(--hi);outline:none}.cb-add input:focus{border-color:var(--acc2)}
-.cb-foot{position:sticky;bottom:-24px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#141a22;padding:14px 0 24px;margin:8px 0 -24px;border-top:1px solid var(--line)}
+.cb-foot{position:sticky;bottom:-48px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#141a22;padding:14px 0 24px;margin:8px 0 -24px;border-top:1px solid var(--line)}
 .cb-chead{display:flex;gap:14px;align-items:center;margin-bottom:16px}.dlg .cb-chead h2{margin:0 0 2px}
 .cb-bars{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .cb-bars button{flex:1 0 42px;height:150px;display:grid;grid-template-rows:1fr 22px 20px;justify-items:center;align-items:end;border:0;background:none;border-radius:12px;padding:8px 4px;cursor:pointer;color:var(--dim);font:500 12px var(--font)}
 .cb-bars button.on{background:rgba(255,255,255,.08);color:var(--hi)}.cb-bars i{display:block;width:22px;border-radius:6px 6px 3px 3px}.cb-bars b{color:var(--hi);font-size:14px;align-self:center}
-.cb-pick{margin-top:16px}.cb-pick>b{display:block;color:var(--hi);margin-bottom:8px}.cb-note{margin-top:16px;max-height:26vh;overflow:auto}
+.cb-pick{margin-top:16px}.cb-pick>b{display:block;color:var(--hi);margin-bottom:8px}
+.cb-text{display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:42px;max-height:92px;field-sizing:content;resize:none;overflow:auto;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font:inherit;font-size:16px;line-height:1.45;color:var(--hi);outline:none}
+.cb-text::placeholder{color:var(--dim);opacity:.8}.cb-text:focus{border-color:var(--acc2);background:rgba(255,255,255,.07);max-height:38vh}
+.cb-pick+.cb-text{margin-top:16px;min-height:84px;max-height:38vh}
 .linkidea{background:linear-gradient(135deg,rgba(54,198,173,.13),rgba(157,140,255,.08));border:1px solid rgba(54,198,173,.32);border-radius:var(--r);padding:16px 18px;margin:0 0 20px}
 .li-h b{display:block;color:var(--hi);font-size:16px}.li-h span{font-size:13px}
 .li-c{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px;max-height:220px;overflow:auto}
@@ -1292,11 +1295,11 @@ function pageChar(id) {
       ${db.rankings.some(r => listKind(r) === "c") ? `<details class="inlists"><summary>Add to a list</summary><div class="tagchips">${listChips(pickKey("c", c.id))}</div></details>` : ""}
     </div></div>
   ${g ? personRatings(g, c) : rated.length ? `<h2 class="sec">Ratings by season</h2>${rated.length > 1 ? lineChart([{name: c.name, color: "#f2a33a", points: labels.map(l => ({label: l, v: c.ratings[l] ?? null}))}], {labels}) : ""}
-    <p class="muted" style="margin:0 0 8px">Tap a season to change its rating.</p><div class="eps">${labels.map(l => `<div data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}">${esc(short(l).slice(0, 12))}<b style="background:${col(c.ratings[l] ?? null)}">${c.ratings[l] != null ? fmt(c.ratings[l]) : "·"}</b></div>`).join("")}</div>` : ""}
+    <p class="muted" style="margin:0 0 8px">Tap a season to change its rating or review.</p><div class="eps">${labels.map(l => `<div data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}">${esc(short(l).slice(0, 12))}<b style="background:${col(c.ratings[l] ?? null)}">${c.ratings[l] != null ? fmt(c.ratings[l]) : "·"}</b></div>`).join("")}</div>` : ""}
   ${c.text.length ? `<h2 class="sec">Overall${others.length ? " · " + esc(s.title) : ""}</h2><div class="prose">${blocks(c.text)}</div>` : ""}
-  ${notes.length ? `<h2 class="sec">Season notes</h2>${notes.map(l => `<div class="story"><h3>${esc(l)} ${c.ratings[l] != null ? pill(c.ratings[l]) : ""}</h3><div class="prose">${blocks(c.notes[l])}</div></div>`).join("")}` : ""}
+  ${notes.length ? `<h2 class="sec">Season reviews</h2>${notes.map(l => `<div class="story"><h3>${esc(l)} ${c.ratings[l] != null ? pill(c.ratings[l]) : ""}${labels.includes(l) ? ` <button class="btn sm" data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}" aria-label="Change the review for ${esc(l)}">✎</button>` : ""}</h3><div class="prose">${blocks(c.notes[l])}</div></div>`).join("")}` : ""}
   ${others.map(x => { const N = Object.keys(x.c.notes || {}).filter(l => x.c.notes[l]); return x.c.text.length || N.length ? `<h2 class="sec">From ${esc(x.s.title)}</h2>${x.c.text.length ? `<div class="prose">${blocks(x.c.text)}</div>` : ""}${N.map(l => `<div class="story"><h3>${esc(l)} ${x.c.ratings[l] != null ? pill(x.c.ratings[l]) : ""}</h3><div class="prose">${blocks(x.c.notes[l])}</div></div>`).join("")}` : ""; }).join("")}
-  ${!c.text.length && !notes.length ? `<h2 class="sec">Notes</h2><div class="muted">No write-up yet — add one with “Edit character”.</div>` : ""}
+  ${!c.text.length && !notes.length ? `<h2 class="sec">Notes</h2><div class="muted">No reviews yet — tap a season above to write one.</div>` : ""}
   <h2 class="sec">More from ${esc(s.title)}</h2>
   <div class="chars">${s.characters.filter(x => x !== c).sort((a, b) => (charScore(b) ?? -1) - (charScore(a) ?? -1)).slice(0, 8).map(x => `<a class="ch" href="${H.char(x.id)}">${avatarHTML(x)}<div><div class="nm">${esc(x.name)}</div>${pill(charScore(x))}</div></a>`).join("")}</div>`;
 }
@@ -1307,7 +1310,7 @@ function personRatings(g, me) {
   return `<h2 class="sec">Through the shows</h2>
     <div class="pshows">${part.map(x => { const v = mean(Object.values(x.c.ratings)); return `<a class="pshow" href="${H.show(x.s.id, "characters")}" style="--c:${x.color}"><div class="mp">${posterHTML(x.s, false)}</div><div class="x"><b>${esc(x.s.title)}</b><small>${x.span.length ? Object.keys(x.c.ratings).length + (Object.keys(x.c.ratings).length === 1 ? " season" : " seasons") + (x.c.overall != null ? ` · your overall ${fmt(x.c.overall)}` : "") : x.c.overall != null ? "your overall rating" : "not rated yet"}</small></div>${pill(v ?? x.c.overall ?? null)}</a>`; }).join("")}</div>
     ${n > 1 ? lineChart(part.filter(x => x.span.length).map(x => ({name: x.s.title, color: x.color, points: x.span.map(l => ({label: key(x, l), v: x.c.ratings[l] ?? null}))})), {labels, w: innerWidth < 640 ? 360 : 640, h: innerWidth < 640 ? 170 : 190, tick: k => short(k.split("|").slice(1).join("|"))}) : ""}
-    <p class="muted" style="margin:10px 0 0">Tap a season to change its rating.</p>
+    <p class="muted" style="margin:10px 0 0">Tap a season to change its rating or review.</p>
     ${part.filter(x => x.L.length).map(x => `<h3 class="pseas"><i style="background:${x.color}"></i>${esc(x.s.title)}</h3><div class="eps">${x.L.map(l => `<div data-act="charSheet" data-id="${x.c.id}" data-l="${esc(l)}">${esc(short(l).slice(0, 12))}<b style="background:${col(x.c.ratings[l] ?? null)}">${x.c.ratings[l] != null ? fmt(x.c.ratings[l]) : "·"}</b></div>`).join("")}</div>`).join("")}`;
 }
 
@@ -2172,8 +2175,18 @@ function boardDrag(s, board) {
 const cbNums = (c, l, prev) => `<div class="cb-nums" role="group" aria-label="Rating for ${esc(c.name)}">${Array.from({length: 10}, (_, i) => i + 1).map(n => `<button type="button" data-act="cbRate" data-id="${c.id}" data-l="${esc(l)}" data-v="${n}" style="--c:${col(n)}" class="${c.ratings[l] != null && Math.floor(c.ratings[l]) === n ? "on" : ""} ${prev && Math.floor(prev.v) === n ? "cb-was" : ""}" aria-pressed="${c.ratings[l] === n}">${n}</button>`).join("")}</div>`;
 function rateRow(s, c, l) {
   const p = cbPrevAny(s, c, l);
-  return `<div class="cb-rate ${c.ratings[l] != null ? "cb-done" : ""}" data-row="${c.id}"><div class="cb-rh">${avatarHTML(c, "cb-av")}<b>${esc(c.name)}</b><span class="muted">${p ? `${esc(short(p.l))}: ${fmt(p.v)}` : ""}</span></div>${cbNums(c, l, p)}</div>`;
+  return `<div class="cb-rate ${c.ratings[l] != null ? "cb-done" : ""}" data-row="${c.id}"><div class="cb-rh">${avatarHTML(c, "cb-av")}<b>${esc(c.name)}</b><span class="muted">${p ? `${esc(short(p.l))}: ${fmt(p.v)}` : ""}</span></div>${cbNums(c, l, p)}${c.ratings[l] != null || hasNote(c, l) ? noteBox(c, l) : ""}</div>`;
 }
+/* the review of a character for one season: right under the number, saved while typing */
+const hasNote = (c, l) => !!(c.notes && c.notes[l] && c.notes[l].length);
+const noteBox = (c, l) => `<textarea class="cb-text" rows="1" data-note="${esc(c.id)}" data-l="${esc(l)}" placeholder="Write a review for ${esc(short(l))}…" aria-label="Review of ${esc(c.name)} in ${esc(l)}">${esc(blocksToText((c.notes || {})[l]))}</textarea>`;
+const growNote = t => { if (window.CSS && CSS.supports("field-sizing", "content")) return; t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; };
+document.addEventListener("input", e => {
+  const t = e.target; if (!t.dataset || !t.dataset.note) return;
+  growNote(t); const [, c] = findChar(t.dataset.note); if (!c) return;
+  const b = textToBlocks(t.value); c.notes = c.notes || {}; if (b.length) c.notes[t.dataset.l] = b; else delete c.notes[t.dataset.l];
+  view.dirtyModal = true; save();
+});
 function rateSheet(showId, l) {
   const s = findShow(showId), L = cbLabels(s);
   if (!l) { if (!L.length) { toast("Add a season to the show first"); return; } l = L[0]; }
@@ -2184,7 +2197,7 @@ function rateSheet(showId, l) {
   const last = c => (cbPrevAny(s, c, l) || {v: charScore(c) ?? -1}).v;
   const sort = a => [...a].sort((x, y) => last(y) - last(x) || (last(x) < 0 ? 0 : x.name.localeCompare(y.name)));   // never rated: main characters first
   const A = sort(s.characters.filter(near)), B = sort(s.characters.filter(c => !near(c)));
-  openModal(`<div class="cb-shead"><div><h2>Rate the characters</h2><p class="muted">Tap a number, it saves by itself. Skip anyone who isn't in it.</p></div>
+  openModal(`<div class="cb-shead"><div><h2>Rate the characters</h2><p class="muted">Tap a number and write a review if you like, it all saves by itself. Skip anyone who isn't in it.</p></div>
       <select id="cbratel" aria-label="Season">${L.map(x => `<option value="${esc(x)}" ${x === l ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
     <div id="cbrows">${A.map(c => rateRow(s, c, l)).join("")}</div>
     <div class="cb-add"><input id="f-cbnew" placeholder="New character in this season" autocomplete="off"><button class="btn" data-act="cbAdd" data-id="${s.id}">Add</button></div>
@@ -2193,7 +2206,7 @@ function rateSheet(showId, l) {
   if (document.activeElement) document.activeElement.blur();
   document.getElementById("cbratel").onchange = e => rateSheet(showId, e.target.value);
   document.getElementById("f-cbnew").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); cbAddChar(showId); } };
-  rateProgress(s);
+  rateProgress(s); document.querySelectorAll("#dlg .cb-text").forEach(growNote);
 }
 function rateProgress(s) { const el = document.getElementById("cbprog"); if (el) { const n = cbCount(s, view.rateL); el.textContent = n ? `${n} rated in ${view.rateL}` : `Nobody rated in ${view.rateL} yet`; } }
 function cbAddChar(showId) {
@@ -2210,7 +2223,7 @@ function cbRate(id, l, v) {
   const [s, c] = findChar(id); if (!c) return;
   setCharRating(s, c, l, c.ratings[l] === v ? null : v);
   const row = document.querySelector(`#dlg [data-row="${CSS.escape(id)}"]`);
-  if (row) { row.outerHTML = rateRow(s, c, l); rateProgress(s); } else charSheet(id, l);
+  if (row) { row.outerHTML = rateRow(s, c, l); const t = document.querySelector(`#dlg [data-row="${CSS.escape(id)}"] .cb-text`); if (t) growNote(t); rateProgress(s); } else charSheet(id, l);
 }
 /* one character: every season as a bar, tap a season, tap a number */
 function charSheet(id, l) {
@@ -2218,10 +2231,11 @@ function charSheet(id, l) {
   if (!l || l === "all") l = L.filter(x => c.ratings[x] != null).pop() || cbNext(s) || L[0];
   const bars = L.map(x => { const v = c.ratings[x] ?? null; return `<button type="button" class="${x === l ? "on" : ""}" data-act="charSheet" data-id="${c.id}" data-l="${esc(x)}" title="${esc(x)}"><i style="height:${v == null ? 3 : v * 10}%;background:${v == null ? "var(--bg4)" : col(v)}"></i><b>${v == null ? "–" : fmt(v)}</b><span>${esc(short(x).slice(0, 6))}</span></button>`; }).join("");
   openModal(`<div class="cb-chead">${avatarHTML(c)}<div><h2>${esc(c.name)}</h2><span class="muted">${esc(s.title)}${charScore(c) != null ? ` · ${c.overall != null ? "overall" : "average"} ${fmt(charScore(c))}` : ""}</span></div></div>
-    ${L.length ? `<div class="cb-bars" id="cbbars">${bars}</div><div class="cb-pick"><b>${esc(l)}</b>${cbNums(c, l, cbPrevAny(s, c, l))}</div>${c.notes && c.notes[l] ? `<div class="prose cb-note">${blocks(c.notes[l])}</div>` : ""}` : '<p class="muted">Add a season to the show first.</p>'}
+    ${L.length ? `<div class="cb-bars" id="cbbars">${bars}</div><div class="cb-pick"><b>${esc(l)}</b>${cbNums(c, l, cbPrevAny(s, c, l))}</div>${noteBox(c, l)}` : '<p class="muted">Add a season to the show first.</p>'}
     <div class="row" style="margin-top:18px"><a class="btn" data-act="cbOpen" data-id="${c.id}" href="${H.char(c.id)}">Open character page</a><span style="margin-left:auto"></span><button class="btn pri" data-act="cbDone">Done</button></div>`);
   if (document.activeElement) document.activeElement.blur();
   const b = document.getElementById("cbbars"), on = b && b.querySelector(".on"); if (on) b.scrollLeft = on.offsetLeft - b.offsetLeft - (b.clientWidth - on.offsetWidth) / 2;
+  document.querySelectorAll("#dlg .cb-text").forEach(growNote);
 }
 
 /* awards */
@@ -2616,7 +2630,7 @@ function editCharModal(s, c) {
     <div class="fgrid">${field("Name", `<input id="f-name" value="${esc(c.name)}">`)}${field("Overall rating (empty = season average)", `<input id="f-overall" type="number" min="0" max="10" step="0.5" value="${c.overall ?? ""}">`)}</div>
     <details class="cb-rest" style="margin:0 0 14px"><summary>Type season ratings by hand (for half points)</summary><div class="crate" id="crate" style="padding-top:8px">${[...labels, ...extra].map(l => `<div class="field" style="margin:0"><label>${esc(short(l))}</label><input data-l="${esc(l)}" value="${c.ratings[l] ?? ""}" inputmode="decimal"></div>`).join("") || '<span class="muted">Add seasons to the show first.</span>'}</div></details>
     ${field("Overall notes — one paragraph per line", `<textarea id="f-ctext">${esc(blocksToText(c.text))}</textarea>`)}
-    ${labels.length ? field("Season notes", `<select id="f-nsel">${labels.map(l => `<option>${esc(l)}</option>`).join("")}</select><textarea id="f-nsea" style="min-height:90px;margin-top:6px" placeholder="Notes for the selected season">${esc(blocksToText((c.notes || {})[labels[0]]))}</textarea>`) : ""}
+    ${labels.length ? field("Season reviews", `<select id="f-nsel">${labels.map(l => `<option>${esc(l)}</option>`).join("")}</select><textarea id="f-nsea" style="min-height:90px;margin-top:6px" placeholder="Review for the selected season">${esc(blocksToText((c.notes || {})[labels[0]]))}</textarea>`) : ""}
     <div class="row">${isNew ? "" : `<button class="btn warn" data-act="deleteChar" data-id="${c.id}">Delete character</button>`}<span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveChar" data-show="${s.id}" data-id="${isNew ? "" : c.id}">Save</button></div>`, true);
   view.charNotesDraft = clone(c.notes || {});
   const sel = document.getElementById("f-nsel");
