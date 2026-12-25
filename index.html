@@ -315,7 +315,7 @@ a.lcard:hover{border-color:var(--line2)}
 .picks{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .picks img{height:64px;border-radius:8px;cursor:pointer;border:2px solid transparent;flex:none}
 .picks img:hover{border-color:var(--line2)}.picks img.on{border-color:var(--acc2)}
-#tmdbpics{padding:14px 0;border-bottom:1px solid var(--line)}
+#tmdbpics,#charpics{padding:14px 0;border-bottom:1px solid var(--line)}
 .tmdbhead{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:6px}
 .tmdblbl{margin:12px 0 6px;font-size:13px;color:var(--mut)}
 .picks.tall img{height:96px}.picks.wide img{height:78px}
@@ -1860,7 +1860,7 @@ function rateProgress(s) { const el = document.getElementById("cbprog"); if (el)
 function cbAddChar(showId) {
   const s = findShow(showId), inp = document.getElementById("f-cbnew"), name = inp.value.trim(); if (!name) { inp.focus(); return; }
   if (s.characters.some(c => c.name.toLowerCase() === name.toLowerCase())) { toast(name + " is already in the list"); return; }
-  const c = newChar(s, name); save(); view.dirtyModal = true;
+  const c = newChar(s, name); save(); view.dirtyModal = true; charPicsSoon();
   document.getElementById("cbrows").insertAdjacentHTML("beforeend", rateRow(s, c, view.rateL)); inp.value = ""; inp.focus();
 }
 function newChar(s, name) {
@@ -2293,7 +2293,7 @@ function saveChar(showId, id) {
   const sel = document.getElementById("f-nsel");
   if (sel) { view.charNotesDraft[sel.value] = textToBlocks(val("f-nsea")); }
   c.notes = Object.fromEntries(Object.entries(view.charNotesDraft || {}).filter(([, v]) => v && v.length));
-  save(); closeModal();
+  save(); closeModal(); charPicsSoon();
   if (added && route().page === "show") { render(); if (cbLabels(s).length && !Object.keys(c.ratings).length) charSheet(c.id, view.cb && view.cb.l); return; }
   location.hash = H.char(c.id); render();
 }
@@ -2313,13 +2313,22 @@ function picturesModal(t, id) {
     ${isShow
       ? sec("poster", "Poster", "The tall cover picture.", s.poster, "tall", true) + sec("banner", "Banner", "The wide picture behind the title." + (!s.banner && s.cast[0] ? " Right now the first cast photo is used." : !s.banner ? " Right now a blurred poster is used." : ""), s.banner, "wide", true)
       : sec("char", "Portrait", "The round picture of the character.", c.image, "round", true) + sec("charbanner", "Banner", "The wide picture at the top of the character page." + (c.banner ? "" : " Right now the show's banner is used."), c.banner, "wide", true)}
-    ${TMDB.ready() ? `<div id="tmdbpics"></div>` : ""}
+    ${!isShow && CHARPICS.enabled ? `<div id="charpics"></div>` : ""}${TMDB.ready() ? `<div id="tmdbpics"></div>` : ""}
     <div class="row"><span style="margin-left:auto"></span><button class="btn pri" data-act="close">Done</button></div>`, true);
   view.picsOpen = {t, id};
+  if (!isShow && CHARPICS.enabled) charPicsBox(s, c);
   if (TMDB.ready()) tmdbPics(t, id);
 }
+async function charPicsBox(s, c) {
+  const box = document.getElementById("charpics"); box.innerHTML = `<b>Characters of the show</b> <span class="muted">· loading…</span>`;
+  let list = []; try { const f = await charCast(s); list = f ? f.cast.filter(x => x.img) : []; } catch (e) {}
+  if (!box.isConnected) return;
+  if (!list.length) { box.remove(); return; }
+  const me = castPick(list, [c]).get(c), seen = new Set(); if (me) list = [me, ...list.filter(x => x !== me)];
+  box.innerHTML = `<b>Characters of the show</b><div class="tmdbcast" style="margin-top:8px">${list.filter(x => !seen.has(x.img) && seen.add(x.img)).slice(0, 60).map(x => `<figure><img src="${esc(x.img)}" alt="" loading="lazy" data-act="pickExisting" data-kind="char" data-id="${esc(c.id)}" data-ref="${esc(x.img)}" class="${x.img === c.image ? "on" : ""}"><figcaption><b>${esc(x.name)}</b></figcaption></figure>`).join("")}</div>`;
+}
 function setImage(kind, id, ref) {
-  if (kind === "char") findChar(id)[1].image = ref;
+  if (kind === "char") { const c = findChar(id)[1]; c.image = ref; c.ownPic = true; }
   else if (kind === "charbanner") findChar(id)[1].banner = ref;
   else { const s = findShow(id); if (kind === "poster") s.poster = ref; else s.banner = ref; }
   save(); render();
@@ -2396,7 +2405,7 @@ async function tmdbFindShow(s) {
 }
 /* which actor played this character: compare the character's names with the credited roles */
 function tmdbMatchCast(cast, c) {
-  const words = t => String(t).toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)|["“”]/g, " ").split(/[^a-z0-9']+/).filter(w => w.length > 1 && !["the", "of", "mr", "mrs", "dr", "and"].includes(w));
+  const words = t => String(t).replace(/[´`’]/g, "'").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)|["“”]/g, " ").split(/[^a-z0-9']+/).filter(w => w.length > 1 && !["the", "of", "mr", "mrs", "dr", "and"].includes(w)).filter((w, i, l) => l.length === 1 || !["ser", "lord", "lady", "prince", "princess", "king", "queen", "captain", "detective", "officer", "sgt", "lt", "colonel", "father"].includes(w));
   const mine = [c.name, ...(c.aliases || [])].map(words).filter(w => w.length);
   let best = null;
   for (const p of cast) for (const role of (p.roles || [{character: p.character, episode_count: p.total_episode_count}])) {
@@ -2416,6 +2425,140 @@ function tmdbMatchCast(cast, c) {
   }
   return best && best.sc >= 2 ? best : null;
 }
+/* ---------------- pictures of the characters themselves ----------------
+   TMDB only has photos of the actors, so portraits come from TVmaze (TV shows and cartoons) and AniList (anime).
+   Neither needs a key. Runs by itself: once per show, and again when a show gets new characters. */
+const CHARPICS = {
+  busy: false, cache: {}, last: 0,
+  get enabled() { return servedFromWeb() || !!window.__mazeTest; },
+  async get(url, opt) {
+    const ck = url + (opt ? opt.body : ""); if (ck in this.cache) return this.cache[ck];
+    for (let tries = 0; ; tries++) {
+      const wait = this.last + (window.__mazeTest ? 0 : 550) - Date.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait));   // TVmaze allows 20 calls per 10 seconds
+      this.last = Date.now();
+      const r = await fetch(url, opt);
+      if (r.status === 429 && tries < 4) { await new Promise(res => setTimeout(res, 3000 * (tries + 1))); continue; }
+      if (r.status === 404) return (this.cache[ck] = null);
+      if (!r.ok) throw new Error("No answer (" + r.status + ")");
+      return (this.cache[ck] = await r.json());
+    }
+  },
+  needs: s => s.characters.some(c => charPicOpen(c)) && s.characters.length > (s.charPics || 0)
+};
+/* no picture yet, or an actor photo from TMDB you didn't pick yourself */
+const charPicOpen = c => !c.ownPic && (!c.image || TMDB.mine(c.image));
+const isCartoon = s => isAnime(s) || (s.genres || []).includes("Animation");
+async function mazeCast(s) {
+  const n = tmdbNorm(s.title), found = await CHARPICS.get("https://api.tvmaze.com/search/shows?q=" + encodeURIComponent(s.title)) || [];
+  let year = ""; if (TMDB.ready() && s.tmdb) try { year = tmdbYear(await TMDB.get(`/tv/${s.tmdb}`)); } catch (e) {}
+  const cand = found.slice(0, 5).map(({show}, i) => {
+    const m = tmdbNorm(show.name), same = m === n, close = same || m.includes(n) || n.includes(m), toon = show.type === "Animation";
+    return {show, close, pts: (same ? 3 : close ? 1 : 0) + (isCartoon(s) === toon ? 2 : 0) + (year && year === (show.premiered || "").slice(0, 4) ? 3 : 0) - i * .1};
+  }).filter(x => x.close).sort((a, b) => b.pts - a.pts).slice(0, 3);
+  let best = null;
+  for (const {show, pts} of cand) {
+    const cast = (await CHARPICS.get(`https://api.tvmaze.com/shows/${show.id}/cast`) || []).filter(x => x.character).map(x => ({name: x.character.name, person: x.person && x.person.name, img: x.character.image && x.character.image.medium}));
+    const hits = castPick(cast, s.characters).size, r = {cast, toon: show.type === "Animation", japanese: show.language === "Japanese", hits, sc: hits * 2 + pts};
+    if (!best || r.sc > best.sc) best = r;
+    if (s.characters.length ? hits >= s.characters.length * .6 && pts >= 4 : cast.length) break;
+  }
+  return best;
+}
+async function animeCast(s) {
+  const body = q => ({method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({query: "query($q:String){Page(perPage:4){media(search:$q,type:ANIME){title{romaji english} characters(perPage:25,sort:[ROLE,FAVOURITES_DESC]){nodes{name{full alternative} image{large}}}}}}", variables: {q}})});
+  const r = await CHARPICS.get("https://graphql.anilist.co", body(s.title.replace(/\s+series$/i, ""))), media = r && r.data && r.data.Page.media || [];
+  const lists = media.map(m => m.characters.nodes.filter(c => !/^narrator/i.test(c.name.full)).map(c => ({name: c.name.full, alts: c.name.alternative || [], img: c.image && !/default\./.test(c.image.large || "") ? c.image.large : null})));
+  return lists.length ? {cast: s.characters.length ? lists.flat() : lists[0], toon: true} : null;
+}
+/* everyone in the show with a picture of the character */
+async function charCast(s) {
+  if (isAnime(s)) { const a = await animeCast(s); if (a) return a; }
+  const m = await mazeCast(s);
+  if (m && m.japanese && !isAnime(s)) { const a = await animeCast(s); if (a && castPick(a.cast, s.characters).size >= m.hits) return a; }
+  return m;
+}
+/* who is who: by name first, then by near-miss spelling ("Suko" is Zuko), each only when it's clear */
+function castPick(cast, chars) {
+  const out = new Map(); out.weak = new Set();
+  const roles = cast.map(x => ({x, roles: [x.name, ...(x.alts || [])].map(character => ({character}))}));
+  for (const c of chars) { const m = tmdbMatchCast(roles, c); if (m) { out.set(c, m.p.x); if (m.sc < 3) out.weak.add(c); } }
+  const first = t => (tmdbNorm(String(t).replace(/["“”(].*?["“”)]/g, " ").replace(/^(dr|mr|mrs|captain|lt|father|princess|prince|king|queen|ser|lord|lady)\.?\s/i, "")).split("-")[0]) || "";
+  const dist = (a, b) => { let d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; };
+  const taken = new Set([...out.values()].map(x => x.name));
+  for (const c of chars) if (!out.has(c)) {
+    const a = first(c.name); if (a.length < 3) continue;
+    const near = cast.filter(x => !taken.has(x.name)).flatMap(x => [first(x.name), first((/["“(](.+?)["”)]/.exec(x.name) || [])[1] || "")].map(b => ({x, b, d: b.startsWith(a) ? .5 : dist(a, b)})))
+      .filter(y => y.b.length > 2 && (y.d <= 1 || (y.d === 2 && a.length >= 4 && y.b.slice(0, a.length > 4 ? 2 : 3) === a.slice(0, a.length > 4 ? 2 : 3)))).sort((p, q) => p.d - q.d);
+    if (near.length && (near.length === 1 || near[1].d > near[0].d || near[1].x.name === near[0].x.name)) { out.set(c, near[0].x); out.weak.add(c); taken.add(near[0].x.name); }
+  }
+  return out;
+}
+/* works out the portraits of one show without touching the diary yet */
+async function charPicsFind(s) {
+  const found = await charCast(s), open = s.characters.filter(charPicOpen), set = {};
+  const cast = found ? found.cast : [], who = castPick(cast, s.characters);
+  if (who.size < 2 && s.characters.length > 3) who.clear();                // one lucky hit in a whole cast isn't a match
+  let credits = null;
+  if (TMDB.ready() && s.tmdb && open.some(c => !who.has(c) || who.weak.has(c))) try { credits = (await TMDB.get(`/tv/${s.tmdb}/aggregate_credits`)).cast || []; } catch (e) {}
+  for (const c of open) {
+    let x = who.get(c);
+    if (credits && (!x || who.weak.has(c))) {                              // not sure by name: compare who plays them
+      const m = tmdbMatchCast(credits, c), p = credits.find(p => p.profile_path && c.image && c.image.endsWith(p.profile_path)) || (m && m.p);
+      if (p) {
+        const parts = cast.filter(y => y.person === p.name), names = new Set(parts.map(y => y.name));
+        if (names.size === 1) x = parts[0];
+        else if (names.size) { const r = tmdbMatchCast(parts.map(y => ({y, character: y.name})), {name: c.name, aliases: (p.roles || []).flatMap(r => String(r.character || "").replace(/\(.*?\)/g, "").split(/\s*\/\s*/))}); x = r ? r.p.y : parts.includes(x) ? x : null; }
+        else if (x && x.person && m && m.sc >= 3) x = null;                 // the same first or last name, but someone else
+      }
+    }
+    if (x && x.img) set[c.id] = x.img;
+    else if (c.image && (isCartoon(s) || (found && found.toon))) set[c.id] = null;   // a voice actor's face is worse than initials
+  }
+  return set;
+}
+async function charPicsApply(res) {
+  let n = 0;
+  const go = async () => {
+    for (const [id, set] of Object.entries(res)) {
+      const s = findShow(id); if (!s) continue;
+      for (const c of s.characters) if (c.id in set && charPicOpen(c) && c.image !== set[c.id]) { if (set[c.id]) n++; c.image = set[c.id]; }
+      s.charPics = s.characters.length;
+    }
+    save();
+  };
+  if (Sync.user) await Sync.run(go); else await go();
+  const m = document.getElementById("modal"), typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
+  if (m.classList.contains("open") || typing) Sync.pendingRender = true; else render();
+  return n;
+}
+async function charPicsRun() {
+  if (!CHARPICS.enabled || CHARPICS.busy || !navigator.onLine) return;
+  CHARPICS.busy = true; let res = {}, tried = new Set();
+  try {
+    const here = () => { const r = route(); return r.page === "show" ? r.id : ""; };
+    for (;;) {
+      const todo = db.shows.filter(s => !tried.has(s.id) && CHARPICS.needs(s)); if (!todo.length) break;
+      const s = todo.find(x => x.id === here()) || todo[0]; tried.add(s.id);                       // the show you're looking at goes first
+      res[s.id] = await charPicsFind(s);
+      if (s.id === here() || Object.keys(res).length >= 8) { const r = res; res = {}; await charPicsApply(r); }
+    }
+  } catch (e) { console.warn("character pictures: later", e); }
+  if (Object.keys(res).length) await charPicsApply(res);
+  CHARPICS.busy = false;
+}
+const charPicsSoon = () => setTimeout(charPicsRun, 400);
+/* a new show: its characters with their own pictures (names like "Matt Murdock / Daredevil" keep both) */
+function addCharCast(s, found) {
+  const list = (found ? found.cast : []).filter(x => x.img), seen = new Set(); if (list.length < 5) return 0;
+  let n = 0;
+  for (const x of list) {
+    const parts = x.name.split(/\s+\/\s+/), k = parts[0].toLowerCase();
+    if (seen.has(k) || /^(narrator|various|additional)\b/i.test(k)) continue; seen.add(k);
+    const c = newChar(s, parts[0]); c.aliases = parts.slice(1); c.image = x.img; if (++n >= 14) break;
+  }
+  s.charPics = s.characters.length;
+  return n;
+}
 /* a show without characters: take the main cast, in the order of the credits */
 function tmdbAddCast(s, cast) {
   let n = 0; const seen = new Set();
@@ -2423,7 +2566,7 @@ function tmdbAddCast(s, cast) {
     const role = [...(p.roles || [{character: p.character, episode_count: 1}])].sort((a, b) => (b.episode_count || 0) - (a.episode_count || 0))[0] || {};
     const name = String(role.character || "").split(" / ")[0].replace(/\s*\((voice|uncredited|archive footage)\)/gi, "").trim();
     if (!name || /^(self|narrator|host|presenter|additional voices)\b/i.test(name) || seen.has(name.toLowerCase())) continue;
-    seen.add(name.toLowerCase()); newChar(s, name).image = TMDB.img(p.profile_path, "w342"); if (++n >= 14) break;
+    seen.add(name.toLowerCase()); newChar(s, name).image = isCartoon(s) || /\(voice\)/i.test(role.character) ? null : TMDB.img(p.profile_path, "w342"); if (++n >= 14) break;
   }
   return n;
 }
@@ -2450,10 +2593,18 @@ async function tmdbFill(shows, o, progress) {
         if (!s.poster && det.poster_path) { s.poster = TMDB.img(det.poster_path, "w500"); out.posters++; }
         if (!s.banner && det.backdrop_path) { s.banner = TMDB.img(det.backdrop_path, "w1280"); out.banners++; }
       }
-      if ((o.chars || o.newShow) && !s.characters.length) out.cast += tmdbAddCast(s, (await TMDB.get(`/tv/${id}/aggregate_credits`)).cast || []);
-      if (o.chars && s.characters.some(c => !c.image)) {
+      if ((o.chars || o.newShow) && !s.characters.length) {
+        let found = null; if (CHARPICS.enabled) try { found = await charCast(s); } catch (e) {}
+        out.cast += addCharCast(s, found) || tmdbAddCast(s, (await TMDB.get(`/tv/${id}/aggregate_credits`)).cast || []);
+      }
+      if ((o.chars || o.newShow) && CHARPICS.enabled && s.characters.some(charPicOpen)) try {
+        const set = await charPicsFind(s);
+        for (const c of s.characters) if (c.id in set && c.image !== set[c.id]) { if (set[c.id]) out.chars++; c.image = set[c.id]; }
+        s.charPics = s.characters.length;
+      } catch (e) {}
+      if (o.chars && !isCartoon(s) && s.characters.some(c => !c.image && !c.ownPic)) {        // nobody has a picture of the character: the actor
         const cr = await TMDB.get(`/tv/${id}/aggregate_credits`);
-        for (const c of s.characters) if (!c.image) {
+        for (const c of s.characters) if (!c.image && !c.ownPic) {
           const m = tmdbMatchCast(cr.cast || [], c);
           if (m && m.p.profile_path) { c.image = TMDB.img(m.p.profile_path, "w342"); out.chars++; }
         }
@@ -2485,7 +2636,7 @@ async function tmdbFill(shows, o, progress) {
 function tmdbModal() {
   const k = TMDB.key, missing = allChars().filter(x => !x.c.image).length;
   openModal(`<h2>TMDB</h2>
-    <p class="muted">With a TMDB key the app can fetch posters, banners, photos of the actors for your characters, and episode titles. The key stays in your app${Sync.user ? " and your synced account" : ""} — it is never put into the public code.</p>
+    <p class="muted">With a TMDB key the app can fetch posters, banners, the cast of new shows, and episode titles. Character portraits come from TVmaze and AniList by themselves, no key needed. The key stays in your app${Sync.user ? " and your synced account" : ""} — it is never put into the public code.</p>
     ${field("API key (or API read access token)", `<input id="f-tmdb" type="password" value="${esc(k)}" autocomplete="off" spellcheck="false" placeholder="Paste it from themoviedb.org → Settings → API">`)}
     <div class="row" style="gap:8px"><button class="btn pri" data-act="tmdbSave">${k ? "Save & test" : "Save"}</button>${k ? `<button class="btn warn" data-act="tmdbForget">Remove key</button>` : ""}<span id="tmdbmsg" class="muted"></span></div>
     ${k ? `<hr><h3 style="margin:0 0 6px">Fill the gaps</h3>
@@ -2556,7 +2707,7 @@ async function tmdbLink(id, tid) {
     if (TMDB.mine(s.poster)) s.poster = null;
     if (TMDB.mine(s.banner)) s.banner = null;
     for (const c of s.characters) { if (TMDB.mine(c.image)) c.image = null; if (TMDB.mine(c.banner)) c.banner = null; }
-    s.tmdb = tid; save();
+    s.tmdb = tid; s.charPics = 0; save();
   }
   await tmdbShowModal(id, val("f-tq") || undefined);
   await tmdbFillOne(id);
@@ -3057,7 +3208,7 @@ if (servedFromWeb()) {
   db.userImages = db.userImages || {}; db.dismissed = db.dismissed || [];
   if (migrate(db)) await store.set("db", db);
   render(); setSaveState();
-  Sync.init();
+  Sync.init().then(charPicsSoon);
   const docs = await cloudInit();
   if (docs) {
     const fromCloud = dbFromCloud(docs);

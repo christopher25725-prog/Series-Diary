@@ -24,6 +24,7 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Characters** – per-season ratings, journal write-ups and portraits; a ranking across all shows
 - **Diary** – shows by start/finish date, and every reviewed episode by the day it was written
 - **Cast built in** – every anime and the TV shows I never rated characters for come with their main characters and pictures, ready to rate; shows added through TMDB bring their cast along
+- **Pictures of the characters, not the actors** – portraits are looked up on TVmaze (TV shows and cartoons) and AniList (anime) by themselves, no key needed; pictures I picked myself are never replaced
 - **Character board** – on each show's Characters tab: everyone in rows by score, for all time or any season, with who went up or down since the season before; drag someone to another row to change their rating. *★ Rate* opens a season with 1–10 buttons for the whole cast that save as you tap, *Over time* shows everyone at once (portrait, then one coloured bar through the seasons they were in; tap a season to sort by it), and *Graph* compares up to six characters as lines
 - **Lists & Awards** – ranked lists and collections (create, edit, reorder, delete) and the All-Time / yearly awards
 - **Stats** – rating distribution, genres, strongest and weakest seasons, best episodes overall, averages by episode type and "changed my mind" rewatches
@@ -33,7 +34,7 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Best of** – each show's top and bottom 10 episodes, kept up to date from your ratings
 - **Year in review** – your year in numbers, month by month, best and worst episodes, characters of the year
 - **Compare** – two shows or two characters head to head, season by season
-- **TMDB** – with your own TMDB key (entered in the app under More → TMDB, never stored in this repo): fill missing posters, banners, character portraits (matched to the actor), the cast of shows without characters, and episode titles; browse TMDB pictures in the Pictures window; search TMDB when adding a show. Only works in this GitHub version — Claude-hosted pages can't reach other sites.
+- **TMDB** – with your own TMDB key (entered in the app under More → TMDB, never stored in this repo): fill missing posters, banners, the cast of shows without characters, and episode titles (actor photos only where nobody has a picture of the character, never for cartoons); browse TMDB pictures in the Pictures window; search TMDB when adding a show. Only works in this GitHub version — Claude-hosted pages can't reach other sites.
   *This product uses the TMDB API but is not endorsed or certified by TMDB.*
   Anime characters come from [AniList](https://anilist.co), TV characters from [TVmaze](https://www.tvmaze.com) (CC BY-SA).
 
