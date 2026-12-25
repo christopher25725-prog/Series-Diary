@@ -426,6 +426,11 @@ span.cb-ovr{justify-self:center}
 .cb-text{display:block;width:100%;box-sizing:border-box;margin-top:10px;min-height:42px;max-height:92px;field-sizing:content;resize:none;overflow:auto;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font:inherit;font-size:16px;line-height:1.45;color:var(--hi);outline:none}
 .cb-text::placeholder{color:var(--dim);opacity:.8}.cb-text:focus{border-color:var(--acc2);background:rgba(255,255,255,.07);max-height:38vh}
 .cb-pick+.cb-text{margin-top:16px;min-height:84px;max-height:38vh}
+.bigopts{display:grid;gap:10px;margin:16px 0 20px}.bigopt{display:block;width:100%;text-align:left;font:inherit;border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:14px;padding:13px 16px;cursor:pointer;color:inherit}
+.bigopt b{display:block;color:var(--hi);font-size:15.5px}.bigopt small{color:var(--dim);font-size:13px}.bigopt:hover{background:rgba(255,255,255,.08)}.bigopt.pri{border-color:rgba(54,198,173,.55);background:rgba(54,198,173,.13)}
+.wraph{display:flex;align-items:center;gap:14px;margin-bottom:16px}.wraph img{width:52px;height:78px;object-fit:cover;border-radius:8px}.wraph h2{margin:2px 0 0}
+.wrapsteps{display:flex;gap:6px;margin-bottom:20px}.wrapsteps a{flex:1;text-align:center;padding:8px 4px 0;border-top:3px solid var(--line2);color:var(--dim);font-size:13px;font-weight:600;cursor:pointer}.wrapsteps a.on{border-color:var(--acc2);color:var(--hi)}.wrapsteps a.past{border-color:rgba(54,198,173,.45)}
+.wt{font-size:15px;margin:20px 0 4px;color:var(--hi)}.wrow3{padding:10px 0;border-bottom:1px solid var(--line)}.wh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.wh b{color:var(--hi);font-size:14.5px}.wh .pill{margin-left:auto}
 .linkidea{background:linear-gradient(135deg,rgba(54,198,173,.13),rgba(157,140,255,.08));border:1px solid rgba(54,198,173,.32);border-radius:var(--r);padding:16px 18px;margin:0 0 20px}
 .li-h b{display:block;color:var(--hi);font-size:16px}.li-h span{font-size:13px}
 .li-c{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px;max-height:220px;overflow:auto}
@@ -499,7 +504,7 @@ a.awitem:hover{border-color:var(--line2);background:rgba(255,255,255,.06)}
 .empty{padding:40px;text-align:center;color:var(--dim);border:1px dashed var(--line2);border-radius:var(--r)}
 svg.chart{max-width:860px;display:block}
 svg.chart text{fill:var(--dim);font-size:11px;font-family:var(--font)}
-.legend{display:flex;gap:16px;font-size:12.5px;color:var(--dim);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--dim);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 
 /* modal → bottom sheet on phones */
@@ -761,7 +766,7 @@ async function cloudInit() {
     return docs;
   } catch (e) { console.warn("account storage unavailable", e); return null; }
 }
-const metaOf = d => JSON.stringify({order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed, awards: d.awards, rankings: d.rankings, seedVersion: d.seedVersion, links: d.links, linkNo: d.linkNo, linksSeeded: d.linksSeeded});
+const metaOf = d => JSON.stringify({order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed, awards: d.awards, rankings: d.rankings, seedVersion: d.seedVersion, links: d.links, linkNo: d.linkNo, linksSeeded: d.linksSeeded, fixes: d.fixes});
 function cloudBaseline(d, docs) {
   cloud.saved = {}; cloud.docs = new Set(); cloud.imgs = new Set();
   d.shows.forEach(s => { cloud.saved[s.id] = JSON.stringify(s); });
@@ -777,7 +782,7 @@ function dbFromCloud(docs) {
   if (meta.awards) d.awards = meta.awards;
   if (meta.rankings) d.rankings = meta.rankings;
   d.dismissed = meta.dismissed || [];
-  for (const k of ["links", "linkNo", "linksSeeded"]) if (meta[k]) d[k] = meta[k];
+  for (const k of ["links", "linkNo", "linksSeeded", "fixes"]) if (meta[k]) d[k] = meta[k];
   d.updated = meta.updated || null;
   for (const [k, v] of Object.entries(docs)) if (k.startsWith("img~") && v && v.d) d.userImages[k.slice(4)] = v.d;
   return d;
@@ -842,7 +847,24 @@ function setSaveState(pending) {
 }
 const clone = o => (typeof structuredClone === "function" ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
 /* Bring data saved by an older version up to date with new imports (keeps the person's edits). */
-function migrate(d) { const a = migrateSeed(d), b = d ? linkSeed(d) : false; return a || b; }
+function migrate(d) { const a = migrateSeed(d), f = d ? fixOnce(d) : false, b = d ? linkSeed(d) : false; return a || b || f; }
+/* mistakes from the spreadsheet, put right once; anything you've rated or written is left alone */
+function fixOnce(d) {
+  d.fixes = d.fixes || []; let did = false;
+  if (!d.fixes.includes("daredevil")) {                                    // it held The Shield's table and was linked to "Born Again"
+    d.fixes.push("daredevil"); did = true;
+    const s = d.shows.find(x => x.id === "daredevil"), shield = ["Vic Mackey", "Shane", "Ronnie", "Curtis", "Aceveda", "Dutch", "Claudette", "Danielle", "Julien"];
+    if (s && s.characters.length && s.characters.every(c => shield.includes(c.name) && !Object.keys(c.ratings).length && c.overall == null && !c.text.length && !Object.keys(c.notes || {}).length) && s.seasons.every(x => x.score == null && !x.text.length && !x.episodes.some(e => e.r != null || e.rev))) {
+      const pic = "https://static.tvmaze.com/uploads/images/medium_portrait/";
+      s.characters = [["Matt Murdock", "10/25062", "Daredevil"], ["Karen Page", "10/25064"], ["Foggy Nelson", "10/25066", "Franklin Nelson"], ["Wilson Fisk", "10/25063", "Kingpin"], ["Frank Castle", "49/122932", "The Punisher"], ["Elektra Natchios", "49/122933"], ["Claire Temple", "10/25065"], ["Vanessa Marianna", "49/122935"], ["James Wesley", "10/26483"], ["Ben Urich", "14/35818"], ["Leland Owlsley", "49/122934"], ["Dex Poindexter", "171/429960", "Bullseye"], ["Ray Nadeem", "171/429943"], ["Sister Maggie", "171/429950"]]
+        .map(([name, img, alias]) => ({id: "daredevil--" + slug(name), name, aliases: alias ? [alias] : [], ratings: {}, overall: null, overallSrc: null, text: [], notes: {}, image: pic + img + ".jpg"}));
+      s.seasons = [1, 2, 3].map(n => ({label: "Season " + n, key: "season " + n, score: null, scoreSrc: null, text: [], episodes: [], extra: false, total: 13}));
+      s.tmdb = 61889; s.needEps = true;
+      const tm = x => !x || String(x).startsWith("https://image.tmdb.org/"); if (tm(s.poster)) s.poster = "https://image.tmdb.org/t/p/w500/QWbPaDxiB6LW2LjASknzYBvjMj.jpg"; if (tm(s.banner)) s.banner = "https://image.tmdb.org/t/p/w1280/pPALpad1Fh14g7ejyQjqKzlhrBw.jpg";
+    }
+  }
+  return did;
+}
 function migrateSeed(d) {
   if (!d || d.seedVersion === SEED_VERSION) return false;
   const seedShows = Object.fromEntries(SEED.shows.map(s => [s.id, s]));
@@ -908,7 +930,7 @@ function posterHTML(s, badge = true) {
   return `<div class="poster">${inner}${badge && s.deepDive ? '<span class="badge">Deep dive</span>' : ""}</div>`;
 }
 function avatarHTML(c, cls = "") {
-  const src = imgSrc(c.image);
+  const src = imgSrc(c.image) || (c.id && (db.links || []).some(g => g.includes(c.id)) ? (linkGroup(c.id) || []).map(x => imgSrc(x.c.image)).find(Boolean) : "");
   if (src) return `<img class="avatar ${cls}" src="${esc(src)}" alt="" loading="lazy" data-name="${esc(c.name)}">`;
   const ini = c.name.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
   return `<div class="avatar ${cls}" style="background:${gradient(c.name)}">${esc(ini)}</div>`;
@@ -956,6 +978,8 @@ function allLogs() {
   });
   return out;
 }
+/* a day with more than 40 episodes is a day of typing notes in, not of watching */
+function typedDays() { const n = {}; allLogs().forEach(l => n[l.d] = (n[l.d] || 0) + 1); return new Set(Object.keys(n).filter(d => n[d] > 40)); }
 function nextEpisode(s) {
   const seasons = s.seasons.map((se, si) => ({se, si})).filter(x => !x.se.extra);
   if (!seasons.length) return null;
@@ -963,11 +987,21 @@ function nextEpisode(s) {
   seasons.forEach(x => { if (x.se.episodes.some(e => e.r != null)) cur = x; });
   if (!cur) return {si: seasons[0].si, n: 1};
   const maxN = Math.max(...cur.se.episodes.filter(e => e.r != null).map(e => e.n));
-  const slots = cur.se.episodes.filter(e => e.n > maxN);
-  const later = seasons.find(x => x.si > cur.si);
-  // season looks done when there's a later season and no empty slot after the last rated one
-  if (later && !slots.length && cur.se.score != null) return {si: later.si, n: 1};
+  const slots = cur.se.episodes.filter(e => e.n > maxN), later = seasons.find(x => x.si > cur.si);
+  // over when the known number of episodes is reached; without that number, when it's not being watched anymore or a later season is waiting
+  const over = !slots.length && (cur.se.total ? maxN >= cur.se.total : s.status !== "Watching" || (!!later && cur.se.score != null));
+  if (over && later) return {si: later.si, n: 1};
+  if (over) return {si: cur.si, n: maxN, done: true};
   return {si: cur.si, n: maxN + 1, nextSeason: later ? later.si : null};
+}
+/* how many episodes each season really has, also the ones that aren't out yet */
+async function learnTotals(s) {
+  if (!TMDB.ready() || !s.tmdb) return false;
+  const det = await Promise.race([TMDB.get(`/tv/${s.tmdb}`), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 3000))]);
+  let did = false;
+  for (const se of s.seasons) { const x = (det.seasons || []).find(y => y.season_number === seasonNum(se)); if (x && x.episode_count && se.total !== x.episode_count) { se.total = x.episode_count; did = true; } }
+  if (did) save();
+  return true;
 }
 function blocks(list) {
   let out = "", inList = false;
@@ -1001,13 +1035,13 @@ function parseDate(str) {
 function lineChart(series, opts = {}) {
   // series: [{name,color,points:[{label,v}]}] sharing labels
   const labels = opts.labels || series[0].points.map(p => p.label);
-  const W = opts.w || 640, H = opts.h || 190, L = 28, R = 12, T = 12, B = 26;
+  const small = innerWidth < 640, W = opts.w || (small ? 360 : 640), H = opts.h || (small ? 180 : 190), L = 28, R = 12, T = 12, B = 26;
   const n = labels.length; if (!n) return "";
   const x = i => L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1));
   const y = v => T + (10 - v) / 10 * (H - T - B);
   let g = "";
   for (const v of [2, 4, 6, 8, 10]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2d3742" stroke-width="1"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
-  const step = Math.ceil(n / 14);
+  const step = Math.ceil(n / (small ? 9 : 14));
   labels.forEach((l, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc((opts.tick || short)(l).slice(0, 10))}</text>`; });
   for (const s of series) {
     const pts = labels.map((l, i) => { const p = s.points.find(p => p.label === l); return p && p.v != null ? [x(i), y(p.v), p.v, l] : null; });
@@ -1068,6 +1102,7 @@ function render() {
   app.innerHTML = fn(...r.arg);
   const tabOn = app.querySelector(".tabs .on"), tabBox = tabOn && tabOn.closest(".tabs");
   if (tabBox && tabBox.scrollWidth > tabBox.clientWidth) tabBox.scrollLeft += tabOn.getBoundingClientRect().left - tabBox.getBoundingClientRect().left - (tabBox.clientWidth - tabOn.offsetWidth) / 2;
+  document.querySelectorAll(".seg").forEach(b => { const on = b.querySelector("a.on"); if (on && b.scrollWidth > b.clientWidth + 2) b.scrollLeft = on.offsetLeft - b.offsetLeft - (b.clientWidth - on.offsetWidth) / 2; });
   if (document.getElementById("lrows")) makeSortable(document.getElementById("lrows"), ".lrow", renumberLr, dropLr);
   if (r.page === "show" && r.arg[1] === "characters") { const sh = findShow(r.arg[0]); if (sh) initBoard(sh); }
   document.title = (r.page === "show" && findShow(r.arg[0]) ? findShow(r.arg[0]).title + " · " : "") + "Series Diary";
@@ -1268,7 +1303,7 @@ function seasonBlock(s, se, i) {
       ${se.text.length ? `<h4 style="color:var(--hi);margin:14px 0 6px">Season review${(se.watches || []).length ? " · latest watch" : ""}</h4><div class="prose">${blocks(se.text)}</div>` : '<p class="muted">No review for this season yet.</p>'}
       ${(se.watches || []).filter(w => w.text && w.text.length).map((w, k) => `<details class="oldrev"><summary>Earlier review${se.watches.length > 1 ? " " + (k + 1) : ""} · ${pill(w.score)}</summary><div class="prose">${blocks(w.text)}</div></details>`).join("")}
       ${se.episodes.some(e => e.rev || e.t) ? `<h4 style="color:var(--hi);margin:18px 0 2px">Episodes</h4>${se.episodes.filter(e => e.rev || e.t).map(e => epRow(s, se, i, e, false)).join("")}` : ""}
-      <div class="row"><button class="btn sm" data-act="editSeason" data-id="${s.id}" data-i="${i}">Edit season & episodes</button>${se.extra ? "" : `<button class="btn sm" data-act="rateSheet" data-id="${s.id}" data-l="${esc(se.label)}">★ Rate characters</button>`}</div>
+      <div class="row"><button class="btn sm" data-act="editSeason" data-id="${s.id}" data-i="${i}">Edit season & episodes</button>${se.extra ? "" : `<button class="btn sm" data-act="rateSheet" data-id="${s.id}" data-l="${esc(se.label)}">★ Rate characters</button>${allRated(se) ? `<button class="btn sm" data-act="wrapUp" data-id="${s.id}" data-l="${esc(se.label)}">🏁 Wrap up</button>` : ""}`}</div>
     </div></div>`;
 }
 function pageChar(id) {
@@ -1309,7 +1344,7 @@ function personRatings(g, me) {
   const key = (x, l) => x.s.id + "|" + l, labels = part.flatMap(x => x.span.map(l => key(x, l))), n = part.reduce((k, x) => k + x.span.length, 0);
   return `<h2 class="sec">Through the shows</h2>
     <div class="pshows">${part.map(x => { const v = mean(Object.values(x.c.ratings)); return `<a class="pshow" href="${H.show(x.s.id, "characters")}" style="--c:${x.color}"><div class="mp">${posterHTML(x.s, false)}</div><div class="x"><b>${esc(x.s.title)}</b><small>${x.span.length ? Object.keys(x.c.ratings).length + (Object.keys(x.c.ratings).length === 1 ? " season" : " seasons") + (x.c.overall != null ? ` · your overall ${fmt(x.c.overall)}` : "") : x.c.overall != null ? "your overall rating" : "not rated yet"}</small></div>${pill(v ?? x.c.overall ?? null)}</a>`; }).join("")}</div>
-    ${n > 1 ? lineChart(part.filter(x => x.span.length).map(x => ({name: x.s.title, color: x.color, points: x.span.map(l => ({label: key(x, l), v: x.c.ratings[l] ?? null}))})), {labels, w: innerWidth < 640 ? 360 : 640, h: innerWidth < 640 ? 170 : 190, tick: k => short(k.split("|").slice(1).join("|"))}) : ""}
+    ${n > 1 ? lineChart(part.filter(x => x.span.length).map(x => ({name: x.s.title, color: x.color, points: x.span.map(l => ({label: key(x, l), v: x.c.ratings[l] ?? null}))})), {labels, tick: k => short(k.split("|").slice(1).join("|"))}) : ""}
     <p class="muted" style="margin:10px 0 0">Tap a season to change its rating or review.</p>
     ${part.filter(x => x.L.length).map(x => `<h3 class="pseas"><i style="background:${x.color}"></i>${esc(x.s.title)}</h3><div class="eps">${x.L.map(l => `<div data-act="charSheet" data-id="${x.c.id}" data-l="${esc(l)}">${esc(short(l).slice(0, 12))}<b style="background:${col(x.c.ratings[l] ?? null)}">${x.c.ratings[l] != null ? fmt(x.c.ratings[l]) : "·"}</b></div>`).join("")}</div>`).join("")}`;
 }
@@ -1483,14 +1518,15 @@ function pageYear(yArg) {
   const withLogs = years.filter(y => allLogs().some(l => l.d.startsWith(y)));
   const Y = years.includes(yArg) ? yArg : (withLogs.slice(-1)[0] || years.slice(-1)[0]);
   const logs = allLogs().filter(l => l.d.startsWith(Y));
+  const typed = typedDays(), seen = logs.filter(l => !typed.has(l.d)), typedIn = [...typed].filter(d => d.startsWith(Y)).sort();
   const rated = logs.filter(l => l.r != null);
   const words = logs.reduce((n, l) => n + (l.rev ? l.rev.split(/\s+/).length : 0), 0);
   const showsIn = [...new Set(logs.map(l => l.s.id))].map(findShow);
-  const months = Array.from({length: 12}, (_, m) => logs.filter(l => +l.d.slice(5, 7) === m + 1).length), mmax = Math.max(1, ...months);
-  const days = [...new Set(logs.map(l => l.d))].sort();
+  const months = Array.from({length: 12}, (_, m) => seen.filter(l => +l.d.slice(5, 7) === m + 1).length), mmax = Math.max(1, ...months);
+  const days = [...new Set(seen.map(l => l.d))].sort();
   let streak = 0, best = 0, bestEnd = null, prev = null;
   days.forEach(dd => { const t = new Date(dd + "T12:00:00"); streak = prev && (t - prev) / 864e5 === 1 ? streak + 1 : 1; if (streak > best) { best = streak; bestEnd = dd; } prev = t; });
-  const byDay = {}; logs.forEach(l => byDay[l.d] = (byDay[l.d] || 0) + 1);
+  const byDay = {}; seen.forEach(l => byDay[l.d] = (byDay[l.d] || 0) + 1);
   const busiest = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
   const top = [...rated].sort((a, b) => b.r - a.r || (b.rev ? 1 : 0) - (a.rev ? 1 : 0) || a.d.localeCompare(b.d)).slice(0, 10);
   const worst = [...rated].sort((a, b) => a.r - b.r || a.d.localeCompare(b.d)).slice(0, 5);
@@ -1516,7 +1552,7 @@ function pageYear(yArg) {
     </div>
     ${logs.length ? `<h2 class="sec">Your year, month by month</h2>
     <div class="hist wrmonths">${months.map((n, m) => `<div><span>${n || ""}</span><i style="height:${n / mmax * 100}%;background:var(--acc2)"></i><span>${MONTHS[m]}</span></div>`).join("")}</div>
-    <div class="muted" style="margin-top:8px">${busiest ? `Busiest day: ${fmtIso(busiest[0])} with ${busiest[1]} episode${busiest[1] > 1 ? "s" : ""}.` : ""} ${most ? `Most watched: <b style="color:var(--hi)">${esc(most.s.title)}</b> (${most.n} episodes).` : ""}</div>` : `<div class="note" style="margin-top:20px">No episodes logged with a date in ${esc(Y)} yet — the shows and awards below still count.</div>`}
+    <div class="muted" style="margin-top:8px">${busiest ? `Busiest day: ${fmtIso(busiest[0])} with ${busiest[1]} episode${busiest[1] > 1 ? "s" : ""}.` : ""} ${most ? `Most watched: <b style="color:var(--hi)">${esc(most.s.title)}</b> (${most.n} episodes).` : ""}${typedIn.length ? `<br>Not in the graph: ${logs.length - seen.length} episodes dated ${typedIn.map(fmtIso).join(" and ")}. That's most likely when you typed them in, not when you watched them.` : ""}</div>` : `<div class="note" style="margin-top:20px">No episodes logged with a date in ${esc(Y)} yet — the shows and awards below still count.</div>`}
     <div class="cgrid2">
       ${top.length ? `<div class="ccard"><h3>Best episodes of ${esc(Y)}</h3>${top.map(logRow).join("")}</div>` : ""}
       ${worst.length ? `<div class="ccard"><h3>Worst episodes of ${esc(Y)}</h3>${worst.map(logRow).join("")}</div>` : ""}
@@ -1912,9 +1948,9 @@ function dropLr() {
   if (fr >= 0) box.children[fr].querySelector(".grip").focus();
 }
 /* "in lists" chips on an episode or a character */
-function listChips(key) {
+function listChips(key, worst) {
   const p = pickOf(key), kind = key[0]; if (!p) return "";
-  return db.rankings.map((r, ri) => { if (listKind(r) !== kind) return ""; const at = pickIn(r.items, key);
+  return db.rankings.map((r, ri) => { if (listKind(r) !== kind || (worst != null && isWorst(r.name) !== worst)) return ""; const at = pickIn(r.items, key);
     return `<a data-act="listChip" data-i="${ri}" data-key="${esc(key)}" class="${at >= 0 ? "on" : ""}">${at >= 0 ? `✓ ${esc(r.name)} #${at + 1}` : `+ ${esc(r.name)}`}</a>`; }).join("");
 }
 const LIST_KINDS = {shows: ["Place", "Show", "Rating"], seasons: ["Place", "Season", "Show", "Rating"], episodes: ["Place", "Show", "Season/Episode", "Rating"], characters: ["Place", "Character", "Show", "Rating"]};
@@ -2187,16 +2223,21 @@ document.addEventListener("input", e => {
   const b = textToBlocks(t.value); c.notes = c.notes || {}; if (b.length) c.notes[t.dataset.l] = b; else delete c.notes[t.dataset.l];
   view.dirtyModal = true; save();
 });
-function rateSheet(showId, l) {
-  const s = findShow(showId), L = cbLabels(s);
-  if (!l) { if (!L.length) { toast("Add a season to the show first"); return; } l = L[0]; }
-  view.rateL = l;
-  // likely in this season: rated here already, or in the last two seasons that have ratings
+/* likely in this season (rated here, or in the last two seasons with ratings) and the others */
+function rateOrder(s, l) {
+  const L = cbLabels(s);
   const recent = L.slice(0, L.indexOf(l)).filter(x => cbCount(s, x)).slice(-2);
   const near = c => c.ratings[l] != null || !recent.length || recent.some(x => c.ratings[x] != null) || !Object.keys(c.ratings).length;
   const last = c => (cbPrevAny(s, c, l) || {v: charScore(c) ?? -1}).v;
   const sort = a => [...a].sort((x, y) => last(y) - last(x) || (last(x) < 0 ? 0 : x.name.localeCompare(y.name)));   // never rated: main characters first
   const A = sort(s.characters.filter(near)), B = sort(s.characters.filter(c => !near(c)));
+  return {A, B};
+}
+function rateSheet(showId, l) {
+  const s = findShow(showId), L = cbLabels(s);
+  if (!l) { if (!L.length) { toast("Add a season to the show first"); return; } l = L[0]; }
+  view.rateL = l;
+  const {A, B} = rateOrder(s, l);
   openModal(`<div class="cb-shead"><div><h2>Rate the characters</h2><p class="muted">Tap a number and write a review if you like, it all saves by itself. Skip anyone who isn't in it.</p></div>
       <select id="cbratel" aria-label="Season">${L.map(x => `<option value="${esc(x)}" ${x === l ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
     <div id="cbrows">${A.map(c => rateRow(s, c, l)).join("")}</div>
@@ -2509,8 +2550,10 @@ function saveEpisode(showId, si, n, quiet) {
   const t = val("f-et").trim(), r = numOrNull(val("f-er")), rev = val("f-erev").trim(), d = parseDate(val("f-ed"));
   const rw = document.getElementById("f-rw"), isRewatch = rw && rw.checked;
   const tagsTouched = JSON.stringify(view.epTags) !== JSON.stringify((e && e.tags) || []) || JSON.stringify(view.epNoTags) !== JSON.stringify((e && e.notags) || []);
+  const known = !!e;                                                          // was it on the season's list already?
   if (!e) { if (!t && r == null && !rev && !tagsTouched) return false; e = {n, r: null}; se.episodes.push(e); se.episodes.sort((a, b) => a.n - b.n); }
   const before = JSON.stringify(e);
+  view.newlyRated = !quiet && e.r == null && r != null ? {id: showId, l: se.label, gap: known && se.episodes.length > 1} : null;
   if (isRewatch && (r != null || rev)) {
     (e.watches = e.watches || []).push({r: e.r, d: e.d || null, rev: e.rev || null});
     e.r = r; if (rev) e.rev = rev; else delete e.rev;
@@ -2534,27 +2577,100 @@ function saveEpisode(showId, si, n, quiet) {
   if (JSON.stringify(e) !== before) { save(); if (!quiet) toast(isRewatch ? "Rewatch logged" : "Episode saved"); return true; }
   return false;
 }
+/* ---------- season wrap-up: rating and review, characters, best episodes — each step saves by itself ---------- */
+const allRated = se => se.episodes.length > 1 && se.episodes.every(e => e.r != null) && (!se.total || se.episodes.length >= se.total);
+/* did this save finish the season? Asks TMDB for the real number of episodes, so weekly shows don't end early */
+async function seasonJustEnded(s, se, hadGap) {
+  if (se.extra || !se.episodes.every(e => e.r != null)) return false;
+  let sure = false; try { sure = await learnTotals(s); } catch (e) {}
+  return se.total ? se.episodes.length >= se.total : hadGap && !sure;
+}
+function wrapModal(showId, label, step = 1) {
+  const s = findShow(showId), se = s && s.seasons.find(x => x.label === label); if (!se) return;
+  view.wrap = {id: showId, l: label, step}; view.dirtyModal = true;
+  const avg = seasonAvg(se), chips = (act, v) => `<div class="ratechips">${Array.from({length: 10}, (_, i) => `<a data-act="${act}" data-v="${i + 1}" style="--c:${col(i + 1)}" class="${v === i + 1 ? "on" : ""}">${i + 1}</a>`).join("")}`;
+  if (step !== 3) view.wrapFor = null; else if (s.status === "Watching") view.wrapFor = s.id;
+  const steps = ["Season", "Characters", "Highlights"];
+  let body = "";
+  if (step === 1) body = `<div class="field"><label>Your rating for ${esc(label)}${avg != null ? ` <span class="dim" style="text-transform:none;letter-spacing:0">— your episodes average ${fmt(avg)}</span>` : ""}</label>${chips("wrapScore", se.score)}
+      <input id="f-wscore" type="number" min="0" max="10" step="0.5" value="${se.score ?? ""}" placeholder="7.5" aria-label="Exact rating"></div></div>
+    ${field("Review", `<textarea id="f-wtext" style="min-height:190px" placeholder="How was the season?">${esc(blocksToText(se.text))}</textarea>`)}`;
+  if (step === 2) { const {A, B} = rateOrder(s, label); view.rateL = label;
+    body = `<p class="muted" style="margin-top:0">Tap a number and write a review if you like. Skip anyone who isn't in it.</p><div id="cbrows">${A.map(c => rateRow(s, c, label)).join("")}</div>
+    <div class="cb-add"><input id="f-cbnew" placeholder="New character in this season" autocomplete="off"><button class="btn" data-act="cbAdd" data-id="${s.id}">Add</button></div>
+    ${B.length ? `<details class="cb-rest"><summary>${B.length} from earlier seasons</summary>${B.map(c => rateRow(s, c, label)).join("")}</details>` : ""}`; }
+  if (step === 3) {
+    const E = se.episodes.filter(e => e.r != null).sort((a, b) => b.r - a.r || a.n - b.n), best = E.slice(0, 3), low = E.length > 3 ? E[E.length - 1] : null, si = s.seasons.indexOf(se);
+    const ep = (e, worst) => `<div class="wrow3"><div class="wh"><b>${esc(e.t || "Episode " + e.n)}</b><span class="muted">E${e.n}</span>${pill(e.r)}</div><div class="tagchips" data-w="${worst ? 1 : 0}">${listChips(pickKey("e", s.id, se.label, e.n), worst)}</div></div>`;
+    const last = !s.seasons.some((x, i) => i > si && !x.extra && x.episodes.some(e => e.r == null)) && s.status === "Watching";
+    body = `<h3 class="wt">Your best episodes</h3>${best.map(e => ep(e, false)).join("")}
+    ${low && db.rankings.some(r => listKind(r) === "e" && isWorst(r.name)) ? `<h3 class="wt">The weakest one</h3>${ep(low, true)}` : ""}
+    ${db.rankings.some(r => listKind(r) === "a") ? `<h3 class="wt">${esc(s.title)} · ${esc(label)}</h3><div class="wrow3"><div class="tagchips">${listChips(pickKey("a", s.id, se.label))}</div></div>` : ""}
+    ${last || view.wrapFor === s.id ? `<h3 class="wt">Is ${esc(s.title)} finished for you?</h3><div class="tagchips">${["Watching", "Finished", "On Hold"].map(x => `<a data-act="wrapStatus" data-v="${x}" class="${s.status === x ? "on" : ""}">${x === "Watching" ? "Still watching" : x === "On Hold" ? "On hold" : x}</a>`).join("")}</div>
+      ${s.status === "Finished" ? `<div class="field" style="margin-top:16px"><label>Your rating for the whole show</label>${chips("wrapShow", s.rating)}</div></div>` : ""}` : ""}`;
+  }
+  openModal(`<div class="wraph">${imgSrc(s.poster) ? `<img src="${imgSrc(s.poster)}" alt="">` : ""}<div><span class="muted">${esc(s.title)}</span><h2>${esc(label)} is done</h2></div></div>
+    <div class="wrapsteps">${steps.map((x, i) => `<a data-act="wrapStep" data-v="${i + 1}" class="${i + 1 === step ? "on" : i + 1 < step ? "past" : ""}">${x}</a>`).join("")}</div>
+    ${body}
+    <div class="cb-foot"><button class="btn" data-act="${step > 1 ? "wrapStep" : "wrapDone"}" data-v="${step - 1}">${step > 1 ? "← Back" : "Later"}</button><span class="muted" id="cbprog"></span><button class="btn pri" data-act="${step < 3 ? "wrapStep" : "wrapDone"}" data-v="${step + 1}">${step < 3 ? "Next →" : "Done"}</button></div>`, true);
+  if (document.activeElement) document.activeElement.blur();
+  document.getElementById("modal").scrollTop = 0; document.getElementById("dlg").scrollTop = 0;
+  if (step === 1) {
+    const sc = document.getElementById("f-wscore"), tx = document.getElementById("f-wtext");
+    sc.oninput = () => { const v = numOrNull(sc.value); se.score = v; se.scoreSrc = "app"; document.querySelectorAll("#dlg .ratechips a").forEach(x => x.classList.toggle("on", +x.dataset.v === v)); save(); };
+    tx.oninput = () => { const x = findShow(showId).seasons.find(y => y.label === label); x.text = textToBlocks(tx.value); save(); };
+  }
+  if (step === 2) { document.getElementById("f-cbnew").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); cbAddChar(showId); } }; rateProgress(s); document.querySelectorAll("#dlg .cb-text").forEach(growNote); }
+}
+function wrapSet(kind, v) {
+  const s = findShow(view.wrap.id), se = s.seasons.find(x => x.label === view.wrap.l);
+  if (kind === "score") { se.score = se.score === +v ? null : +v; se.scoreSrc = "app"; document.getElementById("f-wscore").value = se.score ?? ""; document.querySelectorAll("#dlg .ratechips a").forEach(x => x.classList.toggle("on", +x.dataset.v === se.score)); save(); return; }
+  if (kind === "show") { s.rating = s.rating === +v ? null : +v; s.ratingSrc = "app"; }
+  if (kind === "status") {
+    if (s.status === v) return;
+    s.status = v; const t = isoToDate(todayIso()), D = s.dates || {raw: "", start: null, end: null};
+    if (v === "Finished" && !D.end) { s.dates = {...D, end: t, raw: [D.start && dstr(D.start), dstr(t)].filter(Boolean).join(" – ")}; s.year = s.year || String(t.y); view.wrap.set = true; }
+    else if (v !== "Finished" && view.wrapEnd === s.id && s.dates) { s.dates = {...s.dates, end: null, raw: s.dates.start ? dstr(s.dates.start) + " –" : ""}; s.year = null; }
+    view.wrapEnd = v === "Finished" && view.wrap.set ? s.id : null;
+  }
+  save(); const box = document.getElementById("modal"), y = box.scrollTop, y2 = document.getElementById("dlg").scrollTop; wrapModal(s.id, view.wrap.l, 3); box.scrollTop = y; document.getElementById("dlg").scrollTop = y2;
+}
 function logPicker() {
   const watching = db.shows.filter(x => x.status === "Watching"), others = db.shows.filter(x => x.status !== "Watching");
   openModal(`<h2>Log an episode</h2>${field("Show", `<select id="f-lshow">${[["Watching", watching], ["Other shows", others]].map(([g, l]) => `<optgroup label="${g}">${l.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join("")}</optgroup>`).join("")}</select>`)}
     <div class="row"><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="logShow">Continue</button></div>`);
 }
-function startLog(showId) {
-  const s = findShow(showId), nx = nextEpisode(s);
+async function startLog(showId) {
+  const s = findShow(showId); let nx = nextEpisode(s);
   if (!nx) { toast("Add a season to this show first"); editSeasonModal(s, null); return; }
+  const se = s.seasons[nx.si];
+  if (!nx.done && !se.episodes.some(e => e.n === nx.n) && se.episodes.some(e => e.r != null) && !se.total) { try { await learnTotals(s); } catch (e) {} nx = nextEpisode(s); }
+  if (nx.done) { allLoggedModal(s, nx); return; }
   episodeModal(showId, nx.si, nx.n, {log: true});
+}
+/* every episode is logged: rewatch, next season, or something that's missing */
+function allLoggedModal(s, nx) {
+  const order = s.seasons.flatMap((se, si) => se.extra ? [] : se.episodes.filter(e => e.r != null).map(e => ({si, se, e}))), first = order[0];
+  const again = order.filter(x => (x.e.watches || []).length && x.e.d).sort((a, b) => b.e.d.localeCompare(a.e.d) || order.indexOf(b) - order.indexOf(a))[0], on = again ? order[order.indexOf(again) + 1] : null;
+  const btn = (x, t, sub, pri) => `<button class="bigopt ${pri ? "pri" : ""}" data-act="logAt" data-id="${s.id}" data-i="${x.si}" data-n="${x.n ?? x.e.n}"><b>${t}</b><small>${sub}</small></button>`;
+  const where = x => `${esc(short(x.se.label))} E${x.e.n}${x.e.t ? " · " + esc(x.e.t) : ""}`;
+  openModal(`<h2>You've logged all of ${esc(s.title)}</h2><p class="muted" style="margin-top:-4px">${esc(s.seasons[nx.si].label)} ended with episode ${nx.n}. What do you want to log?</p>
+    <div class="bigopts">${on ? btn(on, "↻ Go on with your rewatch", where(on), true) : ""}${first ? btn(first, on ? "↻ Start the rewatch over" : "↻ Start a rewatch", where(first) + " — your old ratings are kept", !on) : ""}
+      <button class="bigopt" data-act="addSeason" data-id="${s.id}"><b>+ Add a season</b><small>When there's more to watch</small></button>
+      ${btn({si: nx.si, n: nx.n + 1}, `An episode is missing`, `Log ${esc(short(s.seasons[nx.si].label))} E${nx.n + 1} anyway`)}</div>
+    <div class="row"><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button></div>`);
 }
 function upNextHTML() {
   const shows = db.shows.filter(s => s.status === "Watching").map(s => {
     const last = s.seasons.flatMap(se => se.episodes).map(e => e.d).filter(Boolean).sort().slice(-1)[0] || "";
     return {s, nx: nextEpisode(s), last};
-  }).filter(x => x.nx).sort((a, b) => b.last.localeCompare(a.last));
+  }).filter(x => x.nx).sort((a, b) => !!a.nx.done - !!b.nx.done || b.last.localeCompare(a.last));
   if (!shows.length) return "";
   return `<h2 class="sec">Up next <span class="r"><a class="btn sm" data-act="logAny">+ Log any episode</a></span></h2>
   <div class="upnext rowscroll">${shows.slice(0, 8).map(({s, nx, last}) => { const se = s.seasons[nx.si], e = se.episodes.find(x => x.n === nx.n);
     return `<div class="upcard"><a href="${H.show(s.id, "seasons")}" class="upp">${posterHTML(s, false)}</a><div class="upx"><a href="${H.show(s.id, "seasons")}"><b>${esc(s.title)}</b></a>
-      <span class="muted">Next: ${esc(short(se.label))} · E${nx.n}${e && e.t ? " · " + esc(e.t) : ""}</span>${last ? `<span class="muted" style="font-size:11.5px">last logged ${fmtIso(last)}</span>` : ""}
-      <button class="btn sm pri" data-act="logNext" data-id="${s.id}">✓ Log E${nx.n}</button></div></div>`; }).join("")}${shows.length > 8 ? `<a class="upcard upmore" href="#shows-watching">+ ${shows.length - 8} more watching →</a>` : ""}</div>`;
+      <span class="muted">${nx.done ? `All of ${esc(short(se.label))} logged` : `Next: ${esc(short(se.label))} · E${nx.n}${e && e.t ? " · " + esc(e.t) : ""}`}</span>${last ? `<span class="muted" style="font-size:11.5px">last logged ${fmtIso(last)}</span>` : ""}
+      <button class="btn sm pri" data-act="logNext" data-id="${s.id}">${nx.done ? "↻ Rewatch or more" : `✓ Log E${nx.n}`}</button></div></div>`; }).join("")}${shows.length > 8 ? `<a class="upcard upmore" href="#shows-watching">+ ${shows.length - 8} more watching →</a>` : ""}</div>`;
 }
 
 function saveShow(id) {
@@ -2800,7 +2916,7 @@ const CHARPICS = {
       return (this.cache[ck] = await r.json());
     }
   },
-  needs: s => s.characters.some(c => charPicOpen(c)) && s.characters.length > (s.charPics || 0)
+  needs: s => s.characters.some(c => charPicOpen(c) && !c.picTry)
 };
 /* no picture yet, or an actor photo from TMDB you didn't pick yourself */
 const charPicOpen = c => !c.ownPic && (!c.image || TMDB.mine(c.image));
@@ -2879,7 +2995,7 @@ async function charPicsApply(res) {
     for (const [id, set] of Object.entries(res)) {
       const s = findShow(id); if (!s) continue;
       for (const c of s.characters) if (c.id in set && charPicOpen(c) && c.image !== set[c.id]) { if (set[c.id]) n++; c.image = set[c.id]; }
-      s.charPics = s.characters.length;
+      for (const c of s.characters) if (charPicOpen(c)) c.picTry = 1;
     }
     save();
   };
@@ -2890,6 +3006,8 @@ async function charPicsApply(res) {
 }
 async function charPicsRun() {
   if (!CHARPICS.enabled || CHARPICS.busy || !navigator.onLine) return;
+  const late = TMDB.ready() ? db.shows.filter(s => s.needEps) : [];         // episode lists still to fetch
+  if (late.length) try { await tmdbFill(late, {eps: true, newShow: true}); late.forEach(s => delete findShow(s.id).needEps); save(); } catch (e) {}
   CHARPICS.busy = true; let res = {}, tried = new Set();
   try {
     const here = () => { const r = route(); return r.page === "show" ? r.arg[0] : r.page === "char" ? (findChar(r.arg[0])[0] || {}).id : ""; };
@@ -2929,7 +3047,6 @@ function addCharCast(s, found) {
     if (seen.has(k) || /^(narrator|various|additional)\b/i.test(k)) continue; seen.add(k);
     const c = newChar(s, parts[0]); c.aliases = parts.slice(1); c.image = x.img; if (++n >= 14) break;
   }
-  s.charPics = s.characters.length;
   return n;
 }
 /* a show without characters: take the main cast, in the order of the credits */
@@ -2973,7 +3090,7 @@ async function tmdbFill(shows, o, progress) {
       if ((o.chars || o.newShow) && CHARPICS.enabled && s.characters.some(charPicOpen)) try {
         const set = await charPicsFind(s);
         for (const c of s.characters) if (c.id in set && c.image !== set[c.id]) { if (set[c.id]) out.chars++; c.image = set[c.id]; }
-        s.charPics = s.characters.length;
+        for (const c of s.characters) if (charPicOpen(c)) c.picTry = 1;
       } catch (e) {}
       if (o.chars && !isCartoon(s) && s.characters.some(c => !c.image && !c.ownPic)) {        // nobody has a picture of the character: the actor
         const cr = await TMDB.get(`/tv/${id}/aggregate_credits`);
@@ -2984,6 +3101,7 @@ async function tmdbFill(shows, o, progress) {
       }
       if (o.eps) for (const se of s.seasons) {
         const num = seasonNum(se); if (num == null) continue;
+        const cnt = (det.seasons || []).find(x => x.season_number === num); if (cnt && cnt.episode_count) se.total = cnt.episode_count;
         if (!o.newShow && !se.episodes.length) continue;               // seasons you only rated as a whole stay that way
         const info = (det.seasons || []).find(x => x.season_number === num); if (!info) continue;
         if (!o.newShow && se.episodes.every(e => e.t) && se.episodes.length >= info.episode_count) continue;
@@ -3080,7 +3198,7 @@ async function tmdbLink(id, tid) {
     if (TMDB.mine(s.poster)) s.poster = null;
     if (TMDB.mine(s.banner)) s.banner = null;
     for (const c of s.characters) { if (TMDB.mine(c.image)) c.image = null; if (TMDB.mine(c.banner)) c.banner = null; }
-    s.tmdb = tid; s.charPics = 0; save();
+    s.tmdb = tid; s.characters.forEach(c => delete c.picTry); s.seasons.forEach(x => delete x.total); save();
   }
   await tmdbShowModal(id, val("f-tq") || undefined);
   await tmdbFillOne(id);
@@ -3202,6 +3320,13 @@ document.addEventListener("click", async e => {
     case "createList": createList(); break;
     case "editList": listModal(+a.dataset.i); break;
     case "saveList": saveList(+a.dataset.i); break;
+    case "logAt": episodeModal(id, parseInt(a.dataset.i), parseInt(a.dataset.n), {log: true}); break;
+    case "wrapUp": wrapModal(id, a.dataset.l); break;
+    case "wrapStep": wrapModal(view.wrap.id, view.wrap.l, +a.dataset.v); break;
+    case "wrapScore": wrapSet("score", a.dataset.v); break;
+    case "wrapShow": wrapSet("show", a.dataset.v); break;
+    case "wrapStatus": wrapSet("status", a.dataset.v); break;
+    case "wrapDone": view.dirtyModal = true; closeModal(); break;
     case "linkModal": linkModal(id); break;
     case "linkCut": linkCut(id, a.dataset.b); linkModal(id); view.dirtyModal = true; break;
     case "linkDone": closeModal(); render(); break;
@@ -3212,7 +3337,7 @@ document.addEventListener("click", async e => {
     case "addPick": addPick(a.closest(".addbox"), a.dataset.key); break;
     case "addKind": { const box = a.closest(".addbox"); box.dataset.kind = a.dataset.k; box.querySelectorAll(".addkinds a").forEach(x => x.classList.toggle("on", x === a)); addShow(box); break; }
     case "addOwn": { const box = a.closest(".addbox"); box.querySelector(".addres").hidden = true; if (box.dataset.mode === "page") listModal(+box.dataset.i); lsAdd(); break; }
-    case "listChip": listToggle(+a.dataset.i, a.dataset.key); a.parentNode.innerHTML = listChips(a.dataset.key); if (document.getElementById("modal").classList.contains("open")) view.dirtyModal = true; break;
+    case "listChip": listToggle(+a.dataset.i, a.dataset.key); { const w = a.parentNode.dataset.w; a.parentNode.innerHTML = listChips(a.dataset.key, w ? w === "1" : undefined); } if (document.getElementById("modal").classList.contains("open")) view.dirtyModal = true; break;
     case "lsDel": a.closest(".lsrow").remove(); renumberLs(); break;
     case "lsMove": { const r = a.closest(".lsrow"); if (a.dataset.d === "-1" && r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling); if (a.dataset.d === "1" && r.nextElementSibling) r.parentNode.insertBefore(r.nextElementSibling, r); renumberLs(); break; }
     case "delList":
@@ -3311,7 +3436,8 @@ document.addEventListener("click", async e => {
     case "clearImg": setImage(a.dataset.kind, id, null); break;
     case "zoom": openModal(`<div class="lightbox"><img src="${a.getAttribute("src")}" alt=""></div><div class="row" style="margin-top:12px"><span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button></div>`, true); break;
     case "openEp": e.stopPropagation(); episodeModal(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); break;
-    case "saveEp": { const ok = saveEpisode(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); if (a.dataset.log && !ok) { toast("Add a rating or a few words first"); break; } closeModal(); render(); break; }
+    case "saveEp": { const ok = saveEpisode(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); if (a.dataset.log && !ok) { toast("Add a rating or a few words first"); break; } closeModal(); render();
+      if (ok && view.newlyRated) { const w = view.newlyRated; view.newlyRated = null; const s = findShow(w.id), se = s && s.seasons.find(x => x.label === w.l); if (se && await seasonJustEnded(s, se, w.gap) && !document.getElementById("modal").classList.contains("open")) wrapModal(w.id, w.l); } break; }
     case "logNext": startLog(id); break;
     case "compareWith": { view.cmp = view.cmp || {a: "", b: "angel", ca: "the-walking-dead--rick", cb: "the-walking-dead--daryl"}; if (view.cmp.a !== id) { view.cmp.b = view.cmp.a && view.cmp.a !== id ? view.cmp.a : view.cmp.b; view.cmp.a = id; } location.hash = "#compare"; break; }
     case "logAny": logPicker(); break;
@@ -3395,7 +3521,7 @@ function stable(v) {
 }
 function dbToRows(d) {
   const m = {};
-  m[SYNC_PREFIX + "state"] = {order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed || [], awards: d.awards, rankings: d.rankings, seedVersion: d.seedVersion, tmdbKey: d.tmdbKey || null, seedAdded: d.seedAdded || [], charsAdded: d.charsAdded || [], links: d.links || [], linkNo: d.linkNo || [], linksSeeded: d.linksSeeded || []};
+  m[SYNC_PREFIX + "state"] = {order: d.shows.map(s => s.id), collections: d.collections, dismissed: d.dismissed || [], awards: d.awards, rankings: d.rankings, seedVersion: d.seedVersion, tmdbKey: d.tmdbKey || null, seedAdded: d.seedAdded || [], charsAdded: d.charsAdded || [], links: d.links || [], linkNo: d.linkNo || [], linksSeeded: d.linksSeeded || [], fixes: d.fixes || []};
   for (const s of d.shows) m[SYNC_PREFIX + "show:" + s.id] = {show: s};
   return m;
 }
@@ -3409,7 +3535,7 @@ function rowsToDb(map, base) {
   const order = st && Array.isArray(st.order) ? st.order : Object.keys(byId);
   d.shows = order.map(id => byId[id] || seedById[id]).filter(Boolean);
   for (const id of Object.keys(byId)) if (!order.includes(id)) d.shows.push(byId[id]);
-  if (st) { if (st.collections) d.collections = st.collections; if (st.dismissed) d.dismissed = st.dismissed; if (st.awards) d.awards = st.awards; if (st.rankings) d.rankings = st.rankings; if (st.tmdbKey) d.tmdbKey = st.tmdbKey; if (Array.isArray(st.seedAdded)) d.seedAdded = st.seedAdded; if (Array.isArray(st.charsAdded)) d.charsAdded = st.charsAdded; for (const k of ["links", "linkNo", "linksSeeded"]) if (Array.isArray(st[k])) d[k] = st[k]; d.seedVersion = st.seedVersion || "remote"; }
+  if (st) { if (st.collections) d.collections = st.collections; if (st.dismissed) d.dismissed = st.dismissed; if (st.awards) d.awards = st.awards; if (st.rankings) d.rankings = st.rankings; if (st.tmdbKey) d.tmdbKey = st.tmdbKey; if (Array.isArray(st.seedAdded)) d.seedAdded = st.seedAdded; if (Array.isArray(st.charsAdded)) d.charsAdded = st.charsAdded; for (const k of ["links", "linkNo", "linksSeeded", "fixes"]) if (Array.isArray(st[k])) d[k] = st[k]; d.seedVersion = st.seedVersion || "remote"; }
   migrate(d);
   d.updated = new Date().toISOString();
   return d;
