@@ -23,6 +23,7 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Episode reviews** – tap any episode to read or write its review (title, rating, date)
 - **Characters** – per-season ratings, journal write-ups and portraits; a ranking across all shows
 - **Diary** – shows by start/finish date, and every reviewed episode by the day it was written
+- **Cast built in** – every anime and the TV shows I never rated characters for come with their main characters and pictures, ready to rate; shows added through TMDB bring their cast along
 - **Character board** – on each show's Characters tab: everyone in rows by score, for all time or any season, with who went up or down since the season before; drag someone to another row to change their rating. *★ Rate* opens a season with 1–10 buttons for the whole cast that save as you tap, *Over time* shows everyone at once (portrait, then one coloured bar through the seasons they were in; tap a season to sort by it), and *Graph* compares up to six characters as lines
 - **Lists & Awards** – ranked lists and collections (create, edit, reorder, delete) and the All-Time / yearly awards
 - **Stats** – rating distribution, genres, strongest and weakest seasons, best episodes overall, averages by episode type and "changed my mind" rewatches
@@ -32,8 +33,9 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Best of** – each show's top and bottom 10 episodes, kept up to date from your ratings
 - **Year in review** – your year in numbers, month by month, best and worst episodes, characters of the year
 - **Compare** – two shows or two characters head to head, season by season
-- **TMDB** – with your own TMDB key (entered in the app under More → TMDB, never stored in this repo): fill missing posters, banners, character portraits (matched to the actor) and episode titles; browse TMDB pictures in the Pictures window; search TMDB when adding a show. Only works in this GitHub version — Claude-hosted pages can't reach other sites.
+- **TMDB** – with your own TMDB key (entered in the app under More → TMDB, never stored in this repo): fill missing posters, banners, character portraits (matched to the actor), the cast of shows without characters, and episode titles; browse TMDB pictures in the Pictures window; search TMDB when adding a show. Only works in this GitHub version — Claude-hosted pages can't reach other sites.
   *This product uses the TMDB API but is not endorsed or certified by TMDB.*
+  Anime characters come from [AniList](https://anilist.co), TV characters from [TVmaze](https://www.tvmaze.com) (CC BY-SA).
 
 Everything can be edited in the app (add shows, seasons, episodes, characters, awards, pictures).
 
@@ -57,6 +59,7 @@ The app's starting data is imported from my Excel lists and Word journals. To re
    `TV_Journal_2024.docx`, `TV_Journal_2025.docx`, `Current_Shows.docx`, `Not_Airing_atm.docx`,
    `Offscreen.docx`, `Deep_Dives.docx`, and for the anime `animelist.xml` (my MyAnimeList export)
    plus `mal_lookup.json` (English titles, posters, genres and related seasons from MyAnimeList)
+   and `characters.json` (main characters and pictures from AniList and TVmaze)
 2. Install the Python packages: `pip install openpyxl python-docx pillow`
 3. From the repository root run:
 
@@ -66,6 +69,7 @@ The app's starting data is imported from my Excel lists and Word journals. To re
    python tools/extract_docx.py   # reviews, character breakdowns, story arcs, pictures
    python tools/merge.py          # merge, normalise names, write the "please check" list
    python tools/anime.py          # add the MyAnimeList anime (skipped if those files are missing)
+   python tools/chars.py          # add the characters to shows without any (skipped if the file is missing)
    python tools/build.py          # src/template.html + data -> index.html
    ```
 
