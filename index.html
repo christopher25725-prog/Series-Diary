@@ -423,13 +423,29 @@ span.cb-ovr{justify-self:center}
 .cb-bars button{flex:1 0 42px;height:150px;display:grid;grid-template-rows:1fr 22px 20px;justify-items:center;align-items:end;border:0;background:none;border-radius:12px;padding:8px 4px;cursor:pointer;color:var(--dim);font:500 12px var(--font)}
 .cb-bars button.on{background:rgba(255,255,255,.08);color:var(--hi)}.cb-bars i{display:block;width:22px;border-radius:6px 6px 3px 3px}.cb-bars b{color:var(--hi);font-size:14px;align-self:center}
 .cb-pick{margin-top:16px}.cb-pick>b{display:block;color:var(--hi);margin-bottom:8px}.cb-note{margin-top:16px;max-height:26vh;overflow:auto}
+.addbox{position:relative;margin:0 0 16px}
+.addq{width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:14px;padding:13px 16px;font-size:16px;color:var(--hi);outline:none}
+.addq:focus{border-color:var(--acc2);background:rgba(255,255,255,.08)}
+.addkinds{margin-bottom:8px;max-width:100%;overflow-x:auto}
+.addres{margin-top:6px;max-height:min(46vh,420px);overflow:auto;overscroll-behavior:contain;background:#151b23;border:1px solid var(--line2);border-radius:14px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.addhint{padding:8px 10px;color:var(--dim);font-size:12.5px}
+.addrow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:7px 10px;border-radius:10px;cursor:pointer;min-height:48px}
+.addrow:hover,.addrow:focus-visible{background:rgba(255,255,255,.07)}
+.addrow .thumb{width:28px;height:42px;object-fit:cover;border-radius:5px;flex:none;background:var(--bg4)}
+.addrow .x{flex:1;min-width:0}.addrow .x b{display:block;color:var(--hi);font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.addrow .x small{display:block;color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addrow i{font-style:normal;font-weight:800;min-width:34px;text-align:center;color:var(--acc2);font-size:18px;white-space:nowrap}.addrow.in i{font-size:12.5px}.addrow.in{background:rgba(54,198,173,.09)}
+.addrow.own{color:var(--dim);border-top:1px solid var(--line);border-radius:0;margin-top:4px;font-size:13.5px}
+.inlists{margin-top:12px}.inlists summary{cursor:pointer;color:var(--dim);font-weight:600;font-size:13.5px;margin-bottom:8px}
+.lssum{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.lssum .x{flex:1;min-width:0;font-size:14.5px;color:var(--hi)}.lssum .x span,.lssum .x small{display:block;overflow-wrap:anywhere;line-height:1.3}#lrows .x small{white-space:normal}.lssum .x small{color:var(--dim);font-size:12.5px}
+.lsfields{display:none;gap:8px;flex-wrap:wrap;width:100%;padding-left:66px}.lsrow.open .lsfields{display:flex}
+.lsrow .awbtns{display:flex;gap:4px;flex:none}
 .lsrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .grip{flex:none;width:28px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--dim);font-size:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .grip:hover{background:rgba(255,255,255,.06);color:var(--hi)}
 .grip:active{cursor:grabbing}
 .dragging{position:relative;z-index:5;background:#1d2530!important;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px rgba(54,198,173,.5);transition:none!important}
 .sorting{user-select:none;-webkit-user-select:none}
-.sorting .awrow:not(.dragging),.sorting .lsrow:not(.dragging){transition:transform .12s}
+.sorting .awrow:not(.dragging),.sorting .lsrow:not(.dragging),.sorting .lrow:not(.dragging){transition:transform .12s}
 .lsrow .place{font-family:var(--display);font-weight:800;color:var(--dim);width:22px;text-align:center;flex:none}
 .lsrow select,.lsrow input{background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:var(--r-sm);padding:8px 10px;outline:none}
 .lsrow .lshow{flex:1 1 180px}.lsrow .ldet{flex:1 1 140px}.lsrow .lrat{width:70px;flex:none;text-align:center}
@@ -621,7 +637,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .cb-ar{grid-template-columns:32px minmax(0,1fr) auto;gap:3px 10px;padding:7px 0}.cb-ar .cb-who1{grid-column:1/3;grid-row:1}.cb-ar .cb-who1 .cb-av{align-self:start;margin-bottom:-26px}.cb-ar span.cb-ovr{grid-column:3;grid-row:1}.cb-ar .cb-band{grid-column:2/-1;grid-row:2;height:30px}.cb-band button{height:30px;font-size:13.5px}
   .cb-nums{gap:4px}.cb-nums button{height:44px;border-radius:9px;font-size:14px}.cb-foot{bottom:calc(-18px - var(--safe-b));padding-bottom:calc(18px + var(--safe-b));margin-bottom:calc(-18px - var(--safe-b))}#cbtime{padding:10px 6px}
   .lsrow{padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
-  .lsrow .lshow{flex:1 1 calc(100% - 74px);font-size:16px}.lsrow .ldet{flex:1 1 0;font-size:16px;margin-left:66px}.lsrow .lrat{font-size:16px}
+  .lsrow .lshow{flex:1 1 calc(100% - 74px);font-size:16px}.lsrow .lsfields .lshow{flex:1 1 100%}.lsrow .ldet{flex:1 1 140px;min-width:0;font-size:16px}.lsfields{padding-left:0}.lsrow{gap:6px 7px}.lsrow .awbtns .btn{width:36px;height:36px;padding:0}.lsrow .lrat{font-size:16px}
   .awrow{gap:6px 8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
   .awrow .awtext{flex:1 1 calc(100% - 74px);font-size:16px}
   .awrow .awshow{flex:1 1 0;font-size:15px;margin-left:66px}
@@ -1037,6 +1053,7 @@ function render() {
   app.innerHTML = fn(...r.arg);
   const tabOn = app.querySelector(".tabs .on"), tabBox = tabOn && tabOn.closest(".tabs");
   if (tabBox && tabBox.scrollWidth > tabBox.clientWidth) tabBox.scrollLeft += tabOn.getBoundingClientRect().left - tabBox.getBoundingClientRect().left - (tabBox.clientWidth - tabOn.offsetWidth) / 2;
+  if (document.getElementById("lrows")) makeSortable(document.getElementById("lrows"), ".lrow", renumberLr, dropLr);
   if (r.page === "show" && r.arg[1] === "characters") { const sh = findShow(r.arg[0]); if (sh) initBoard(sh); }
   document.title = (r.page === "show" && findShow(r.arg[0]) ? findShow(r.arg[0]).title + " · " : "") + "Series Diary";
 }
@@ -1257,6 +1274,7 @@ function pageChar(id) {
       <div class="row" style="margin:14px 0">${pill(charScore(c), "lg")}<span class="muted">${c.overall != null ? (c.overallSrc === "rankings" ? "overall, from your TV List rankings" : "overall rating") : charScore(c) != null ? "average of season ratings" : "not rated yet"}</span>
       <span style="margin-left:auto"></span>${labels.length ? `<button class="btn sm pri" data-act="charSheet" data-id="${c.id}">★ Rate</button>` : ""}<button class="btn sm" data-act="editChar" data-id="${c.id}">Edit character</button></div>
       ${mentions.length ? `<div>${mentions.map(a => `<span class="tag">🏆 ${esc(a)}</span>`).join("")}</div>` : ""}
+      ${db.rankings.some(r => listKind(r) === "c") ? `<details class="inlists"><summary>Add to a list</summary><div class="tagchips">${listChips(pickKey("c", c.id))}</div></details>` : ""}
     </div></div>
   ${rated.length ? `<h2 class="sec">Ratings by season</h2>${rated.length > 1 ? lineChart([{name: c.name, color: "#f2a33a", points: labels.map(l => ({label: l, v: c.ratings[l] ?? null}))}], {labels}) : ""}
     <p class="muted" style="margin:0 0 8px">Tap a season to change its rating.</p><div class="eps">${labels.map(l => `<div data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}">${esc(short(l).slice(0, 12))}<b style="background:${col(c.ratings[l] ?? null)}">${c.ratings[l] != null ? fmt(c.ratings[l]) : "·"}</b></div>`).join("")}</div>` : ""}
@@ -1576,15 +1594,173 @@ function pageCharacters() {
 }
 
 /* lists & collections */
-function rankRowHTML(r, it, i) {
+function rankParts(it) {
   const s = it.showId ? findShow(it.showId) : null;
   const [, c] = it.charId ? findChar(it.charId) : [null, null];
   const showName = s ? s.title : (it.Show || "");
-  const main = it.Character ? it.Character : showName;
-  const sub = (it.Character ? [showName, it.Season] : [it.Season, it["Season/Episode"]]).filter(Boolean).map(x => String(x).trim()).join(" · ");
-  const go = c ? `${H.char(c.id)}` : s ? H.show(s.id, it.Season || it["Season/Episode"] ? "seasons" : "") : "";
-  const thumb = c ? avatarSm(c, 34) : s && imgSrc(s.poster) ? `<img class="thumb" style="width:26px;height:39px" src="${imgSrc(s.poster)}" alt="">` : `<span style="width:26px;flex:none"></span>`;
-  return `<div class="lrow" ${go ? `data-go="${go}"` : ""}><span class="n">${esc(it.Place ?? i + 1)}</span>${thumb}<div class="x"><span>${esc(main)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</div>${pill(typeof it.Rating === "number" ? it.Rating : null)}</div>`;
+  return {main: it.Character ? it.Character : showName,
+    sub: (it.Character ? [showName, it.Season] : [it.Season, it["Season/Episode"]]).filter(Boolean).map(x => String(x).trim()).join(" · "),
+    go: c ? `${H.char(c.id)}` : s ? H.show(s.id, it.Season || it["Season/Episode"] ? "seasons" : "") : "",
+    thumb: c ? avatarSm(c, 34) : s && imgSrc(s.poster) ? `<img class="thumb" style="width:26px;height:39px" src="${imgSrc(s.poster)}" alt="">` : `<span style="width:26px;flex:none"></span>`};
+}
+function rankRowHTML(r, it, i, drag) {
+  const p = rankParts(it);
+  return `<div class="lrow" data-k="${i}" ${p.go ? `data-go="${p.go}"` : ""}>${drag ? '<span class="grip" tabindex="0" role="button" aria-label="Drag to reorder" title="Drag to reorder">⠿</span>' : ""}<span class="n">${esc(it.Place ?? i + 1)}</span>${p.thumb}<div class="x"><span>${esc(p.main)}</span>${p.sub ? `<small>${esc(p.sub)}</small>` : ""}</div>${pill(itRating(it))}</div>`;
+}
+/* ---------- adding things that are already in the diary: search, tap, done ----------
+   A key says what was picked: s|show · a|show|season · e|show|season|episode · c|character */
+const pickKey = (...x) => x.map(String).join("|");
+function pickOf(key) {
+  const [k, id, l, n] = String(key || "").split("|");
+  if (k === "c") { const [s, c] = findChar(id); return c ? {k, key, s, c, v: charScore(c) ?? null} : null; }
+  const s = findShow(id); if (!s) return null;
+  if (k === "s") return {k, key, s, v: showScore(s) ?? null};
+  const se = s.seasons.find(x => x.label === l); if (!se) return null;
+  if (k === "a") return {k, key, s, se, v: se.score ?? seasonAvg(se) ?? null};
+  const e = se.episodes.find(x => String(x.n) === n); return e ? {k, key, s, se, e, v: e.r ?? null} : null;
+}
+/* the rating you typed into the list wins; entries picked from the diary follow the diary */
+const itRating = it => typeof it.Rating === "number" ? it.Rating : it.pick ? (pickOf(it.pick) || {}).v ?? null : null;
+const listKind = r => r.columns.includes("Character") ? "c" : r.columns.includes("Season/Episode") ? "e" : r.columns.includes("Season") ? "a" : "s";
+const isWorst = name => /worst|hated|lowest|flop|disappoint/i.test(name || "");
+const KIND_NAME = {s: "show", a: "season", e: "episode", c: "character"};
+const seNo = se => { const m = /^season\s*(\d+)/i.exec(se.label); return m ? +m[1] : null; };
+const epCode = p => seNo(p.se) != null ? `S.${seNo(p.se)} E.${p.e.n}` : `${p.se.label} E.${p.e.n}`;
+const pickTitle = p => p.k === "c" ? p.c.name : p.k === "e" ? (p.e.t || "Episode " + p.e.n) : p.k === "a" ? p.se.label : p.s.title;
+const pickSub = p => p.k === "s" ? (p.s.status || "") : p.k === "e" ? `${p.s.title} · ${seNo(p.se) != null ? `S${seNo(p.se)} E${p.e.n}` : `${p.se.label} · E${p.e.n}`}` : p.s.title;
+function pickItem(key, columns) {
+  const p = pickOf(key), it = {Show: p.s.title, showId: p.s.id, pick: key};
+  if (p.k === "a") it.Season = p.se.label;
+  if (p.k === "e") it["Season/Episode"] = epCode(p) + (p.e.t ? "/" + p.e.t : "");
+  if (p.k === "c") {
+    it.Character = p.c.name; it.charId = p.c.id;
+    if (columns.includes("Season")) { const ns = p.s.seasons.filter(se => p.c.ratings[se.label] != null).map(seNo).filter(x => x != null); if (ns.length) it.Season = `${Math.min(...ns)}-${Math.max(...ns)}`; }
+  }
+  return it;
+}
+/* is this already in the list — also when it was typed in by hand? */
+function pickIn(items, key) {
+  const p = pickOf(key); if (!p) return -1;
+  return items.findIndex(it => {
+    if (!it) return false;
+    if (it.pick) return it.pick === key;
+    if (p.k === "c") return it.charId === p.c.id;
+    if (it.showId !== p.s.id || it.Character) return false;
+    if (p.k === "s") return !it.Season && !it["Season/Episode"];
+    if (p.k === "a") { const m = /(\d+)\s*$/.exec(it.Season || ""); return !it["Season/Episode"] && (it.Season === p.se.label || (!!m && seNo(p.se) === +m[1])); }
+    const m = /S\.?\s*(\d+)\s*E\.?\s*(\d+)/i.exec(it["Season/Episode"] || ""); return !!m && seNo(p.se) === +m[1] && p.e.n === +m[2];
+  });
+}
+/* new entries go behind the last one that's rated the same or better (or worse, in a "worst" list) */
+function pickPlace(ratings, v, worst) {
+  if (v == null) return ratings.length;
+  for (let i = ratings.length - 1; i >= 0; i--) if (ratings[i] != null && (worst ? ratings[i] <= v : ratings[i] >= v)) return i + 1;
+  return ratings.some(x => x != null) ? 0 : ratings.length;
+}
+const pickFold = t => { const x = String(t || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ'´`’.]/g, ""), w = y => y.replace(/[^\p{L}\p{N}]+/gu, " ").trim(); const a = w(x), b = w(x.replace(/-/g, "")); return a === b ? a : a + " " + b; };
+function pickSearch(kind, q, worst) {
+  const nick = {}; for (const [n, id] of Object.entries(ALIASES)) (nick[id] = nick[id] || []).push(n);
+  const toks = pickFold(q).split(" ").filter(Boolean), out = [];
+  const put = (key, hay, rated) => {
+    if (!toks.length && !rated) return;
+    let exact = 0; if (toks.length) { const h = " " + hay + " "; for (const t of toks) { if (!h.includes(" " + t)) return; if (h.includes(" " + t + " ")) exact++; } }
+    out.push({key, exact, rated});
+  };
+  for (const s of db.shows) {
+    const sh = pickFold([s.title, s.alt || "", ...(nick[s.id] || [])].join(" · "));
+    if (kind === "s") put(pickKey("s", s.id), sh, showScore(s) != null);
+    if (kind === "c") for (const c of s.characters) put(pickKey("c", c.id), pickFold([c.name, ...(c.aliases || [])].join(" · ")) + " " + sh, charScore(c) != null);
+    if (kind === "a" || kind === "e") for (const se of s.seasons) {
+      const no = seNo(se), sl = pickFold(se.label) + (no != null ? ` s${no} s${String(no).padStart(2, "0")}` : "");
+      if (kind === "a") put(pickKey("a", s.id, se.label), sh + " " + sl, (se.score ?? seasonAvg(se)) != null);
+      else for (const e of se.episodes) put(pickKey("e", s.id, se.label, e.n), `${sh} ${sl} ${pickFold(e.t)} episode ${e.n} e${e.n} ep${e.n}${no != null ? ` s${no}e${e.n} s${String(no).padStart(2, "0")}e${String(e.n).padStart(2, "0")} ${no}x${e.n}` : ""}`, e.r != null);
+    }
+  }
+  for (const x of out) x.p = pickOf(x.key);
+  return out.sort((a, b) => b.rated - a.rated || b.exact - a.exact || (a.rated ? (worst ? a.p.v - b.p.v : b.p.v - a.p.v) : 0));
+}
+/* the box itself; data-mode says where a tapped entry goes: page (saved at once), modal or award (saved with Save) */
+function addBox(mode, kind, name, attrs = "") {
+  const what = {s: "Add a show…", a: "Add a season — show or number", e: "Add an episode — show, title or S1E5", c: "Add a character — name or show"};
+  return `<div class="addbox" data-mode="${mode}" data-kind="${kind}" data-worst="${isWorst(name) ? 1 : ""}" ${attrs}>
+    ${mode === "award" ? `<div class="seg addkinds">${[["c", "Characters"], ["e", "Episodes"], ["a", "Seasons"], ["s", "Shows"]].map(([k, l]) => `<a class="${k === kind ? "on" : ""}" data-act="addKind" data-k="${k}">${l}</a>`).join("")}</div>` : ""}
+    <input class="addq" placeholder="${mode === "award" ? "Search your diary…" : what[kind]}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search your diary to add an entry">
+    <div class="addres" hidden></div></div>`;
+}
+const lsRowItems = () => [...document.querySelectorAll("#lsrows .lsrow")].map(row => view.lsItems[+row.dataset.k]);
+const awRowPicks = () => [...document.querySelectorAll("#awrows .awrow")].map(row => {
+  const text = row.querySelector(".awtext").value.trim(); if (row.dataset.pick && text === row.dataset.t) return {pick: row.dataset.pick};
+  return {charId: linkAward({text, manual: row.querySelector(".awshow").value || undefined}).charId};   // typed by hand
+});
+const addItems = box => box.dataset.mode === "page" ? db.rankings[+box.dataset.i].items : box.dataset.mode === "modal" ? lsRowItems() : awRowPicks();
+function addShow(box) {
+  const res = box.querySelector(".addres"), q = box.querySelector(".addq").value, items = addItems(box);
+  const all = pickSearch(box.dataset.kind, q, !!box.dataset.worst), list = (q.trim() ? all : all.filter(x => pickIn(items, x.key) < 0)).slice(0, 40);
+  res.hidden = false;
+  res.innerHTML = (q.trim() ? "" : `<div class="addhint">${box.dataset.worst ? "Your lowest rated" : "Your highest rated"}, not in here yet</div>`) + list.map(({key, p}) => { const at = pickIn(items, key);
+    return `<button type="button" class="addrow ${at >= 0 ? "in" : ""}" data-act="addPick" data-key="${esc(key)}">${p.k === "c" ? avatarSm(p.c, 34) : imgSrc(p.s.poster) ? `<img class="thumb" src="${imgSrc(p.s.poster)}" alt="" loading="lazy">` : '<span class="thumb"></span>'}
+      <span class="x"><b>${esc(pickTitle(p))}</b><small>${esc(pickSub(p))}</small></span>${p.v != null ? pill(p.v) : '<small class="muted">not rated</small>'}<i>${at >= 0 ? "✓ #" + (at + 1) : "+"}</i></button>`; }).join("")
+    + (all.length > 40 && q.trim() ? `<div class="addhint">${all.length - 40} more — keep typing</div>` : "")
+    + (!list.length ? `<div class="addhint">Nothing in your diary matches${q.trim() ? " “" + esc(q.trim()) + "”" : ""}.</div>` : "")
+    + (box.dataset.mode === "award" ? "" : `<button type="button" class="addrow own" data-act="addOwn"><span class="x">Not in the diary? Type it in yourself</span></button>`);
+}
+document.addEventListener("focusin", e => { if (e.target.classList && e.target.classList.contains("addq")) addShow(e.target.closest(".addbox")); });
+document.addEventListener("input", e => { if (e.target.classList && e.target.classList.contains("addq")) { const b = e.target.closest(".addbox"); addShow(b); b.querySelector(".addres").scrollTop = 0; } });
+document.addEventListener("click", e => { document.querySelectorAll(".addres:not([hidden])").forEach(r => { if (!r.parentNode.contains(e.target)) r.hidden = true; }); }, true);
+document.addEventListener("keydown", e => {
+  if (!e.target.classList || !e.target.classList.contains("addq")) return;
+  const box = e.target.closest(".addbox");
+  if (e.key === "Enter") { e.preventDefault(); const first = e.target.value.trim() && box.querySelector(".addrow:not(.own)"); if (first && !first.classList.contains("in")) first.click(); }
+  if (e.key === "Escape") { e.stopPropagation(); box.querySelector(".addres").hidden = true; }
+});
+/* put a diary entry into a list, or take it out again if it was added this way */
+function listToggle(ri, key) {
+  const r = db.rankings[ri], at = pickIn(r.items, key), p = pickOf(key);
+  if (at >= 0 && !r.items[at].pick) { toast(`Already in ${r.name} at #${at + 1} — take it out under “Edit list”`); return; }
+  if (at >= 0) { r.items.splice(at, 1); toast(`${pickTitle(p)} removed from ${r.name}`); }
+  else { const to = pickPlace(r.items.map(itRating), p.v, isWorst(r.name)); r.items.splice(to, 0, pickItem(key, r.columns)); toast(`${pickTitle(p)} is #${to + 1} in ${r.name}`); }
+  r.items.forEach((it, i) => it.Place = i + 1); save();
+}
+function addPick(box, key) {
+  const mode = box.dataset.mode, items = addItems(box), at = pickIn(items, key), p = pickOf(key);
+  if (mode !== "page" && at >= 0 && !items[at].pick) { toast(`Already in here at #${at + 1}`); return; }
+  if (mode === "page") { listToggle(+box.dataset.i, key); listRows(+box.dataset.i); }
+  else if (mode === "modal") {
+    const rows = document.querySelectorAll("#lsrows .lsrow");
+    if (at >= 0) rows[at].remove();
+    else {
+      const it = pickItem(key, view.lsCols), to = pickPlace(items.map(x => x ? itRating(x) : null), p.v, !!box.dataset.worst);
+      view.lsItems.push(it); const html = lsRow(it, view.lsItems.length - 1);
+      if (rows[to]) rows[to].insertAdjacentHTML("beforebegin", html); else document.getElementById("lsrows").insertAdjacentHTML("beforeend", html);
+    }
+    renumberLs();
+  } else {
+    const rows = document.querySelectorAll("#awrows .awrow");
+    if (at >= 0) rows[at].remove();
+    else document.getElementById("awrows").insertAdjacentHTML("beforeend", view.awRow({text: p.k === "s" ? p.s.title : p.k === "a" ? `${p.s.title}: ${p.se.label}` : p.k === "e" ? `${pickTitle(p)} (${p.s.title}/${epCode(p)})` : `${p.c.name} (${p.s.title})`, manual: p.s.id, pick: key}, rows.length));
+    renumberAw();
+  }
+  const res = box.querySelector(".addres"), y = res.scrollTop; addShow(box); res.scrollTop = y;
+}
+/* the list page: rows can be dragged right there */
+function listRows(ri) {
+  const r = db.rankings[ri], box = document.getElementById("lrows"); if (!box) return;
+  box.innerHTML = r.items.map((it, i) => rankRowHTML(r, it, i, true)).join("") || '<div class="empty">Nothing in here yet — tap the box above and pick something.</div>';
+  const n = document.getElementById("lcount"); if (n) n.textContent = r.items.length + (r.items.length === 1 ? " entry" : " entries");
+}
+const renumberLr = () => document.querySelectorAll("#lrows .lrow .n").forEach((p, i) => p.textContent = i + 1);
+function dropLr() {
+  const box = document.getElementById("lrows"), ri = +box.dataset.i, r = db.rankings[ri], ks = [...box.querySelectorAll(".lrow")].map(x => +x.dataset.k);
+  if (ks.every((k, i) => k === i)) return;
+  const f = document.activeElement, fr = f && f.classList.contains("grip") ? [...box.children].indexOf(f.closest(".lrow")) : -1;
+  r.items = ks.map(k => r.items[k]); r.items.forEach((it, i) => it.Place = i + 1); save(); listRows(ri);
+  if (fr >= 0) box.children[fr].querySelector(".grip").focus();
+}
+/* "in lists" chips on an episode or a character */
+function listChips(key) {
+  const p = pickOf(key), kind = key[0]; if (!p) return "";
+  return db.rankings.map((r, ri) => { if (listKind(r) !== kind) return ""; const at = pickIn(r.items, key);
+    return `<a data-act="listChip" data-i="${ri}" data-key="${esc(key)}" class="${at >= 0 ? "on" : ""}">${at >= 0 ? `✓ ${esc(r.name)} #${at + 1}` : `+ ${esc(r.name)}`}</a>`; }).join("");
 }
 const LIST_KINDS = {shows: ["Place", "Show", "Rating"], seasons: ["Place", "Season", "Show", "Rating"], episodes: ["Place", "Show", "Season/Episode", "Rating"], characters: ["Place", "Character", "Show", "Rating"]};
 function pageLists(which) {
@@ -1595,8 +1771,9 @@ function pageLists(which) {
   }
   if (which && which.startsWith("r-")) {
     const ri = parseInt(which.slice(2)), r = db.rankings[ri];
-    if (r) return `<a class="muted" href="#lists">← Lists</a><div class="pagehead" style="margin-top:6px"><div><h1>${esc(r.name)}</h1><div class="sub" style="margin-bottom:0">${r.items.length} entries</div></div><button class="btn" data-act="editList" data-i="${ri}">Edit list</button></div>
-      <div class="lcard" style="max-width:760px">${r.items.map((it, i) => rankRowHTML(r, it, i)).join("") || '<div class="empty">Empty — use “Edit list” to add entries.</div>'}</div>`;
+    if (r) return `<a class="muted" href="#lists">← Lists</a><div class="pagehead" style="margin-top:6px"><div><h1>${esc(r.name)}</h1><div class="sub" style="margin-bottom:0" id="lcount">${r.items.length} ${r.items.length === 1 ? "entry" : "entries"}</div></div><button class="btn" data-act="editList" data-i="${ri}">Edit list</button></div>
+      <div style="max-width:760px">${addBox("page", listKind(r), r.name, `data-i="${ri}"`)}
+      <div class="lcard" id="lrows" data-i="${ri}">${r.items.map((it, i) => rankRowHTML(r, it, i, true)).join("") || '<div class="empty">Nothing in here yet — tap the box above and pick something.</div>'}</div></div>`;
   }
   const stackFor = r => {
     const ps = r.items.map(it => it.showId).filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 5).map(findShow).filter(Boolean);
@@ -1622,7 +1799,7 @@ function createList() {
     db.collections.push({id, name, shows: []}); save(); location.hash = "#lists-c-" + id; render(); collModal(id);
   } else {
     db.rankings.push({name, columns: LIST_KINDS[kind], items: []}); save();
-    const ri = db.rankings.length - 1; location.hash = "#lists-r-" + ri; render(); listModal(ri);
+    const ri = db.rankings.length - 1; closeModal(); location.hash = "#lists-r-" + ri; render(); setTimeout(() => { const q = document.querySelector("#app .addq, .addq"); if (q) q.focus(); }, 60);
   }
 }
 function listModal(ri) {
@@ -1632,23 +1809,32 @@ function listModal(ri) {
   const showOpts = it => { const known = it.showId && findShow(it.showId); let o = `<option value="">— show —</option>`;
     if (!known && it.Show) o += `<option value="raw:${esc(it.Show)}" selected>${esc(it.Show)} (as written)</option>`;
     return o + db.shows.map(s => `<option value="${s.id}" ${known && s.id === it.showId ? "selected" : ""}>${esc(s.title)}</option>`).join(""); };
-  const row = (it, i) => `<div class="lsrow"><span class="grip" tabindex="0" role="button" aria-label="Drag to reorder" title="Drag to reorder">⠿</span><span class="place">${i + 1}</span><select class="lshow">${showOpts(it)}</select>
-    ${dets.map(dc => `<input class="ldet" data-col="${esc(dc)}" value="${esc(it[dc] ?? "")}" placeholder="${esc(ph[dc] || dc)}" title="${esc(dc)}">`).join("")}
-    <input class="lrat" type="number" min="0" max="10" step="0.5" value="${typeof it.Rating === "number" ? it.Rating : ""}" placeholder="Rating">
-    <span class="awbtns"><button class="btn sm warn" data-act="lsDel" aria-label="Remove">✕</button></span></div>`;
-  view.lsRowTpl = row({}, 0);
+  /* one tidy line per entry; ✎ opens the fields */
+  const row = lsRow = (it, i, open) => { const p = rankParts(it), live = it.pick ? (pickOf(it.pick) || {}).v : null; return `<div class="lsrow ${open ? "open" : ""}" data-k="${i}"><span class="grip" tabindex="0" role="button" aria-label="Drag to reorder" title="Drag to reorder">⠿</span><span class="place">${i + 1}</span>
+    <div class="lssum">${p.thumb}<div class="x"><span>${esc(p.main || "New entry")}</span>${p.sub ? `<small>${esc(p.sub)}</small>` : ""}</div>${itRating(it) != null ? pill(itRating(it)) : ""}</div>
+    <span class="awbtns"><button class="btn sm" data-act="lsOpen" aria-label="Change" title="Change">✎</button><button class="btn sm warn" data-act="lsDel" aria-label="Remove" title="Remove">✕</button></span>
+    <div class="lsfields"><select class="lshow">${showOpts(it)}</select>${dets.map(dc => `<input class="ldet" data-col="${esc(dc)}" value="${esc(it[dc] ?? "")}" placeholder="${esc(ph[dc] || dc)}" title="${esc(dc)}">`).join("")}
+    <input class="lrat" type="number" min="0" max="10" step="0.5" value="${typeof it.Rating === "number" ? it.Rating : ""}" placeholder="${live != null ? fmt(live) : "Rating"}" title="${live != null ? "Empty = your rating from the diary" : "Rating"}"></div></div>`; };
+  view.lsItems = r.items.map(it => ({...it})); view.lsCols = r.columns;
   openModal(`<h2>Edit list</h2>${field("Name", `<input id="f-lname" value="${esc(r.name)}">`)}
-    <div class="field"><label>Entries — top is #1, drag ⠿ to reorder. Columns: ${esc(r.columns.filter(c => c !== "Place").join(", "))}</label><div id="lsrows">${r.items.map(row).join("")}</div></div>
-    <div class="row" style="margin:-4px 0 16px"><button class="btn sm" data-act="lsAdd">+ Add entry</button></div>
+    ${addBox("modal", listKind(r), r.name)}
+    <div class="field"><label>Drag ⠿ to reorder — the top one is #1</label><div id="lsrows">${view.lsItems.map((it, i) => row(it, i)).join("")}</div></div>
     <div class="row"><button class="btn warn" data-act="delList" data-i="${ri}">Delete list</button><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveList" data-i="${ri}">Save</button></div>`, true);
   makeSortable(document.getElementById("lsrows"), ".lsrow", renumberLs);
+}
+let lsRow = null;
+function lsAdd() {
+  view.lsItems.push({}); const box = document.getElementById("lsrows"); box.insertAdjacentHTML("beforeend", lsRow({}, view.lsItems.length - 1, true)); renumberLs();
+  const l = box.lastElementChild; l.scrollIntoView({block: "center"}); l.querySelector(".lshow").focus();
 }
 function renumberLs() { document.querySelectorAll("#lsrows .lsrow .place").forEach((p, i) => p.textContent = i + 1); }
 function saveList(ri) {
   const r = db.rankings[ri];
   r.name = val("f-lname").trim() || r.name;
   r.items = [...document.querySelectorAll("#lsrows .lsrow")].map((row, i) => {
-    const sv = row.querySelector(".lshow").value, it = {Place: i + 1};
+    const sv = row.querySelector(".lshow").value, it = {Place: i + 1}, was = view.lsItems[+row.dataset.k] || {};
+    const same = sv === (was.showId && findShow(was.showId) ? was.showId : was.Show ? "raw:" + was.Show : "") && [...row.querySelectorAll(".ldet")].every(inp => inp.value.trim() === String(was[inp.dataset.col] ?? "").trim());
+    if (same) { const keep = {...was, Place: i + 1}, v = numOrNull(row.querySelector(".lrat").value); if (v != null) keep.Rating = v; else delete keep.Rating; return keep; }
     if (sv.startsWith("raw:")) { it.Show = sv.slice(4); it.showId = null; } else if (sv) { it.showId = sv; it.Show = findShow(sv).title; } else { it.Show = ""; it.showId = null; }
     row.querySelectorAll(".ldet").forEach(inp => { const v = inp.value.trim(); if (v) it[inp.dataset.col] = v; });
     const rt = numOrNull(row.querySelector(".lrat").value); if (rt != null) it.Rating = rt;
@@ -1916,7 +2102,8 @@ function charIdFor(showId, name) {
 }
 function linkAward(e) {
   // Re-link an award entry to its show / character from its text, unless a show was picked by hand.
-  const text = String(e.text || "");
+  const text = String(e.text || ""), picked = e.pick && pickOf(e.pick);
+  if (picked) { e.showIds = [picked.s.id]; e.charId = picked.c ? picked.c.id : null; return e; }
   let ids = [];
   if (e.manual === "none") ids = [];
   else if (e.manual && findShow(e.manual)) ids = [e.manual];
@@ -1959,6 +2146,7 @@ function pageAwards(tabArg) {
     </div>`;
   }).join("")}</div>`;
 }
+const awardKind = n => /episode|finale|pilot/i.test(n) ? "e" : /season|arc|turn/i.test(n) ? "a" : /opening|main cast|show|series/i.test(n) ? "s" : "c";
 function awardModal(ai, ci, edit) {
   const a = db.awards[ai], cat = a.categories[ci];
   if (!edit) {
@@ -1971,19 +2159,20 @@ function awardModal(ai, ci, edit) {
   }
   const opts = sel => `<option value="" ${!sel ? "selected" : ""}>Auto-link</option><option value="none" ${sel === "none" ? "selected" : ""}>No link</option>` +
     db.shows.map(s => `<option value="${s.id}" ${sel === s.id ? "selected" : ""}>${esc(s.title)}</option>`).join("");
-  const row = (e, i) => `<div class="awrow"><span class="grip" tabindex="0" role="button" aria-label="Drag to reorder" title="Drag to reorder">⠿</span><span class="place">${i + 1}</span><input class="awtext" value="${esc(e.text)}" placeholder="e.g. Faith (Buffy)"><select class="awshow" title="Which show this entry links to">${opts(e.manual)}</select>
+  const row = view.awRow = (e, i) => `<div class="awrow" data-pick="${esc(e.pick || "")}" data-t="${esc(e.text)}"><span class="grip" tabindex="0" role="button" aria-label="Drag to reorder" title="Drag to reorder">⠿</span><span class="place">${i + 1}</span><input class="awtext" value="${esc(e.text)}" placeholder="e.g. Faith (Buffy)"><select class="awshow" title="Which show this entry links to">${opts(e.manual)}</select>
     <span class="awbtns"><button class="btn sm warn" data-act="awDel" aria-label="Remove">✕</button></span></div>`;
   view.awRowTpl = row({text: "", manual: ""}, 0);
   openModal(`<div class="muted">${esc(a.name)} awards</div><h2 style="margin-top:2px">Edit category</h2>
     ${field("Category name", `<input id="f-cat" value="${esc(cat.name)}">`)}
-    <div class="field"><label>Places — first is the winner. Drag ⠿ to reorder. Write it like “Faith (Buffy)” and it links to the show and character by itself.</label>
+    ${addBox("award", awardKind(cat.name), cat.name)}
+    <div class="field"><label>Places — first is the winner. Drag ⠿ to reorder. You can also type anything you like, for example “Zuko/Iroh (Avatar)”.</label>
     <div id="awrows">${cat.entries.map(row).join("")}</div></div>
-    <div class="row" style="margin:-4px 0 16px"><button class="btn sm" data-act="awAdd">+ Add place</button></div>
+    <div class="row" style="margin:-4px 0 16px"><button class="btn sm" data-act="awAdd">+ Type one in yourself</button></div>
     <div class="row"><button class="btn warn" data-act="delCat" data-a="${ai}" data-c="${ci}">Delete category</button><span style="margin-left:auto"></span><button class="btn" data-act="openAward" data-a="${ai}" data-c="${ci}">Cancel</button><button class="btn pri" data-act="saveAward" data-a="${ai}" data-c="${ci}">Save</button></div>`, true);
   makeSortable(document.getElementById("awrows"), ".awrow", renumberAw);
 }
 /* Drag-to-reorder for editor rows: works with mouse and touch (pointer events), plus ↑/↓ keys on the handle. */
-function makeSortable(box, rowSel, after) {
+function makeSortable(box, rowSel, after, done = () => {}) {
   if (!box) return;
   const scrollerOf = el => { while (el && el !== document.body) { const o = getComputedStyle(el).overflowY; if (/(auto|scroll)/.test(o) && el.scrollHeight > el.clientHeight) return el; el = el.parentElement; } return document.scrollingElement; };
   box.addEventListener("pointerdown", e => {
@@ -2016,7 +2205,7 @@ function makeSortable(box, rowSel, after) {
     const up = () => {
       clearInterval(timer); row.classList.remove("dragging"); box.classList.remove("sorting"); row.style.transform = "";
       document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
-      after();
+      after(); done();
     };
     timer = setInterval(edge, 30);
     document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
@@ -2027,15 +2216,15 @@ function makeSortable(box, rowSel, after) {
     const row = grip.closest(rowSel);
     if (e.key === "ArrowUp" && row.previousElementSibling) box.insertBefore(row, row.previousElementSibling);
     if (e.key === "ArrowDown" && row.nextElementSibling) box.insertBefore(row.nextElementSibling, row);
-    after(); grip.focus();
+    after(); grip.focus(); done();
   });
 }
 function renumberAw() { document.querySelectorAll("#awrows .awrow .place").forEach((p, i) => p.textContent = i + 1); }
 function saveAward(ai, ci) {
   const cat = db.awards[ai].categories[ci];
   cat.name = val("f-cat").trim() || cat.name;
-  cat.entries = [...document.querySelectorAll("#awrows .awrow")].map(r => ({text: r.querySelector(".awtext").value.trim(), manual: r.querySelector(".awshow").value || undefined}))
-    .filter(e => e.text).map(e => { if (!e.manual) delete e.manual; return linkAward(e); });
+  cat.entries = [...document.querySelectorAll("#awrows .awrow")].map(r => { const text = r.querySelector(".awtext").value.trim(), p = r.dataset.pick && text === r.dataset.t ? pickOf(r.dataset.pick) : null, manual = r.querySelector(".awshow").value || undefined; return {text, manual, pick: p && manual === p.s.id ? p.key : undefined}; })
+    .filter(e => e.text).map(e => { if (!e.manual) delete e.manual; if (!e.pick) delete e.pick; return linkAward(e); });
   save(); render(); awardModal(ai, ci, false); toast("Award saved");
 }
 
@@ -2128,6 +2317,7 @@ function episodeModal(showId, si, n, opts = {}) {
     <div class="fgrid">${field("Episode title", `<input id="f-et" value="${esc(e.t || "")}">`)}${field("Date watched", `<input id="f-ed" value="${d ? dstr(d) : ""}" placeholder="dd.mm.yyyy">`)}</div>
     ${field("Review", `<textarea id="f-erev" style="min-height:${log ? 140 : 200}px" placeholder="What did you think?">${log ? "" : esc(e.rev || "")}</textarea>`)}
     <div class="field"><label>Tags</label><div class="tagchips" id="tagchips">${[...TAGS, ...custom].map(t => `<a data-act="tagChip" data-t="${esc(t)}" class="${tags.includes(t) ? "on" : ""}">${esc(t)}</a>`).join("")}<input id="f-tag" placeholder="+ own tag" autocomplete="off"></div></div>
+    ${!log && e.r != null && db.rankings.some(r => listKind(r) === "e") ? `<div class="field"><label>Your lists</label><div class="tagchips">${listChips(pickKey("e", s.id, se.label, n))}</div></div>` : ""}
     ${had ? `<label class="rewatch"><input type="checkbox" id="f-rw" ${log ? "checked" : ""}> <span><b>This is a rewatch</b> — keep the earlier rating${e.r != null ? ` (${fmt(e.r)}${e.d ? ", " + fmtIso(e.d) : ""})` : ""} in this episode's history</span></label>` : ""}
     ${hist.length || (had && !log) ? `<div class="hist-watches"><div class="muted" style="margin-bottom:6px">Watch history</div>
       ${[...hist.map(w => ({...w, past: true})), ...(had ? [{r: e.r, d: e.d, rev: e.rev, cur: true}] : [])].map((w, i) => `<div class="wrow"><span class="muted">${i === 0 ? "First watch" : "Rewatch " + i}${w.cur ? " · current" : ""}</span><span class="muted">${w.d ? fmtIso(w.d) : "no date"}</span>${pill(w.r)}${w.rev ? `<span class="wrev">${esc(w.rev.slice(0, 120))}${w.rev.length > 120 ? "…" : ""}</span>` : ""}</div>`).join("")}</div>` : ""}
@@ -2813,6 +3003,7 @@ document.addEventListener("click", e => { if (!e.target.closest(".search")) sres
 document.addEventListener("click", async e => {
   const go = e.target.closest("[data-go]");
   const a = e.target.closest("[data-act]");
+  if (e.target.closest(".grip")) return;
   if (go && !a && !e.target.closest("a[href]")) { location.hash = go.dataset.go; return; }
   if (!a) return;
   const act = a.dataset.act, id = a.dataset.id;
@@ -2828,7 +3019,11 @@ document.addEventListener("click", async e => {
     case "createList": createList(); break;
     case "editList": listModal(+a.dataset.i); break;
     case "saveList": saveList(+a.dataset.i); break;
-    case "lsAdd": { document.getElementById("lsrows").insertAdjacentHTML("beforeend", view.lsRowTpl); renumberLs(); const sels = document.querySelectorAll("#lsrows .lshow"); sels[sels.length - 1].focus(); break; }
+    case "lsOpen": a.closest(".lsrow").classList.toggle("open"); break;
+    case "addPick": addPick(a.closest(".addbox"), a.dataset.key); break;
+    case "addKind": { const box = a.closest(".addbox"); box.dataset.kind = a.dataset.k; box.querySelectorAll(".addkinds a").forEach(x => x.classList.toggle("on", x === a)); addShow(box); break; }
+    case "addOwn": { const box = a.closest(".addbox"); box.querySelector(".addres").hidden = true; if (box.dataset.mode === "page") listModal(+box.dataset.i); lsAdd(); break; }
+    case "listChip": listToggle(+a.dataset.i, a.dataset.key); a.parentNode.innerHTML = listChips(a.dataset.key); if (document.getElementById("modal").classList.contains("open")) view.dirtyModal = true; break;
     case "lsDel": a.closest(".lsrow").remove(); renumberLs(); break;
     case "lsMove": { const r = a.closest(".lsrow"); if (a.dataset.d === "-1" && r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling); if (a.dataset.d === "1" && r.nextElementSibling) r.parentNode.insertBefore(r.nextElementSibling, r); renumberLs(); break; }
     case "delList":
