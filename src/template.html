@@ -2104,7 +2104,8 @@ function episodeModal(showId, si, n, opts = {}) {
   const prev = k > 0 ? ns[k - 1] : null, next = k >= 0 && k < ns.length - 1 ? ns[k + 1] : null;
   e = e || {n, r: null};
   const log = !!opts.log, had = e.r != null || !!e.rev;
-  const d = log ? isoToDate(todayIso()) : isoToDate(e.d);
+  const d = isoToDate(log || (!had && !e.d) ? todayIso() : e.d);   // not watched yet: start with today
+  view.epDay0 = !had && !e.d && d ? dstr(d) : null;
   const tags = tagsOf(s, se, e), custom = (e.tags || []).filter(t => !TAGS.includes(t));
   const hist = (e.watches || []);
   view.epTags = [...(e.tags || [])]; view.epNoTags = [...(e.notags || [])];
@@ -2124,6 +2125,8 @@ function episodeModal(showId, si, n, opts = {}) {
       ${log ? "" : `<button class="btn sm" data-act="epNav" data-id="${s.id}" data-i="${si}" data-n="${prev ?? ""}" ${prev == null ? "disabled" : ""}>← E${prev ?? ""}</button>
       <button class="btn sm" data-act="epNav" data-id="${s.id}" data-i="${si}" data-n="${next ?? ""}" ${next == null ? "disabled" : ""}>E${next ?? ""} →</button>`}
       <span style="margin-left:auto"></span><button class="btn" data-act="close">${log ? "Cancel" : "Close"}</button><button class="btn pri" data-act="saveEp" data-id="${s.id}" data-i="${si}" data-n="${n}" data-log="${log ? 1 : ""}">${log ? "Log episode" : "Save"}</button></div>`, true);
+  const rwBox = document.getElementById("f-rw"), day0 = d ? dstr(d) : "";
+  if (rwBox && !log) rwBox.onchange = () => { const f = document.getElementById("f-ed"), now = dstr(isoToDate(todayIso())); if (rwBox.checked && f.value.trim() === day0) f.value = now; else if (!rwBox.checked && f.value.trim() === now) f.value = day0; };   // a rewatch happens today
   const tin = document.getElementById("f-tag");
   tin.onkeydown = ev => { if (ev.key === "Enter" || ev.key === ",") { ev.preventDefault(); const t = tin.value.trim().toLowerCase(); if (!t) return; if (!view.epTags.includes(t)) view.epTags.push(t); view.epNoTags = view.epNoTags.filter(x => x !== t);
     if (!document.querySelector(`#tagchips a[data-t="${CSS.escape(t)}"]`)) tin.insertAdjacentHTML("beforebegin", `<a data-act="tagChip" data-t="${esc(t)}" class="on">${esc(t)}</a>`); else document.querySelector(`#tagchips a[data-t="${CSS.escape(t)}"]`).classList.add("on"); tin.value = ""; } };
@@ -2149,9 +2152,16 @@ function saveEpisode(showId, si, n, quiet) {
     if (rev) e.rev = rev; else delete e.rev;
   }
   if (t) e.t = t; else delete e.t;
-  const iso = d && d.y ? dateToIso(d) : (!val("f-ed").trim() ? null : e.d);
+  // the day: what's in the field. A day that was only suggested counts once there's a rating or a review;
+  // older episodes without a date stay without one
+  const dayTxt = val("f-ed").trim(), watched = r != null || !!rev;
+  const iso = !watched && dayTxt === view.epDay0 ? null : d && d.y ? dateToIso(d) : !dayTxt ? null : e.d || (watched ? todayIso() : null);
   if (iso) e.d = iso; else delete e.d;
-  if ((rev || r != null) && !e.d) e.d = todayIso();
+  // very first episode of a show: that day is the day you started it
+  if (watched && iso && !(s.dates && s.dates.start) && !s.seasons.some(x => x.score != null || x.episodes.some(y => y !== e && (y.r != null || y.rev || y.d)))) {
+    const end = (s.dates && s.dates.end) || null, sd = isoToDate(iso);
+    s.dates = {raw: [dstr(sd), end && dstr(end)].filter(Boolean).join(" – "), start: sd, end};
+  }
   if (view.epTags.length) e.tags = [...view.epTags]; else delete e.tags;
   if (view.epNoTags.length) e.notags = [...view.epNoTags]; else delete e.notags;
   if (JSON.stringify(e) !== before) { save(); if (!quiet) toast(isRewatch ? "Rewatch logged" : "Episode saved"); return true; }
