@@ -200,7 +200,7 @@ a.stat:hover{border-color:var(--line2)}
 .chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .ch{display:flex;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;transition:border-color .15s,transform .15s}
 @media (hover:hover){.ch:hover{border-color:var(--acc2);transform:translateY(-2px)}}
-.avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:20px;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
+.avatar{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:50% 10%;flex:none;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:20px;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
 .avatar.lg{width:168px;height:168px;font-size:56px;box-shadow:0 0 0 3px rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.5)}
 .ch .nm{color:var(--hi);font-weight:650;font-size:14px;line-height:1.25}
 .ch .sp{margin-top:4px}
@@ -211,7 +211,8 @@ a.stat:hover{border-color:var(--line2)}
 .gallery{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
 .gallery img{height:170px;border-radius:12px;border:1px solid var(--line);cursor:zoom-in;scroll-snap-align:start;flex:none}
 .charhead{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;position:relative;z-index:2}
-.hero.chero{height:280px}
+.hero .faces{display:flex}.hero .faces img{flex:1 0 150px;width:150px;height:100%;object-fit:cover;object-position:50% 12%}
+.hero.chero{height:320px}
 .hero.chero+.charhead{margin-top:-120px}
 .hero.chero+.charhead .cmain{padding-top:96px}
 .charhead .cmain{flex:1;min-width:260px}
@@ -615,7 +616,8 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .erev{grid-template-columns:44px 1fr;gap:2px 10px}
   .erev .en{font-size:12.5px}
   .charhead{gap:16px;flex-direction:column;align-items:center;text-align:center}
-  .hero.chero{height:200px}
+  .hero .faces img{flex-basis:96px;width:96px}
+  .hero.chero{height:220px}
   .hero.chero+.charhead{margin-top:-92px}
   .hero.chero+.charhead .cmain{padding-top:0}
   .charhead .cmain{width:100%;min-width:0}
@@ -1128,7 +1130,7 @@ function scenePics(r) {
 function sceneFor(r) {
   let glow = null, tint = SCENE_TINT[r.page] || SCENE_TINT[""];
   if (r.page === "show") { const s = findShow(r.arg[0]); if (s) glow = imgSrc(s.banner) || imgSrc(s.poster) || imgSrc(s.cast[0]); }
-  if (r.page === "char") { const [s, c] = findChar(r.arg[0]); if (c) glow = imgSrc(c.banner) || imgSrc(c.image) || imgSrc(s.banner) || imgSrc(s.poster); }
+  if (r.page === "char") { const [s, c] = findChar(r.arg[0]); if (c) glow = imgSrc(c.banner) || imgSrc(s.banner) || imgSrc(s.cast[0]) || imgSrc(c.image) || imgSrc(s.poster); }
   if (r.page === "year") { const Y = parseInt((document.querySelector(".wry") || {}).textContent) || 0; tint = YEAR_TINTS[Y % YEAR_TINTS.length]; }
   const pics = glow ? [] : scenePics(r), size = innerWidth + "x" + (innerWidth < 760 ? "" : innerHeight), key = [size, glow ? glow.slice(0, 90) + glow.length : r.page, pics.map(x => x.k).join()].join("|");
   document.body.style.setProperty("--tint", tint);
@@ -1326,7 +1328,7 @@ function pageShow(id, tabArg) {
   } else if (tab === "story") {
     body = s.story.map(g => `<div class="story"><h3>${esc(g.season)}</h3>${g.items.map(it => `<div class="it">${pill(it.score)}<div><b>${esc(it.title)}</b>${it.text.length ? `<div class="prose" style="margin-top:4px">${blocks(it.text)}</div>` : ""}</div></div>`).join("")}${g.text.length ? `<div class="prose">${blocks(g.text)}</div>` : ""}</div>`).join("");
   }
-  return `<div class="hero"><div class="bgimg ${blurBack ? "blur" : ""}" style="${back ? `background-image:url('${back}')` : `background:${gradient(s.title)}`}"></div></div>
+  return `<div class="hero">${heroPic(s, blurBack ? "" : back, s.title)}</div>
   <div class="showhead">
     <div class="pcol">${posterHTML(s, false)}<div class="row" style="margin-top:10px;gap:6px"><button class="btn sm" data-act="pics" data-t="show" data-id="${s.id}">🖼 Change pictures</button></div></div>
     <div class="info">
@@ -1364,6 +1366,13 @@ function seasonBlock(s, se, i) {
       <div class="row"><button class="btn sm" data-act="editSeason" data-id="${s.id}" data-i="${i}">Edit season & episodes</button>${se.extra ? "" : `<button class="btn sm" data-act="rateSheet" data-id="${s.id}" data-l="${esc(se.label)}">★ Rate characters</button>${allRated(se) ? `<button class="btn sm" data-act="wrapUp" data-id="${s.id}" data-l="${esc(se.label)}">🏁 Wrap up</button>` : ""}`}</div>
     </div></div>`;
 }
+/* the wide picture on top, always sharp; without one, the faces of the show side by side */
+function heroPic(s, url, name) {
+  if (url) return `<div class="bgimg" style="background-image:url('${url}')"></div>`;
+  const faces = s.characters.map(c => imgSrc(c.image)).filter(Boolean).slice(0, 12);
+  if (faces.length > 3) return `<div class="bgimg faces">${faces.map(u => `<img src="${esc(u)}" alt="" onerror="this.remove()">`).join("")}</div>`;
+  return imgSrc(s.poster) ? `<div class="bgimg blur" style="background-image:url('${imgSrc(s.poster)}')"></div>` : `<div class="bgimg" style="background:${gradient(name)}"></div>`;
+}
 function pageChar(id) {
   const [s, c] = findChar(id);
   if (!c) return `<div class="empty">Character not found.</div>`;
@@ -1373,8 +1382,7 @@ function pageChar(id) {
   const retold = RETOLD.filter(f => f.includes(s.id)).flat().filter(x => x !== s.id).map(findShow).filter(Boolean).map(x => ({s: x, c: x.characters.find(y => samePerson(c, y))})).filter(x => x.c);
   const others = (g || []).filter(x => x.c !== c);
   const notes = labels.filter(l => c.notes && c.notes[l]).concat(Object.keys(c.notes || {}).filter(l => !labels.includes(l)));
-  const cban = imgSrc(c.banner), sban = imgSrc(s.banner) || imgSrc(s.cast[0]) || imgSrc(c.image) || imgSrc(s.poster);
-  return `<div class="hero chero"><div class="bgimg ${cban ? "" : "blur"}" style="${cban || sban ? `background-image:url('${cban || sban}')` : `background:${gradient(c.name)}`}"></div></div>
+  return `<div class="hero chero">${heroPic(s, imgSrc(c.banner) || imgSrc(s.banner) || imgSrc(s.cast[0]), c.name)}</div>
   <div class="charhead">
     <div>${avatarHTML(c, "lg")}<div style="margin-top:10px;text-align:center"><button class="btn sm" data-act="pics" data-t="char" data-id="${c.id}">🖼 Change pictures</button></div></div>
     <div class="cmain">
