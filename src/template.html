@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <title>Series Diary</title>
 <meta name="theme-color" content="#14181c">
@@ -263,6 +263,7 @@ a.lcard:hover{border-color:var(--line2)}
 .cmprow span:last-child.win{color:var(--b);font-weight:800}
 .cmprow span:first-child,.cmprow span:last-child{color:var(--hi)}
 .tagbar{display:grid;grid-template-columns:140px 1fr 40px;align-items:center;gap:10px;font-size:13.5px;margin:7px 0}
+.tagbar .track{height:10px;background:var(--bg3);border-radius:999px;overflow:hidden}.tagbar .fill{height:100%;border-radius:999px}
 .tagbar .up{color:#7fe8d4;font-weight:700;text-align:right}.tagbar .down{color:#ff9d98;font-weight:700;text-align:right}
 .wrhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .wry{font-size:clamp(56px,9vw,104px);line-height:.9;background:linear-gradient(120deg,#5ff0d6,#f6a944 55%,#ff7a9a);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -289,7 +290,7 @@ a.lcard:hover{border-color:var(--line2)}
 .tagchips a.on{background:rgba(54,198,173,.16);border-color:rgba(54,198,173,.5);color:#8ff0dc}
 .tagchips input{background:transparent;border:1px dashed var(--line2);border-radius:999px;padding:5px 11px;font-size:12.5px;outline:none;width:110px}
 .rewatch{display:flex;gap:10px;align-items:flex-start;background:rgba(246,169,68,.07);border:1px solid rgba(246,169,68,.3);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13.5px;cursor:pointer}
-.rewatch input{margin-top:3px}
+.rewatch input{margin-top:3px;flex:none}
 .hist-watches{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
 .wrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 0;font-size:13px}
 .wrow .wrev{flex-basis:100%;color:var(--txt);font-size:12.5px;padding-left:2px}
@@ -517,6 +518,18 @@ svg.chart text{fill:var(--dim);font-size:11px;font-family:var(--font)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--dim);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 
+/* reading an episode */
+.epv-pic{height:min(38vh,260px);margin:-24px -26px 18px;border-radius:19px 19px 0 0;background:var(--bg3) center 22%/cover no-repeat;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.epv-crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.epv-crumbs .tag{margin:0;padding:7px 13px;font-weight:600;cursor:pointer}
+.epv-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}.epv-head>img{width:74px;aspect-ratio:2/3;object-fit:cover;border-radius:9px;flex:none}.modal .epv-head h2{margin:0 0 10px;overflow-wrap:anywhere}
+.epv-facts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.epv-rev{font-size:15.5px;line-height:1.65;margin-bottom:16px;overflow-wrap:anywhere}
+.epv .oldrev summary{flex-wrap:wrap}.epv-tags{margin-bottom:10px}
+.dlg:focus{outline:none}
+.stbars>div[data-act]{cursor:pointer}.stbars>div[data-act]:hover span{color:var(--hi)}
+.shsheet a{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line)}.shsheet a:last-child{border:0}.shsheet .thumb{width:38px;height:57px;flex:none}.shsheet .x{flex:1;min-width:0}.shsheet b{display:block;color:var(--hi)}.shsheet small{color:var(--dim)}
+.shhead{display:flex;gap:16px;align-items:center;margin-bottom:12px}.shhead img{width:72px;height:96px;object-fit:cover;border-radius:12px}.modal .shhead h2{margin:0 0 4px}
+.cb-read{margin-top:16px}.cb-read .rh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.cb-read .rh b{color:var(--hi)}
+
 /* modal → bottom sheet on phones */
 .modal{position:fixed;inset:0;background:rgba(4,6,8,.66);backdrop-filter:blur(4px);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:48px 16px;overflow:auto}
 .modal.open{display:flex;animation:fade .18s ease}
@@ -600,11 +613,14 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .stat span{font-size:11px}
   .filters{gap:8px}
   .filters .seg{width:100%}
-  .filters select{flex:1}
+  .filters select{flex:1 1 130px}
   .filters input:not([type=checkbox]){width:100%!important;flex:1 1 100%}
   .filters label{display:flex;align-items:center;gap:8px}
   .tabs{position:sticky;top:calc(56px + var(--safe-t));z-index:20;margin:22px -16px 16px;width:auto;max-width:none;border-radius:0;border-width:1px 0;background:rgba(12,15,19,.62);backdrop-filter:saturate(1.3) blur(16px);-webkit-backdrop-filter:saturate(1.3) blur(16px);padding:6px 12px}
   .tabs a{padding:7px 13px;font-size:13px}
+  .row>.tabs{position:static;border-width:1px;border-radius:999px;background:var(--bg2);padding:4px;max-width:100%}
+  .epv-pic{height:210px;margin:-31px -18px 16px;border-radius:22px 22px 0 0}
+  html:has(.modal.open){overflow:hidden}
   /* show page */
   .hero{height:250px;margin-top:-20px}
   .showhead{grid-template-columns:112px minmax(0,1fr);gap:14px;margin-top:-118px;align-items:end}
@@ -684,7 +700,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   /* bottom sheets */
   .modal{align-items:flex-end;padding:0}
   .modal .dlg,.modal .dlg.wide{max-width:none;border-radius:22px 22px 0 0;padding:12px 18px calc(18px + var(--safe-b));max-height:92vh;overflow:auto;animation:sheet .26s cubic-bezier(.2,.8,.2,1)}
-  .modal .dlg::before{content:"";display:block;width:40px;height:5px;border-radius:99px;background:var(--bg4);margin:0 auto 14px}
+  .modal .dlg::before{content:"";display:block;position:relative;z-index:1;width:40px;height:5px;border-radius:99px;background:var(--bg4);margin:0 auto 14px}
   .modal h2{font-size:21px}
   .field input,.field select,.field textarea,.epedit input,.filters input,.filters select{font-size:16px}
   .fgrid{grid-template-columns:1fr}
@@ -708,7 +724,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   <button class="iconbtn" id="searchBtn" data-act="toggleSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
 </div></header>
 <nav class="bnav" id="bnav" aria-label="Main"></nav>
-<main><div class="wrap" id="app"></div></main>
+<main><div class="wrap" id="app"><p class="muted">Opening your diary…</p></div></main>
 <footer><div class="wrap">
   <span id="savestate">Loading…</span>
   <span style="margin-left:auto"></span>
@@ -718,7 +734,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   <button class="btn sm warn" data-act="reset">Reset to file data</button>
   <input type="file" id="importfile" accept=".json,application/json" hidden>
 </div></footer>
-<div class="modal" id="modal"><div class="dlg" id="dlg"></div></div>
+<div class="modal" id="modal"><div class="dlg" id="dlg" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="imgfile" accept="image/*" hidden>
 
@@ -924,9 +940,11 @@ const fmt = v => v == null ? "–" : (Math.abs(v - Math.round(v)) < 0.05 ? Strin
 const hue = v => Math.max(0, Math.min(125, (v - 1) / 9 * 125));
 const col = v => v == null ? "var(--bg4)" : `hsl(${hue(v)} 62% 40%)`;
 const pill = (v, cls = "") => v == null ? `<span class="pill none ${cls}">–</span>` : `<span class="pill ${cls}" style="background:${col(v)}">${fmt(v)}</span>`;
+/* bar height in a chart where px pixels are taken by the labels */
+const barH = (part, px) => `calc((100% - ${px}px) * ${part.toFixed(4)})`;
 const short = l => String(l).replace(/^Season\s*/i, "S").replace(/\s*\/\s*Rewatch/i, " RW");
 const stCls = s => "st st-" + String(s).replace(/\s+/g, "");
-const imgSrc = id => !id ? null : (id.startsWith("data:") || /^https?:/.test(id)) ? id : (db.userImages[id] || IMAGES[id] || null);
+const imgSrc = id => !id ? null : /^https?:/.test(id) ? id.replace(/["'<>\\]/g, c => "%" + c.charCodeAt(0).toString(16)) : id.startsWith("data:") ? (/["'<>\\]/.test(id) ? null : id) : (db.userImages[id] || IMAGES[id] || null);
 const findShow = id => db.shows.find(s => s.id === id);
 function findChar(id) { for (const s of db.shows) for (const c of s.characters) if (c.id === id) return [s, c]; return [null, null]; }
 const slug = s => String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x";
@@ -939,7 +957,7 @@ const charScore = c => c.overall ?? mean(Object.values(c.ratings || {}));
 function gradient(t) { let h = 0; for (const ch of t) h = (h * 31 + ch.charCodeAt(0)) % 360; return `linear-gradient(160deg,hsl(${h} 35% 30%),hsl(${(h + 40) % 360} 40% 14%))`; }
 function posterHTML(s, badge = true) {
   const src = imgSrc(s.poster);
-  const inner = src ? `<img src="${src}" alt="" loading="lazy">` : `<div class="ph" style="background:${gradient(s.title)}">${esc(s.title)}</div>`;
+  const inner = src ? `<img src="${src}" alt="" loading="lazy" data-ph="${esc(s.title)}">` : `<div class="ph" style="background:${gradient(s.title)}">${esc(s.title)}</div>`;
   return `<div class="poster">${inner}${badge && s.deepDive ? '<span class="badge">Deep dive</span>' : ""}</div>`;
 }
 function avatarHTML(c, cls = "") {
@@ -964,9 +982,9 @@ function allReviewedEps() {
 function epRow(s, se, si, e, withShow) {
   const long = (e.rev || "").length > 520;
   return `<div class="erev"><div class="en">${withShow && imgSrc(s.poster) ? `<img class="thumb" src="${imgSrc(s.poster)}" alt="" style="margin-bottom:6px">` : ""}${esc(short(se.label))}<br>E${e.n}</div>
-    <div><div class="eh">${withShow ? `<a href="${H.show(s.id, "episodes")}" class="dim">${esc(s.title)}</a>` : ""}<b>${esc(epTitle(e) || "Episode " + e.n)}</b>${pill(e.r)}${e.d ? `<span class="muted">${fmtIso(e.d)}</span>` : ""}</div>
+    <div><div class="eh">${withShow ? `<a href="${H.show(s.id, "episodes")}" class="dim">${esc(s.title)}</a>` : ""}<b data-act="openEp" data-id="${s.id}" data-i="${si}" data-n="${e.n}" style="cursor:pointer">${esc(epTitle(e) || "Episode " + e.n)}</b>${pill(e.r)}${e.d ? `<span class="muted">${fmtIso(e.d)}</span>` : ""}</div>
     ${e.rev ? `<div class="prose clampbox ${long ? "more" : ""}">${paras(e.rev)}</div>` : ""}
-    <div class="row" style="gap:12px">${long ? `<a class="linkish" data-act="expand">Read all</a>` : ""}<a class="linkish" data-act="openEp" data-id="${s.id}" data-i="${si}" data-n="${e.n}">${e.rev ? "Edit" : "Write a review"}</a></div></div></div>`;
+    <div class="row" style="gap:12px">${long ? `<a class="linkish" data-act="expand">Read all</a>` : ""}<a class="linkish" data-act="editEp" data-id="${s.id}" data-i="${si}" data-n="${e.n}">${e.rev ? "Edit" : "Write a review"}</a></div></div></div>`;
 }
 const TAGS = ["standout", "premiere", "finale", "cliffhanger", "two-parter", "filler", "bottle episode", "flashback", "musical"];
 const todayIso = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
@@ -1038,9 +1056,10 @@ function dateRange(s) {
   return dstr(D.start) + (D.end ? " – " + dstr(D.end) : " – ongoing");
 }
 function parseDate(str) {
-  const m = String(str || "").trim().match(/^(\d{1,2})\.(\d{1,2})\.?(\d{2,4})?$/);
+  const m = String(str || "").trim().match(/^(\d{1,2})\.(\d{1,2})\.?(\d{2}|\d{4})?$/);
   if (!m) return null;
   let y = m[3] ? parseInt(m[3]) : null; if (y && y < 100) y += 2000;
+  if (+m[2] < 1 || +m[2] > 12 || +m[1] < 1 || +m[1] > new Date(y || 2024, +m[2], 0).getDate()) return null;
   return {d: parseInt(m[1]), m: parseInt(m[2]), y};
 }
 
@@ -1103,6 +1122,37 @@ function route() {
   if (h.startsWith("awards-")) { const k = h.slice(7); const a = db.awards.find(x => slug(x.name) === k); return {page: "awards", arg: [a ? a.name : undefined]}; }
   return {page: h, arg: []};
 }
+/* Where you were: every page in the history remembers how far it was scrolled (also its sideways rows),
+   and an open window is a step in the history, so the phone's back button closes it instead of leaving the page. */
+const Nav = {key: "", shown: "", pos: {}, backing: false};
+const SIDEWAYS = "#app .strow,#app .rowscroll,#app .sttl,#app .gallery,#app .cb-strip,#app .seg";
+const spot = () => ({y: window.scrollY, x: [...document.querySelectorAll(SIDEWAYS)].map(e => e.scrollLeft)});
+function toSpot(p) { const L = document.querySelectorAll(SIDEWAYS); if (p.x && p.x.length === L.length) L.forEach((e, i) => { if (e.scrollLeft !== p.x[i]) e.scrollLeft = p.x[i]; }); if (window.scrollY !== p.y) window.scrollTo(0, p.y); }
+const winOpen = () => document.getElementById("modal").classList.contains("open"), inWin = () => !!(history.state && history.state.win);
+function setState(st, push) { try { history[push ? "pushState" : "replaceState"](st, ""); } catch (e) {} }
+function navStart() {
+  try { history.scrollRestoration = "manual"; Nav.pos = JSON.parse(sessionStorage.getItem("series-diary-spots")) || {}; } catch (e) {}
+  Nav.key = (history.state && history.state.k) || newKey(); setState({k: Nav.key});
+  if (Nav.pos[Nav.key]) toSpot(Nav.pos[Nav.key]);
+}
+const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+window.addEventListener("pagehide", () => { if (!Nav.key) return; Nav.pos[Nav.key] = spot(); try { sessionStorage.setItem("series-diary-spots", JSON.stringify(Object.fromEntries(Object.entries(Nav.pos).slice(-60)))); } catch (e) {} });
+function goTo(hash) {
+  if (hash[0] !== "#") hash = "#" + hash;
+  if (location.hash === hash) return;
+  if (inWin()) location.replace(hash); else location.hash = hash;   // from a window: its step in the history becomes the new page
+}
+window.addEventListener("popstate", () => {
+  if (Nav.backing) { Nav.backing = false; if (winOpen() && !inWin()) setState({win: 1, k: Nav.key}, true); return; }
+  if (inWin()) { if (!winOpen()) { Nav.backing = true; history.back(); } return; }
+  if (winOpen() && !tryClose()) setState({win: 1, k: Nav.key}, true);
+});
+/* open one season of a show and bring it into view */
+function openSeason(id, i) {
+  view.openSeason = id + "|" + i; closeModal(); const h = H.show(id, "seasons");
+  if (location.hash === h) { render(); toSeason(); } else { view.toSeason = true; goTo(h); }
+}
+function toSeason() { const el = document.querySelector("#app .season.open"); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - (innerWidth <= 760 ? 122 : 84))); }
 function render() {
   const r = route();
   document.getElementById("nav").innerHTML = NAV.map(([k, l]) => {
@@ -1110,13 +1160,14 @@ function render() {
     return `<a href="#${k || "home"}" class="${on ? "on" : ""}">${l}</a>`;
   }).join("");
   renderBottomNav(r);
-  const app = document.getElementById("app");
+  const app = document.getElementById("app"), here = r.page + "|" + r.arg.join("|"), keep = Nav.shown === here ? spot() : null; Nav.shown = here;
   const fn = {"": pageHome, shows: pageShows, show: pageShow, char: pageChar, diary: pageDiary, characters: pageCharacters, lists: pageLists, awards: pageAwards, stats: pageStats, year: pageYear, compare: pageCompare, }[r.page] || pageHome;
   app.innerHTML = fn(...r.arg);
   const tabOn = app.querySelector(".tabs .on"), tabBox = tabOn && tabOn.closest(".tabs");
   if (tabBox && tabBox.scrollWidth > tabBox.clientWidth) tabBox.scrollLeft += tabOn.getBoundingClientRect().left - tabBox.getBoundingClientRect().left - (tabBox.clientWidth - tabOn.offsetWidth) / 2;
   document.querySelectorAll(".seg").forEach(b => { const on = b.querySelector("a.on"); if (on && b.scrollWidth > b.clientWidth + 2) b.scrollLeft = on.offsetLeft - b.offsetLeft - (b.clientWidth - on.offsetWidth) / 2; });
-  { const t = document.getElementById("sttl"); if (t) t.scrollLeft = t.scrollWidth; }
+  timelineEnd();
+  if (keep) toSpot(keep);   // the same page drawn again: nothing jumps
   if (document.getElementById("lrows")) makeSortable(document.getElementById("lrows"), ".lrow", renumberLr, dropLr);
   if (r.page === "show" && r.arg[1] === "characters") { const sh = findShow(r.arg[0]); if (sh) initBoard(sh); }
   sceneFor(r);
@@ -1189,12 +1240,20 @@ let lastRoute = {page: null, arg: []};
 window.addEventListener("hashchange", () => {
   document.getElementById("searchbox").classList.remove("open");
   const r = route(), same = r.page === lastRoute.page && (r.page === "show" || r.page === "awards" || r.page === "shows") && r.arg[0] === lastRoute.arg[0];
-  lastRoute = r; render(); if (!same) window.scrollTo(0, 0);
+  if (Nav.key) Nav.pos[Nav.key] = spot();                          // the page you're leaving is still there
+  const back = history.state && history.state.k && Nav.pos[history.state.k];
+  if (history.state && history.state.k) Nav.key = history.state.k; else { Nav.key = newKey(); setState({k: Nav.key}); }
+  if (winOpen()) closeModal();
+  lastRoute = r; Nav.shown = ""; render();
+  if (view.toSeason) { view.toSeason = false; toSeason(); } else if (back) toSpot(back); else if (!same) window.scrollTo(0, 0);
 });
 
 /* a picture that won't load (offline, or blocked in the Claude copy): fall back to the initials */
 document.addEventListener("error", e => {
-  const im = e.target; if (!im || im.tagName !== "IMG" || !im.dataset.name) return;
+  const im = e.target; if (!im || im.tagName !== "IMG") return;
+  if (im.dataset.ph) { const d = document.createElement("div"); d.className = "ph"; d.style.background = gradient(im.dataset.ph); d.textContent = im.dataset.ph; im.replaceWith(d); return; }
+  if (/\b(thumb|mini)\b/.test(im.className)) { im.style.visibility = "hidden"; return; }
+  if (!im.dataset.name) return;
   const n = im.dataset.name, d = document.createElement("div"); d.className = im.className; d.style.cssText = im.style.cssText; d.style.background = gradient(n);
   d.textContent = n.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase(); im.replaceWith(d);
 }, true);
@@ -1289,11 +1348,11 @@ function pageShows(status, genreArg) {
     recent: (a, b) => entrySort(b) - entrySort(a),
   }[sort];
   list.sort(by);
-  const counts = s => db.shows.filter(x => x.status === s).length;
+  const ofKind = db.shows.filter(x => !kind || (kind === "anime") === isAnime(x)), ofStatus = db.shows.filter(x => !st || x.status === st), counts = s => ofKind.filter(x => x.status === s).length;   // each row of numbers follows the other row
   return `<div class="pagehead"><h1>Shows</h1><button class="btn pri" data-act="addShow">+ Add show</button></div>
   <div class="filters">
-    <div class="seg"><a class="${!st ? "on" : ""}" href="#shows-all">All ${db.shows.length}</a>${STATUSES.map(s => `<a class="${st === s ? "on" : ""}" href="#shows-${slug(s)}" title="${STATUS_HELP[s]}">${s} ${counts(s)}</a>`).join("")}</div>
-    ${hasAnime ? `<div class="seg"><a class="${!kind ? "on" : ""}" data-act="kind" data-k="">All</a><a class="${kind === "tv" ? "on" : ""}" data-act="kind" data-k="tv">TV ${db.shows.filter(x => !isAnime(x)).length}</a><a class="${kind === "anime" ? "on" : ""}" data-act="kind" data-k="anime">Anime ${db.shows.filter(isAnime).length}</a></div>` : ""}
+    <div class="seg"><a class="${!st ? "on" : ""}" href="#shows-all">All ${ofKind.length}</a>${STATUSES.map(s => `<a class="${st === s ? "on" : ""}" href="#shows-${slug(s)}" title="${STATUS_HELP[s]}">${s} ${counts(s)}</a>`).join("")}</div>
+    ${hasAnime ? `<div class="seg"><a class="${!kind ? "on" : ""}" data-act="kind" data-k="">All</a><a class="${kind === "tv" ? "on" : ""}" data-act="kind" data-k="tv">TV ${ofStatus.filter(x => !isAnime(x)).length}</a><a class="${kind === "anime" ? "on" : ""}" data-act="kind" data-k="anime">Anime ${ofStatus.filter(isAnime).length}</a></div>` : ""}
     <select data-change="genre"><option value="">All genres</option>${genres.map(x => `<option ${x === g ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
     <select data-change="sort">${[["title", "A–Z"], ["rating", "Highest rated"], ["episodes", "Most episodes rated"], ["recent", "Recently started"]].map(([k, l]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${l}</option>`).join("")}</select>
     <input data-input="filter" placeholder="Filter…" value="${esc(view.filter || "")}" style="width:150px">
@@ -1336,9 +1395,9 @@ function pageShow(id, tabArg) {
     body = charsTabHTML(s);
   } else if (tab === "episodes") {
     const sel = view.epSeason && view.epSeason.show === s.id ? view.epSeason.i : "all";
-    const tagF = view.epTag || "";
-    const groups = s.seasons.map((se, si) => ({se, si, eps: se.episodes.filter(e => (tagF ? tagsOf(s, se, e).includes(tagF) && (e.rev || e.t || e.r != null) : (e.rev || (view.epAll && e.t))))})).filter(g => g.eps.length && (sel === "all" || g.si === sel));
     const showTags = [...new Set(s.seasons.flatMap(se => se.episodes.flatMap(e => tagsOf(s, se, e))))].sort();
+    const tagF = showTags.includes(view.epTag) ? view.epTag : "";   // a tag picked on another show doesn't hide everything here
+    const groups = s.seasons.map((se, si) => ({se, si, eps: se.episodes.filter(e => (tagF ? tagsOf(s, se, e).includes(tagF) && (e.rev || e.t || e.r != null) : (e.rev || (view.epAll && e.t))))})).filter(g => g.eps.length && (sel === "all" || g.si === sel));
     body = `<div class="filters"><div class="seg"><a class="${sel === "all" ? "on" : ""}" data-act="epSeason" data-id="${s.id}" data-i="all">All</a>${s.seasons.map((se, si) => se.episodes.some(e => e.rev) ? `<a class="${sel === si ? "on" : ""}" data-act="epSeason" data-id="${s.id}" data-i="${si}">${esc(short(se.label).slice(0, 14))}</a>` : "").join("")}</div>
       <label class="muted"><input type="checkbox" data-change="epAll" ${view.epAll ? "checked" : ""}> also episodes with only a title</label>
       ${showTags.length ? `<select data-change="epTag"><option value="">All tags</option>${showTags.map(t => `<option ${t === tagF ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>` : ""}</div>` +
@@ -1408,17 +1467,17 @@ function pageChar(id) {
       <h1 style="margin-top:6px">${esc(c.name)}</h1>
       ${c.aliases && c.aliases.length ? `<div class="muted">also written as ${c.aliases.map(esc).join(", ")}</div>` : ""}
       <div class="row" style="margin:14px 0">${pill(g ? groupScore(g) : charScore(c), "lg")}<span class="muted">${g ? `across ${g.length} shows` : c.overall != null ? (c.overallSrc === "rankings" ? "overall, from your TV List rankings" : "overall rating") : charScore(c) != null ? "average of season ratings" : "not rated yet"}</span>
-      <span style="margin-left:auto"></span>${labels.length ? `<button class="btn sm pri" data-act="charSheet" data-id="${c.id}">★ Rate</button>` : ""}<button class="btn sm" data-act="editChar" data-id="${c.id}">Edit character</button><button class="btn sm" data-act="linkModal" data-id="${c.id}">🔗 ${g ? "Linked shows" : "Same character as…"}</button></div>
+      <span style="margin-left:auto"></span>${labels.length ? `<button class="btn sm pri" data-act="charEdit" data-id="${c.id}">★ Rate</button>` : ""}<button class="btn sm" data-act="editChar" data-id="${c.id}">Edit character</button><button class="btn sm" data-act="linkModal" data-id="${c.id}">🔗 ${g ? "Linked shows" : "Same character as…"}</button></div>
       ${retold.length ? `<div class="muted">Another version in ${retold.map(x => `<a href="${H.char(x.c.id)}" class="linkish">${esc(x.s.title)}</a>`).join(", ")}</div>` : ""}
       ${mentions.length ? `<div>${mentions.map(a => `<span class="tag">🏆 ${esc(a)}</span>`).join("")}</div>` : ""}
       ${db.rankings.some(r => listKind(r) === "c") ? `<details class="inlists"><summary>Add to a list</summary><div class="tagchips">${listChips(pickKey("c", c.id))}</div></details>` : ""}
     </div></div>
   ${g ? personRatings(g, c) : rated.length ? `<h2 class="sec">Ratings by season</h2>${rated.length > 1 ? lineChart([{name: c.name, color: "#f2a33a", points: labels.map(l => ({label: l, v: c.ratings[l] ?? null}))}], {labels}) : ""}
-    <p class="muted" style="margin:0 0 8px">Tap a season to change its rating or review.</p><div class="eps">${labels.map(l => `<div data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}">${esc(short(l).slice(0, 12))}<b style="background:${col(c.ratings[l] ?? null)}">${c.ratings[l] != null ? fmt(c.ratings[l]) : "·"}</b></div>`).join("")}</div>` : ""}
+    <p class="muted" style="margin:0 0 8px">Tap a season to read about it or change it.</p><div class="eps">${labels.map(l => `<div data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}">${esc(short(l).slice(0, 12))}<b style="background:${col(c.ratings[l] ?? null)}">${c.ratings[l] != null ? fmt(c.ratings[l]) : "·"}</b></div>`).join("")}</div>` : ""}
   ${c.text.length ? `<h2 class="sec">Overall${others.length ? " · " + esc(s.title) : ""}</h2><div class="prose">${blocks(c.text)}</div>` : ""}
-  ${notes.length ? `<h2 class="sec">Season reviews</h2>${notes.map(l => `<div class="story"><h3>${esc(l)} ${c.ratings[l] != null ? pill(c.ratings[l]) : ""}${labels.includes(l) ? ` <button class="btn sm" data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}" aria-label="Change the review for ${esc(l)}">✎</button>` : ""}</h3><div class="prose">${blocks(c.notes[l])}</div></div>`).join("")}` : ""}
+  ${notes.length ? `<h2 class="sec">Season reviews</h2>${notes.map(l => `<div class="story"><h3>${esc(l)} ${c.ratings[l] != null ? pill(c.ratings[l]) : ""}${labels.includes(l) ? ` <button class="btn sm" data-act="charEdit" data-id="${c.id}" data-l="${esc(l)}" aria-label="Change the review for ${esc(l)}">✎</button>` : ""}</h3><div class="prose">${blocks(c.notes[l])}</div></div>`).join("")}` : ""}
   ${others.map(x => { const N = Object.keys(x.c.notes || {}).filter(l => x.c.notes[l]); return x.c.text.length || N.length ? `<h2 class="sec">From ${esc(x.s.title)}</h2>${x.c.text.length ? `<div class="prose">${blocks(x.c.text)}</div>` : ""}${N.map(l => `<div class="story"><h3>${esc(l)} ${x.c.ratings[l] != null ? pill(x.c.ratings[l]) : ""}</h3><div class="prose">${blocks(x.c.notes[l])}</div></div>`).join("")}` : ""; }).join("")}
-  ${!c.text.length && !notes.length ? `<h2 class="sec">Notes</h2><div class="muted">No reviews yet — tap a season above to write one.</div>` : ""}
+  ${!c.text.length && !notes.length ? `<h2 class="sec">Notes</h2><div class="muted">No reviews yet.</div>` : ""}
   <h2 class="sec">More from ${esc(s.title)}</h2>
   <div class="chars">${s.characters.filter(x => x !== c).sort((a, b) => (charScore(b) ?? -1) - (charScore(a) ?? -1)).slice(0, 8).map(x => `<a class="ch" href="${H.char(x.id)}">${avatarHTML(x)}<div><div class="nm">${esc(x.name)}</div>${pill(charScore(x))}</div></a>`).join("")}</div>`;
 }
@@ -1429,7 +1488,7 @@ function personRatings(g, me) {
   return `<h2 class="sec">Through the shows</h2>
     <div class="pshows">${part.map(x => { const v = mean(Object.values(x.c.ratings)); return `<a class="pshow" href="${H.show(x.s.id, "characters")}" style="--c:${x.color}"><div class="mp">${posterHTML(x.s, false)}</div><div class="x"><b>${esc(x.s.title)}</b><small>${x.span.length ? Object.keys(x.c.ratings).length + (Object.keys(x.c.ratings).length === 1 ? " season" : " seasons") + (x.c.overall != null ? ` · your overall ${fmt(x.c.overall)}` : "") : x.c.overall != null ? "your overall rating" : "not rated yet"}</small></div>${pill(v ?? x.c.overall ?? null)}</a>`; }).join("")}</div>
     ${n > 1 ? lineChart(part.filter(x => x.span.length).map(x => ({name: x.s.title, color: x.color, points: x.span.map(l => ({label: key(x, l), v: x.c.ratings[l] ?? null}))})), {labels, tick: k => short(k.split("|").slice(1).join("|"))}) : ""}
-    <p class="muted" style="margin:10px 0 0">Tap a season to change its rating or review.</p>
+    <p class="muted" style="margin:10px 0 0">Tap a season to read about it or change it.</p>
     ${part.filter(x => x.L.length).map(x => `<h3 class="pseas"><i style="background:${x.color}"></i>${esc(x.s.title)}</h3><div class="eps">${x.L.map(l => `<div data-act="charSheet" data-id="${x.c.id}" data-l="${esc(l)}">${esc(short(l).slice(0, 12))}<b style="background:${col(x.c.ratings[l] ?? null)}">${x.c.ratings[l] != null ? fmt(x.c.ratings[l]) : "·"}</b></div>`).join("")}</div>`).join("")}`;
 }
 
@@ -1490,13 +1549,13 @@ function statsExtrasHTML(ids) {
   const tagStats = {}; eps.forEach(x => tagsOf(x.s, x.se, x.e).forEach(t => (tagStats[t] = tagStats[t] || []).push(x.e.r)));
   const tags = Object.entries(tagStats).filter(([, v]) => v.length >= 2).map(([t, v]) => ({t, n: v.length, avg: mean(v)})).sort((a, b) => b.avg - a.avg);
   const changes = [];
-  allEpisodes().forEach(x => (x.e.watches || []).forEach(w => { if (w.r != null && x.e.r != null && w.r !== x.e.r) changes.push({x, from: w.r, to: x.e.r, what: `${short(x.se.label)} E${x.e.n}${x.e.t ? " · " + x.e.t : ""}`, ep: true}); }));
-  db.shows.forEach(s => s.seasons.forEach(se => (se.watches || []).forEach(w => { if (w.score != null && se.score != null && w.score !== se.score) changes.push({x: {s}, from: w.score, to: se.score, what: se.label}); })));
+  allEpisodes().filter(x => ids.has(x.s.id)).forEach(x => (x.e.watches || []).forEach(w => { if (w.r != null && x.e.r != null && w.r !== x.e.r) changes.push({x, from: w.r, to: x.e.r, what: `${short(x.se.label)} E${x.e.n}${x.e.t ? " · " + x.e.t : ""}`, ep: true}); }));
+  db.shows.filter(s => ids.has(s.id)).forEach(s => s.seasons.forEach((se, si) => (se.watches || []).forEach(w => { if (w.score != null && se.score != null && w.score !== se.score) changes.push({x: {s, si}, from: w.score, to: se.score, what: se.label}); })));
   changes.sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from));
   return `<div class="stcard"><h3>By episode type</h3><div class="muted" style="margin:-6px 0 10px">Your average per tag vs. ${fmt(overall)} overall. Premieres and finales are recognised automatically; tag the rest when you log.</div>
       ${tags.map(t => `<div class="b tagbar"><span>${esc(t.t)} <span class="dim">${t.n}</span></span><div class="track"><div class="fill" style="width:${t.avg * 10}%;background:${col(t.avg)}"></div></div><span class="${t.avg >= overall ? "up" : "down"}">${fmt(t.avg)}</span></div>`).join("") || '<div class="muted">No tagged episodes yet.</div>'}</div>
     <div class="stcard"><h3>Changed my mind</h3><div class="muted" style="margin:-6px 0 8px">First watch vs. rewatch</div>
-      ${changes.slice(0, 10).map(c => `<div class="crow" ${c.ep ? `data-act="openEp" data-id="${c.x.s.id}" data-i="${c.x.si}" data-n="${c.x.e.n}"` : `data-go="${H.show(c.x.s.id, "seasons")}"`}><div class="x"><span>${esc(c.x.s.title)}</span><small>${esc(c.what)}</small></div><span class="muted nowrap">${fmt(c.from)} → ${fmt(c.to)}</span>${delta(c.to - c.from)}</div>`).join("") || '<div class="muted">No rewatches logged yet — tick “This is a rewatch” when you log an episode you’ve seen before.</div>'}</div>`;
+      ${changes.slice(0, 10).map(c => `<div class="crow" ${c.ep ? `data-act="openEp" data-id="${c.x.s.id}" data-i="${c.x.si}" data-n="${c.x.e.n}"` : `data-act="openSeason" data-id="${c.x.s.id}" data-i="${c.x.si}"`}><div class="x"><span>${esc(c.x.s.title)}</span><small>${esc(c.what)}</small></div><span class="muted nowrap">${fmt(c.from)} → ${fmt(c.to)}</span>${delta(c.to - c.from)}</div>`).join("") || '<div class="muted">No rewatches logged yet — tick “This is a rewatch” when you log an episode you’ve seen before.</div>'}</div>`;
 }
 
 /* ---------- automatic best / worst episodes ---------- */
@@ -1605,7 +1664,7 @@ function pageYear(yArg) {
   const months = Array.from({length: 12}, (_, m) => seen.filter(l => +l.d.slice(5, 7) === m + 1).length), mmax = Math.max(1, ...months);
   const days = [...new Set(seen.map(l => l.d))].sort();
   let streak = 0, best = 0, bestEnd = null, prev = null;
-  days.forEach(dd => { const t = new Date(dd + "T12:00:00"); streak = prev && (t - prev) / 864e5 === 1 ? streak + 1 : 1; if (streak > best) { best = streak; bestEnd = dd; } prev = t; });
+  days.forEach(dd => { const t = Date.parse(dd + "T12:00:00Z"); streak = prev && (t - prev) / 864e5 === 1 ? streak + 1 : 1; if (streak > best) { best = streak; bestEnd = dd; } prev = t; });
   const byDay = {}; seen.forEach(l => byDay[l.d] = (byDay[l.d] || 0) + 1);
   const busiest = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
   const top = [...rated].sort((a, b) => b.r - a.r || (b.rev ? 1 : 0) - (a.rev ? 1 : 0) || a.d.localeCompare(b.d)).slice(0, 10);
@@ -1631,7 +1690,7 @@ function pageYear(yArg) {
       <div><b>${rewatches}</b><span>rewatches</span></div>
     </div>
     ${logs.length ? `<h2 class="sec">Your year, month by month</h2>
-    <div class="hist wrmonths">${months.map((n, m) => `<div><span>${n || ""}</span><i style="height:${n / mmax * 100}%;background:var(--acc2)"></i><span>${MONTHS[m]}</span></div>`).join("")}</div>
+    <div class="hist wrmonths">${months.map((n, m) => `<div><span>${n || ""}</span><i style="height:${barH(n / mmax, 42)};background:var(--acc2)"></i><span>${MONTHS[m]}</span></div>`).join("")}</div>
     <div class="muted" style="margin-top:8px">${busiest ? `Busiest day: ${fmtIso(busiest[0])} with ${busiest[1]} episode${busiest[1] > 1 ? "s" : ""}.` : ""} ${most ? `Most watched: <b style="color:var(--hi)">${esc(most.s.title)}</b> (${most.n} episodes).` : ""}${typedIn.length ? `<br>Not in the graph: ${logs.length - seen.length} episodes dated ${typedIn.map(fmtIso).join(" and ")}. That's most likely when you typed them in, not when you watched them.` : ""}</div>` : `<div class="note" style="margin-top:20px">No episodes logged with a date in ${esc(Y)} yet — the shows and awards below still count.</div>`}
     <div class="cgrid2">
       ${top.length ? `<div class="ccard"><h3>Best episodes of ${esc(Y)}</h3>${top.map(logRow).join("")}</div>` : ""}
@@ -1787,7 +1846,7 @@ function cRow(x, right, sub) {
 }
 const delta = d => `<span class="delta ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "+" : ""}${fmt(d)}</span>`;
 function pageCharacters() {
-  const showF = view.charShow || "", sort = view.charSort || "best", q = (view.charQ || "").toLowerCase(), layout = view.charLayout || "list";
+  const showF = findShow(view.charShow) ? view.charShow : "", sort = view.charSort || "best", q = (view.charQ || "").toLowerCase(), layout = view.charLayout || "list";
   const all = everyone(showF ? allChars().filter(x => x.s.id === showF) : allChars()), rated = all.filter(x => x.v != null);
   const pool = showF ? rated.filter(x => x.s.id === showF) : rated;
   const showsWith = db.shows.filter(s => s.characters.some(c => charScore(c) != null));
@@ -1847,7 +1906,7 @@ function pageCharacters() {
   <div class="mvps">${mvps.map(m => `<a class="mvp" href="${H.char(m.c.id)}"><div class="mp">${posterHTML(m.s, false)}</div>${avatarSm(m.c, 52)}<div class="x"><b>${esc(m.c.name)}</b><small>${esc(m.s.title)}</small></div>${pill(charScore(m.c))}</a>`).join("")}</div>` : ""}
 
   <h2 class="sec">How you rate characters</h2>
-  <div class="hist" style="max-width:640px">${histo.map((n, i) => `<div><span>${n}</span><i style="height:${n / hmax * 100}%;background:${col(i + 1)}"></i><span>${i + 1}</span></div>`).join("")}</div>
+  <div class="hist" style="max-width:640px">${histo.map((n, i) => `<div><span>${n}</span><i style="height:${barH(n / hmax, 42)};background:${col(i + 1)}"></i><span>${i + 1}</span></div>`).join("")}</div>
 
   <h2 class="sec">Full ranking</h2>
   <div class="filters">
@@ -1860,18 +1919,31 @@ function pageCharacters() {
 }
 
 /* lists & collections */
+/* what a list or award entry opens: the episode, the season, the character or the show */
+function entryGo(it) {
+  const p = it.pick && pickOf(it.pick), s = p ? p.s : findShow(it.showId || (it.showIds || [])[0]), c = it.charId && findChar(it.charId)[1];
+  if (c) return `data-go="${H.char(c.id)}"`; if (!s) return "";
+  if (it.Character) return `data-go="${H.show(s.id, "characters")}"`;
+  let se = p && p.se, e = p && p.e;
+  if (!p) {
+    const m = /\bS(?:eason)?\.?\s*(\d+)(?:\s*E\.?\s*(\d+)(\s*[-–]\s*\d+)?)?/i.exec(it["Season/Episode"] || it.Season || it.text || "");
+    se = m && s.seasons.find(x => seNo(x) === +m[1]); e = se && m[2] && !m[3] ? se.episodes.find(x => x.n === +m[2]) : null;
+  }
+  const at = se ? `data-id="${s.id}" data-i="${s.seasons.indexOf(se)}"` : "";
+  return e ? `data-act="openEp" ${at} data-n="${e.n}"` : se ? `data-act="openSeason" ${at}` : `data-go="${H.show(s.id)}"`;
+}
 function rankParts(it) {
   const s = it.showId ? findShow(it.showId) : null;
   const [, c] = it.charId ? findChar(it.charId) : [null, null];
   const showName = s ? s.title : (it.Show || "");
   return {main: it.Character ? it.Character : showName,
     sub: (it.Character ? [showName, it.Season] : [it.Season, it["Season/Episode"]]).filter(Boolean).map(x => String(x).trim()).join(" · "),
-    go: c ? `${H.char(c.id)}` : s ? H.show(s.id, it.Season || it["Season/Episode"] ? "seasons" : "") : "",
+    go: entryGo(it),
     thumb: c ? avatarSm(c, 34) : s && imgSrc(s.poster) ? `<img class="thumb" style="width:26px;height:39px" src="${imgSrc(s.poster)}" alt="">` : `<span style="width:26px;flex:none"></span>`};
 }
 function rankRowHTML(r, it, i, drag) {
   const p = rankParts(it);
-  return `<div class="lrow" data-k="${i}" ${p.go ? `data-go="${p.go}"` : ""}>${drag ? '<span class="grip" tabindex="0" role="button" aria-label="Drag to reorder" title="Drag to reorder">⠿</span>' : ""}<span class="n">${esc(it.Place ?? i + 1)}</span>${p.thumb}<div class="x"><span>${esc(p.main)}</span>${p.sub ? `<small>${esc(p.sub)}</small>` : ""}</div>${pill(itRating(it))}</div>`;
+  return `<div class="lrow" data-k="${i}" ${p.go}>${drag ? '<span class="grip" tabindex="0" role="button" aria-label="Drag to reorder" title="Drag to reorder">⠿</span>' : ""}<span class="n">${esc(it.Place ?? i + 1)}</span>${p.thumb}<div class="x"><span>${esc(p.main)}</span>${p.sub ? `<small>${esc(p.sub)}</small>` : ""}</div>${pill(itRating(it))}</div>`;
 }
 /* ---------- adding things that are already in the diary: search, tap, done ----------
    A key says what was picked: s|show · a|show|season · e|show|season|episode · c|character */
@@ -1994,6 +2066,7 @@ function addPick(box, key) {
     if (at >= 0) return;
     linkInto(db, [box.dataset.id, p.c.id]); db.linkNo = (db.linkNo || []).filter(k => k !== pairKey(box.dataset.id, p.c.id)); save(); linkModal(box.dataset.id); view.dirtyModal = true; toast(`Linked with ${p.c.name} from ${p.s.title}`); return;
   }
+  if (mode !== "page") view.typed = true;
   if (mode !== "page" && at >= 0 && !items[at].pick) { toast(`Already in here at #${at + 1}`); return; }
   if (mode === "page") { listToggle(+box.dataset.i, key); listRows(+box.dataset.i); }
   else if (mode === "modal") {
@@ -2067,10 +2140,10 @@ function createList() {
   const kind = (document.querySelector('input[name=lkind]:checked') || {}).value || "shows";
   if (kind === "collection") {
     const id = uniqueId(slug(name), new Set(db.collections.map(c => c.id)));
-    db.collections.push({id, name, shows: []}); save(); location.hash = "#lists-c-" + id; render(); collModal(id);
+    db.collections.push({id, name, shows: []}); save(); closeModal(); goTo("#lists-c-" + id); setTimeout(() => collModal(id), 60);
   } else {
     db.rankings.push({name, columns: LIST_KINDS[kind], items: []}); save();
-    const ri = db.rankings.length - 1; closeModal(); location.hash = "#lists-r-" + ri; render(); setTimeout(() => { const q = document.querySelector("#app .addq, .addq"); if (q) q.focus(); }, 60);
+    const ri = db.rankings.length - 1; closeModal(); goTo("#lists-r-" + ri); setTimeout(() => { const q = document.querySelector("#app .addq, .addq"); if (q) q.focus(); }, 60);
   }
 }
 function listModal(ri) {
@@ -2091,7 +2164,7 @@ function listModal(ri) {
     ${addBox("modal", listKind(r), r.name)}
     <div class="field"><label>Drag ⠿ to reorder — the top one is #1</label><div id="lsrows">${view.lsItems.map((it, i) => row(it, i)).join("")}</div></div>
     <div class="row"><button class="btn warn" data-act="delList" data-i="${ri}">Delete list</button><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveList" data-i="${ri}">Save</button></div>`, true);
-  makeSortable(document.getElementById("lsrows"), ".lsrow", renumberLs);
+  makeSortable(document.getElementById("lsrows"), ".lsrow", renumberLs, () => { view.typed = true; });
 }
 let lsRow = null;
 function lsAdd() {
@@ -2188,7 +2261,7 @@ function cbBoard(s, l) {
   }
   return `<div class="cb-sum">${sum}</div><div class="cb-board" id="cbboard" data-show="${s.id}" data-l="${esc(l)}">${rows.join("")}</div>
     ${rest.length ? `<details class="cb-rest" ${rest.length <= 6 && all ? "open" : ""}><summary>${rest.length} not rated${all ? " yet" : " in " + esc(l)}</summary><div class="cb-who">${rest.map(c => cbChip(s, c, l)).join("")}</div></details>` : ""}
-    <p class="muted cb-hint">${all ? "Average of your season ratings, or your own overall rating where you gave one. Tap someone to see every season." : "Tap someone to change their rating, or drag them to another row (on the phone: hold, then drag)."}</p>`;
+    <p class="muted cb-hint">${all ? "Average of your season ratings, or your own overall rating where you gave one. Tap someone to see every season." : "Tap someone to see their rating and review, or drag them to another row to change it (on the phone: hold, then drag)."}</p>`;
 }
 /* everyone at once: a row per character, one bar running through the seasons they were in */
 function cbAll(s, st) {
@@ -2203,7 +2276,7 @@ function cbAll(s, st) {
     return `<button type="button" class="${p == null ? "cb-s0" : ""} ${x == null ? "cb-s1" : ""}" style="background:linear-gradient(90deg,${col(p == null ? v : (p + v) / 2)},${col(v)} 35%,${col(v)} 65%,${col(x == null ? v : (x + v) / 2)})" data-act="charSheet" data-id="${c.id}" data-l="${esc(l)}" aria-label="${esc(c.name)}, ${esc(l)}: ${fmt(v)}">${fmt(v)}</button>`; }).join("");
   return `<div class="cb-all" style="--n:${L.length}"><div class="cb-ah"><button type="button" class="cb-sort ${k === "first" ? "on" : ""}" data-act="cbSort" data-l="first">First seen</button><div class="cb-cells">${L.map(l => `<button type="button" class="${k === l ? "on" : ""}" data-act="cbSort" data-l="${esc(l)}" title="Sort by ${esc(l)}">${esc(short(l).slice(0, 5))}<small>${fmt(mean(s.characters.map(c => c.ratings[l]).filter(v => v != null)))}</small></button>`).join("")}</div><button type="button" class="cb-sort cb-ovr ${k === "score" ? "on" : ""}" data-act="cbSort" data-l="score">All time</button></div>
     ${list.map(c => `<div class="cb-ar"><button type="button" class="cb-who1" data-act="charSheet" data-id="${c.id}" data-l="all">${avatarHTML(c, "cb-av")}<b>${esc(c.name)}</b></button><div class="cb-cells cb-band">${bar(c)}</div><span class="cb-ovr">${pill(charScore(c))}</span></div>`).join("")}</div>
-    <p class="muted cb-hint">Tap a season on top to sort by it (the small number is the cast's average). Tap a bar to change that rating.</p>`;
+    <p class="muted cb-hint">Tap a season on top to sort by it (the small number is the cast's average). Tap a bar to open that season.</p>`;
 }
 function cbTime(s, st) {
   const L = cbLabels(s).filter(l => cbCount(s, l)), pins = st.pins.map(id => s.characters.find(c => c.id === id)).filter(Boolean);
@@ -2344,16 +2417,19 @@ function cbRate(id, l, v) {
   const [s, c] = findChar(id); if (!c) return;
   setCharRating(s, c, l, c.ratings[l] === v ? null : v);
   const row = document.querySelector(`#dlg [data-row="${CSS.escape(id)}"]`);
-  if (row) { row.outerHTML = rateRow(s, c, l); const t = document.querySelector(`#dlg [data-row="${CSS.escape(id)}"] .cb-text`); if (t) growNote(t); rateProgress(s); } else charSheet(id, l);
+  if (row) { row.outerHTML = rateRow(s, c, l); const t = document.querySelector(`#dlg [data-row="${CSS.escape(id)}"] .cb-text`); if (t) growNote(t); rateProgress(s); } else charSheet(id, l, true);
 }
-/* one character: every season as a bar, tap a season, tap a number */
-function charSheet(id, l) {
-  const [s, c] = findChar(id), L = cbLabels(s); if (!c) return;
+/* one character: every season as a bar. Opens to read; ★ switches to the 1–10 buttons and the text field */
+function charSheet(id, l, edit) {
+  const [s, c] = findChar(id); if (!c) return; const L = cbLabels(s);
   if (!l || l === "all") l = L.filter(x => c.ratings[x] != null).pop() || cbNext(s) || L[0];
-  const bars = L.map(x => { const v = c.ratings[x] ?? null; return `<button type="button" class="${x === l ? "on" : ""}" data-act="charSheet" data-id="${c.id}" data-l="${esc(x)}" title="${esc(x)}"><i style="height:${v == null ? 3 : v * 10}%;background:${v == null ? "var(--bg4)" : col(v)}"></i><b>${v == null ? "–" : fmt(v)}</b><span>${esc(short(x).slice(0, 6))}</span></button>`; }).join("");
+  const bars = L.map(x => { const v = c.ratings[x] ?? null; return `<button type="button" class="${x === l ? "on" : ""}" data-act="${edit ? "charEdit" : "charSheet"}" data-id="${c.id}" data-l="${esc(x)}" title="${esc(x)}"><i style="height:${v == null ? 3 : v * 10}%;background:${v == null ? "var(--bg4)" : col(v)}"></i><b>${v == null ? "–" : fmt(v)}</b><span>${esc(short(x).slice(0, 6))}</span></button>`; }).join("");
+  const p = L.length ? cbPrevAny(s, c, l) : null, v = c.ratings[l] ?? null, d = p && v != null ? v - p.v : 0;
+  const read = () => `<div class="cb-read"><div class="rh"><b>${esc(l)}</b>${pill(v)}<span class="muted">${v == null ? "not rated" : ""}${p ? `${v == null ? " · " : ""}${esc(short(p.l))}: ${fmt(p.v)}` : ""}</span>${d ? `<span class="${d > 0 ? "cb-up" : "cb-dn"}">${d > 0 ? "▲" : "▼"}${fmt(Math.abs(d))}</span>` : ""}</div>
+      ${hasNote(c, l) ? `<div class="prose">${blocks(c.notes[l])}</div>` : `<p class="muted">No review of ${esc(c.name)} for this season.</p>`}</div>`;
   openModal(`<div class="cb-chead">${avatarHTML(c)}<div><h2>${esc(c.name)}</h2><span class="muted">${esc(s.title)}${charScore(c) != null ? ` · ${c.overall != null ? "overall" : "average"} ${fmt(charScore(c))}` : ""}</span></div></div>
-    ${L.length ? `<div class="cb-bars" id="cbbars">${bars}</div><div class="cb-pick"><b>${esc(l)}</b>${cbNums(c, l, cbPrevAny(s, c, l))}</div>${noteBox(c, l)}` : '<p class="muted">Add a season to the show first.</p>'}
-    <div class="row" style="margin-top:18px"><a class="btn" data-act="cbOpen" data-id="${c.id}" href="${H.char(c.id)}">Open character page</a><span style="margin-left:auto"></span><button class="btn pri" data-act="cbDone">Done</button></div>`);
+    ${L.length ? `<div class="cb-bars" id="cbbars">${bars}</div>${edit ? `<div class="cb-pick"><b>${esc(l)}</b>${cbNums(c, l, p)}</div>${noteBox(c, l)}` : read()}` : '<p class="muted">Add a season to the show first.</p>'}
+    <div class="row" style="margin-top:18px"><a class="btn" data-act="cbOpen" data-id="${c.id}" href="${H.char(c.id)}">Character page</a><span style="margin-left:auto"></span>${edit || !L.length ? `<button class="btn pri" data-act="cbDone">Done</button>` : `<button class="btn" data-act="close">Close</button><button class="btn pri" data-act="charEdit" data-id="${c.id}" data-l="${esc(l)}">${v == null && !hasNote(c, l) ? "★ Rate" : "✎ Edit"}</button>`}</div>`);
   if (document.activeElement) document.activeElement.blur();
   const b = document.getElementById("cbbars"), on = b && b.querySelector(".on"); if (on) b.scrollLeft = on.offsetLeft - b.offsetLeft - (b.clientWidth - on.offsetWidth) / 2;
   document.querySelectorAll("#dlg .cb-text").forEach(growNote);
@@ -2411,7 +2487,6 @@ function entryThumb(e, size) {
   const s = e.showIds && e.showIds[0] && findShow(e.showIds[0]);
   return s ? `<div style="width:${Math.round(size * .82)}px;flex:none">${posterHTML(s, false)}</div>` : `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px;background:var(--bg4)">🏆</div>`;
 }
-const entryLink = e => { const [, c] = e.charId ? findChar(e.charId) : [null, null]; return c ? H.char(c.id) : e.showIds && e.showIds[0] ? H.show(e.showIds[0]) : ""; };
 function pageAwards(tabArg) {
   const ai = Math.max(0, db.awards.findIndex(x => x.name === (tabArg || (db.awards[0] || {}).name)));
   const a = db.awards[ai];
@@ -2439,7 +2514,7 @@ function awardModal(ai, ci, edit) {
   const a = db.awards[ai], cat = a.categories[ci];
   if (!edit) {
     openModal(`<div class="muted">${esc(a.name)} awards</div><h2 style="margin-top:2px">${esc(cat.name)}</h2>
-      ${cat.entries.length ? `<div class="awlist">${cat.entries.map((e, i) => { const go = entryLink(e); return `<${go ? `a href="${go}" data-act="close"` : "div"} class="awitem ${i === 0 ? "win" : ""}">
+      ${cat.entries.length ? `<div class="awlist">${cat.entries.map((e, i) => { const go = entryGo(e), link = go.startsWith("data-go") ? `a href="${go.slice(9, -1)}" data-act="close"` : go ? `a href="#" ${go}` : "div"; return `<${link} class="awitem ${i === 0 ? "win" : ""}">
         <span class="place">${i + 1}</span>${entryThumb(e, i === 0 ? 64 : 44)}<span class="t">${esc(e.text)}${i === 0 ? '<small>Winner</small>' : ""}</span>${go ? '<span class="go">›</span>' : ""}</${go ? "a" : "div"}>`; }).join("")}</div>`
         : `<div class="empty">No entries yet.</div>`}
       <div class="row" style="margin-top:16px"><span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="editAward" data-a="${ai}" data-c="${ci}">Edit</button></div>`);
@@ -2457,7 +2532,7 @@ function awardModal(ai, ci, edit) {
     <div id="awrows">${cat.entries.map(row).join("")}</div></div>
     <div class="row" style="margin:-4px 0 16px"><button class="btn sm" data-act="awAdd">+ Type one in yourself</button></div>
     <div class="row"><button class="btn warn" data-act="delCat" data-a="${ai}" data-c="${ci}">Delete category</button><span style="margin-left:auto"></span><button class="btn" data-act="openAward" data-a="${ai}" data-c="${ci}">Cancel</button><button class="btn pri" data-act="saveAward" data-a="${ai}" data-c="${ci}">Save</button></div>`, true);
-  makeSortable(document.getElementById("awrows"), ".awrow", renumberAw);
+  makeSortable(document.getElementById("awrows"), ".awrow", renumberAw, () => { view.typed = true; });
 }
 /* Drag-to-reorder for editor rows: works with mouse and touch (pointer events), plus ↑/↓ keys on the handle. */
 function makeSortable(box, rowSel, after, done = () => {}) {
@@ -2522,6 +2597,7 @@ function watchedOf(s) {
   const len = s.facts && s.facts.rt || (isAnime(s) ? 24 : 42); let eps = 0, min = 0;
   for (const se of s.seasons) {
     const m = se.mal; let n = se.episodes.reduce((k, e) => k + (e.r != null ? 1 + (e.watches || []).length : 0), 0);
+    if (n && (se.watches || []).length) n = Math.max(n, se.episodes.filter(e => e.r != null).length * (1 + se.watches.length));   // seen again as a whole season
     if (m) n = Math.max(n, (m.watched || 0) * (1 + (m.rewatched || 0)));
     if (!n && (s.status === "Finished" || se.score != null)) n = se.total || se.episodes.length;
     eps += n; min += n * (m && /movie/i.test(m.type || "") ? 100 : m && /special|music/i.test(m.type || "") ? Math.min(len, 24) : len);
@@ -2535,7 +2611,7 @@ function durParts(min) {
 const durText = min => durParts(min).filter((x, i) => i === 0 || x[0]).map(x => x.join(" ")).join(", ");
 const COUNTRY = c => { try { return new Intl.DisplayNames(["en"], {type: "region"}).of(c) || c; } catch (e) { return c; } };
 function pageStats() {
-  const o = view.st = Object.assign({kind: "all", most: "time", hist: "episodes", genre: "most", place: "net", time: "eps", show: "hi", season: "hi", ep: "hi", chr: "hi", wait: "time"}, view.st);
+  const now = db.shows.filter(s => s.status !== "Watchlist" || watchedOf(s).eps).map(s => s.id), lists = view.stLists = {}, o = view.st = Object.assign({kind: "all", most: "time", hist: "episodes", genre: "most", place: "net", time: "eps", show: "hi", season: "hi", ep: "hi", chr: "hi", wait: "time"}, view.st);
   const S = db.shows.filter(s => o.kind === "all" || (o.kind === "anime") === isAnime(s)), ids = new Set(S.map(s => s.id));
   const sw = (k, opts) => `<span class="stsw">${opts.map(([v, l]) => `<button type="button" data-act="stSet" data-k="${k}" data-v="${v}" class="${o[k] === v ? "on" : ""}">${l}</button>`).join("")}</span>`;
   const card = (t, inner, side = "", cls = "") => `<section class="stcard ${cls}"><header><h2>${t}</h2>${side}</header>${inner}</section>`;
@@ -2547,7 +2623,7 @@ function pageStats() {
   // ---- time and status
   const time = `<section class="stcard sttime"><header><h2>Time spent watching</h2></header><div class="stbig">${durParts(min).map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}<div><b>${eps.toLocaleString("en")}</b><span>episodes</span></div><div><b>${seen.length}</b><span>shows</span></div></div>
     <small>Roughly ${Math.round(min / 60).toLocaleString("en")} hours${known < seen.length * .9 ? `. Episode length is an estimate for ${seen.length - known} shows` : ", from the usual episode length of each show"}.</small></section>`;
-  const status = card("Your shows", `<div class="ststat">${STATUSES.map(st => [st, S.filter(s => s.status === st).length]).filter(x => x[1]).map(([st, n]) => `<a href="#shows-${slug(st)}"><b>${n}</b><span>${st}</span></a>`).join("")}</div>`);
+  const status = card("Your shows", `<div class="ststat">${STATUSES.map(st => [st, S.filter(s => s.status === st).length]).filter(x => x[1]).map(([st, n]) => `<a href="#shows-${slug(st)}" data-act="stStatus" data-v="${slug(st)}"><b>${n}</b><span>${st}</span></a>`).join("")}</div>`);
   // ---- most watched
   const most = [...seen].sort((a, b) => o.most === "time" ? b.min - a.min : b.eps - a.eps).slice(0, 12);
   const mostC = card("Most watched", row(most.map(x => tile(poster(x.s), o.most === "time" ? durText(x.min) : x.eps + " episodes", esc(x.s.title), `data-go="${H.show(x.s.id)}"`))), sw("most", [["time", "Time"], ["eps", "Episodes"]]));
@@ -2555,39 +2631,39 @@ function pageStats() {
   const E = allEpisodes().filter(x => ids.has(x.s.id) && x.e.r != null), SE = S.flatMap(s => s.seasons.map((se, si) => ({s, se, si, v: se.score ?? (se.episodes.filter(e => e.r != null).length > 2 ? seasonAvg(se) : null)}))).filter(x => x.v != null);
   const CH = everyone(allChars().filter(x => ids.has(x.s.id))).filter(x => x.v != null), SH = S.map(s => ({s, v: showScore(s)})).filter(x => x.v != null);
   const vals = {episodes: E.map(x => x.e.r), seasons: SE.map(x => x.v), shows: SH.map(x => x.v), characters: CH.map(x => x.v)}[o.hist], hist = Array.from({length: 10}, (_, i) => vals.filter(v => Math.max(1, Math.round(v)) === i + 1).length), hm = Math.max(1, ...hist);
-  const ratings = card("Ratings", vals.length ? `<div class="hist sthist">${hist.map((n, i) => `<div><span>${n || ""}</span><i style="height:${n / hm * 100}%;background:${col(i + 1)}"></i><span>${i + 1}</span></div>`).join("")}</div><small class="muted">${vals.length.toLocaleString("en")} ratings, ${fmt(mean(vals))} on average</small>` : none("No ratings here yet."), sw("hist", [["episodes", "Episodes"], ["seasons", "Seasons"], ["shows", "Shows"], ["characters", "Characters"]]));
+  const ratings = card("Ratings", vals.length ? `<div class="hist sthist">${hist.map((n, i) => `<div><span>${n || ""}</span><i style="height:${barH(n / hm, 42)};background:${col(i + 1)}"></i><span>${i + 1}</span></div>`).join("")}</div><small class="muted">${vals.length.toLocaleString("en")} ratings, ${fmt(mean(vals))} on average</small>` : none("No ratings here yet."), sw("hist", [["episodes", "Episodes"], ["seasons", "Seasons"], ["shows", "Shows"], ["characters", "Characters"]]));
   // ---- genres, places
-  const bars = (L, max, right, color) => L.length ? `<div class="stbars">${L.map(x => `<div><span title="${esc(x.t)}">${esc(x.t)}</span><i><u style="width:${Math.max(3, x.n / max * 100)}%${color ? `;background:${color(x)}` : ""}"></u></i><em>${right(x)}</em></div>`).join("")}</div>` : none("Nothing here yet.");
-  const group = f => { const m = {}; S.forEach(s => f(s).forEach(g => { if (g) (m[g] = m[g] || []).push(s); })); return Object.entries(m).map(([t, L]) => ({t, n: L.length, v: mean(L.map(showScore).filter(v => v != null))})).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t)); };
-  const G = group(s => (s.genres || []).filter(g => !["Anime", "Animation", "Adult Cast", "Award Winning", "Shounen", "Seinen", "Shoujo", "Josei"].includes(g))), gBest = G.filter(x => x.v != null && x.n >= 4).sort((a, b) => b.v - a.v).slice(0, 8);
+  const bars = (L, max, right, color) => L.length ? `<div class="stbars">${L.map(x => `<div data-act="stList" data-k="${esc(x.k)}"><span title="${esc(x.t)}">${esc(x.t)}</span><i><u style="width:${Math.max(3, x.n / max * 100)}%${color ? `;background:${color(x)}` : ""}"></u></i><em>${right(x)}</em></div>`).join("")}</div>` : none("Nothing here yet.");
+  const group = (kind, f) => { const m = {}; S.filter(s => now.includes(s.id)).forEach(s => f(s).forEach(g => { if (g) (m[g] = m[g] || []).push(s); })); return Object.entries(m).map(([t, L]) => { lists[kind + t] = {title: t, shows: L}; return {t, k: kind + t, n: L.length, v: mean(L.map(showScore).filter(v => v != null))}; }).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t)); };
+  const G = group("g:", s => (s.genres || []).filter(g => !["Anime", "Animation", "Adult Cast", "Award Winning", "Shounen", "Seinen", "Shoujo", "Josei"].includes(g))), gBest = G.filter(x => x.v != null && x.n >= 4).sort((a, b) => b.v - a.v).slice(0, 8);
   const genres = card("Genres", o.genre === "most" ? bars(G.slice(0, 8), G[0] ? G[0].n : 1, x => x.n) : bars(gBest.map(x => ({...x, n: x.v})), 10, x => fmt(x.v), x => col(x.v)), sw("genre", [["most", "Most"], ["best", "Best rated"]]));
-  const PL = group(s => s.facts ? [o.place === "net" ? s.facts.net : s.facts.co && COUNTRY(s.facts.co)] : []).slice(0, 8);
+  const PL = group("p:", s => s.facts ? [o.place === "net" ? s.facts.net : s.facts.co && COUNTRY(s.facts.co)] : []).slice(0, 8);
   const places = card("Where they're from", PL.length ? bars(PL, PL[0].n, x => x.n) : none(TMDB.ready() ? "Being looked up, this takes a minute or two." : "This needs your TMDB key, which only works in the web app."), sw("place", [["net", "Networks"], ["co", "Countries"]]));
   // ---- over time
   const typed = typedDays(), logs = allLogs().filter(l => ids.has(l.s.id) && !typed.has(l.d)), months = [];
   if (logs.length) { const ds = logs.map(l => l.d.slice(0, 7)).sort(); let [y, m] = ds[0].split("-").map(Number); const end = todayIso().slice(0, 7); for (let k = 0; k < 240; k++) { const id = `${y}-${String(m).padStart(2, "0")}`; months.push({id, n: 0, l: (m === 1 || !months.length ? "’" + String(y).slice(2) + " " : "") + dstr({m, y}).split(" ")[0].slice(0, 3)}); if (id === end) break; if (++m > 12) { m = 1; y++; } } const at = Object.fromEntries(months.map(x => [x.id, x])); logs.forEach(l => { if (at[l.d.slice(0, 7)]) at[l.d.slice(0, 7)].n++; }); }
   const MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]; months.forEach((x, i) => { const m = +x.id.slice(5); x.l = MN[m - 1]; x.y = m === 1 || !i ? x.id.slice(0, 4) : ""; });
-  const fin = {}; S.forEach(s => { const y = s.dates && s.dates.end && s.dates.end.y || (s.status === "Finished" && parseInt(s.year)) || 0; if (y) fin[y] = (fin[y] || 0) + 1; });
+  const fin = {}; let noYear = 0; S.forEach(s => { const y = s.dates && s.dates.end && s.dates.end.y || (s.status === "Finished" && parseInt(s.year)) || 0; if (y) fin[y] = (fin[y] || 0) + 1; else if (s.status === "Finished") noYear++; });
   const fy = Object.keys(fin).map(Number), years = fy.length ? Array.from({length: Math.max(...fy) - Math.min(...fy) + 1}, (_, i) => ({l: String(Math.min(...fy) + i), n: fin[Math.min(...fy) + i] || 0, y: ""})) : [];
   const mode = o.time === "eps" && !logs.length ? "fin" : o.time, TL = mode === "eps" ? months.slice(-36) : years, tm = Math.max(1, ...TL.map(x => x.n));
   const wd = Array(7).fill(0); logs.forEach(l => wd[(new Date(l.d + "T12:00:00").getDay() + 6) % 7]++);
   const DN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], days = [...new Set(logs.map(l => l.d))].sort(); let run = 0, bestRun = 0, runEnd = "", prev = 0; days.forEach(d => { const t = Date.parse(d + "T12:00:00Z"); run = t - prev === 864e5 ? run + 1 : 1; prev = t; if (run > bestRun) { bestRun = run; runEnd = d; } });
   const perDay = {}; logs.forEach(l => perDay[l.d] = (perDay[l.d] || 0) + 1); const top = Object.entries(perDay).sort((a, b) => b[1] - a[1])[0];
-  const over = card("Over the years", TL.length ? `<div class="sttl" id="sttl">${TL.map(x => `<div title="${x.n}"><span>${x.n || ""}</span><i style="height:${x.n / tm * 100}%"></i><em>${x.l}${mode === "eps" ? `<b>${x.y || "&nbsp;"}</b>` : ""}</em></div>`).join("")}</div>
-    ${logs.length ? `<div class="stfacts"><div><i>🛋️</i><span>Your binge day</span><b>${DN[wd.indexOf(Math.max(...wd))]}</b></div><div><i>💤</i><span>Your rest day</span><b>${DN[wd.indexOf(Math.min(...wd))]}</b></div><div><i>🔥</i><span>Longest streak</span><b>${bestRun} days</b><small>until ${fmtIso(runEnd)}</small></div><div><i>📺</i><span>Busiest day</span><b>${top[1]} episodes</b><small>${fmtIso(top[0])}</small></div></div>` : ""}${typed.size && logs.length ? `<small class="muted">Without the days you typed in old notes (${[...typed].sort().map(fmtIso).join(", ")}).</small>` : ""}` : none("No dates here yet."), sw("time", [["eps", "Episodes"], ["fin", "Finished shows"]]), "wide");
+  const over = card("Over the years", TL.length ? `<div class="sttl" id="sttl">${TL.map(x => `<div title="${x.n}"><span>${x.n || ""}</span><i style="height:${barH(x.n / tm, mode === "eps" ? 62 : 44)}"></i><em>${x.l}${mode === "eps" ? `<b>${x.y || "&nbsp;"}</b>` : ""}</em></div>`).join("")}</div>
+    ${logs.length ? `<div class="stfacts"><div><i>🛋️</i><span>Your binge day</span><b>${DN[wd.indexOf(Math.max(...wd))]}</b></div><div><i>💤</i><span>Your rest day</span><b>${DN[wd.indexOf(Math.min(...wd))]}</b></div><div><i>🔥</i><span>Longest streak</span><b>${bestRun} ${bestRun === 1 ? "day" : "days"}</b><small>until ${fmtIso(runEnd)}</small></div><div><i>📺</i><span>Busiest day</span><b>${top[1]} ${top[1] === 1 ? "episode" : "episodes"}</b><small>${fmtIso(top[0])}</small></div></div>` : ""}${mode === "fin" && noYear ? `<small class="muted">${noYear} finished ${noYear === 1 ? "show has" : "shows have"} no year yet, so ${noYear === 1 ? "it isn't" : "they aren't"} in this chart.</small>` : ""}${typed.size && logs.length ? `<small class="muted">Without the days you typed in old notes (${[...typed].sort().map(fmtIso).join(", ")}).</small>` : ""}` : none("No dates here yet."), sw("time", [["eps", "Episodes"], ["fin", "Finished shows"]]), "wide");
   // ---- best and worst
   const hl = k => sw(k, [["hi", "Highest"], ["lo", "Lowest"]]), pick = (L, k, v, tie = () => 0) => [...L].sort((a, b) => (o[k] === "hi" ? v(b) - v(a) : v(a) - v(b)) || tie(b) - tie(a)).slice(0, 12), star = v => `<span class="stv" style="background:${col(v)}">${fmt(v)}</span>`;
   const shows = card("Shows", row(pick(SH, "show", x => x.v, x => allEps(x.s).length).map(x => tile(poster(x.s), esc(x.s.title), "", `data-go="${H.show(x.s.id)}"`, star(x.v)))), hl("show"));
-  const seas = card("Seasons", row(pick(SE, "season", x => x.v, x => x.se.episodes.length).map(x => tile(poster(x.s), esc(short(x.se.label)), esc(x.s.title), `data-go="${H.show(x.s.id, "seasons")}"`, star(x.v)))), hl("season"));
+  const seas = card("Seasons", row(pick(SE, "season", x => x.v, x => x.se.episodes.length).map(x => tile(poster(x.s), esc(short(x.se.label)), esc(x.s.title), `data-act="openSeason" data-id="${x.s.id}" data-i="${x.si}"`, star(x.v)))), hl("season"));
   const epis = E.length ? card("Episodes", row(pick(E, "ep", x => x.e.r, x => (x.e.rev || "").length).map(x => tile(poster(x.s), esc(x.e.t || "Episode " + x.e.n), esc(x.s.title), `data-act="openEp" data-id="${x.s.id}" data-i="${x.si}" data-n="${x.e.n}"`, star(x.e.r) + `<span class="step">${esc(short(x.se.label))} E${x.e.n}</span>`))), hl("ep")) : "";
   const chars = CH.length ? card("Characters", row(pick(CH, "chr", x => x.v, x => Object.keys(x.c.ratings).length).map(x => tile(avatarHTML(x.c, "stface"), esc(x.c.name), esc(x.sub), `data-go="${H.char(x.c.id)}"`, star(x.v)))), hl("chr")) : "";
   // ---- actors
-  const P = {}; S.forEach(s => ((s.facts || {}).act || []).forEach(([id, name, pic, n]) => { const p = P[id] = P[id] || {name, pic, n: 0, in: []}; p.n += n; p.in.push(s); }));
-  const act = Object.values(P).filter(p => p.in.length > 1).sort((a, b) => b.in.length - a.in.length || b.n - a.n).slice(0, 12);
-  const actors = act.length ? card(o.kind === "anime" ? "Voices you hear most" : "Actors you see most", row(act.map(p => tile(p.pic ? `<img src="${TMDB_IMG}w185${esc(p.pic)}" alt="" loading="lazy" data-name="${esc(p.name)}" class="stimg">` : `<div class="stimg stno" style="background:${gradient(p.name)}">${esc(p.name.split(" ").map(w => w[0]).slice(0, 2).join(""))}</div>`, esc(p.name), p.in.length + " shows", `data-act="stActor" data-t="${esc(p.name + ": " + p.in.map(s => s.title).join(", "))}"`)))) : "";
+  const P = {}; S.filter(s => now.includes(s.id)).forEach(s => ((s.facts || {}).act || []).forEach(([id, name, pic, n]) => { const p = P[id] = P[id] || {id, name, pic, n: 0, in: []}; p.n += n; p.in.push(s); }));
+  const act = Object.values(P).filter(p => p.in.length > 1).sort((a, b) => b.in.length - a.in.length || b.n - a.n).slice(0, 12); act.forEach(p => lists["a:" + p.id] = {title: p.name, pic: p.pic, shows: p.in});
+  const actors = act.length ? card(o.kind === "anime" ? "Voices you hear most" : "Actors you see most", row(act.map(p => tile(p.pic ? `<img src="${TMDB_IMG}w185${esc(p.pic)}" alt="" loading="lazy" data-name="${esc(p.name)}" class="stimg">` : `<div class="stimg stno" style="background:${gradient(p.name)}">${esc(p.name.split(" ").map(w => w[0]).slice(0, 2).join(""))}</div>`, esc(p.name), p.in.length + " shows", `data-act="stList" data-k="a:${p.id}"`)))) : "";
   // ---- watchlist
-  const WL = S.filter(s => s.status === "Watchlist").map(s => { const m = s.seasons.reduce((n, se) => n + (se.mal && se.mal.total || se.total || se.episodes.length), 0), n = m || (s.facts || {}).eps || 0; return {s, n, min: n * ((s.facts || {}).rt || (isAnime(s) ? 24 : 42))}; }).filter(x => x.n).sort((a, b) => o.wait === "time" ? b.min - a.min : b.n - a.n);
-  const wait = WL.length ? card("Still on your watchlist", `<p class="stline"><b>${durText(WL.reduce((n, x) => n + x.min, 0))}</b> or ${WL.reduce((n, x) => n + x.n, 0).toLocaleString("en")} episodes, longest first</p>` + row(WL.slice(0, 12).map(x => tile(poster(x.s), o.wait === "time" ? durText(x.min) : x.n + " episodes", esc(x.s.title), `data-go="${H.show(x.s.id)}"`))), sw("wait", [["time", "Time"], ["eps", "Episodes"]])) : "";
+  const WL0 = S.filter(s => s.status === "Watchlist").length, WL = S.filter(s => s.status === "Watchlist").map(s => { const m = s.seasons.reduce((n, se) => n + (se.mal && se.mal.total || se.total || se.episodes.length), 0), n = m || (s.facts || {}).eps || 0; return {s, n, min: n * ((s.facts || {}).rt || (isAnime(s) ? 24 : 42))}; }).filter(x => x.n).sort((a, b) => o.wait === "time" ? b.min - a.min : b.n - a.n);
+  const wait = WL.length ? card("Still on your watchlist", `<p class="stline"><b>${durText(WL.reduce((n, x) => n + x.min, 0))}</b> or ${WL.reduce((n, x) => n + x.n, 0).toLocaleString("en")} episodes, longest first${WL0 > WL.length ? `. ${WL0 - WL.length} more without a known number of episodes` : ""}</p>` + row(WL.slice(0, 12).map(x => tile(poster(x.s), o.wait === "time" ? durText(x.min) : x.n + " episodes", esc(x.s.title), `data-go="${H.show(x.s.id)}"`))), sw("wait", [["time", "Time"], ["eps", "Episodes"]])) : "";
   // ---- writing, awards, tags, rewatches
   const RV = E.filter(x => x.e.rev), wc = t => (String(t).match(/\S+/g) || []).length, long = [...RV].sort((a, b) => wc(b.e.rev) - wc(a.e.rev)).slice(0, 3);
   const writing = RV.length ? card("Your longest reviews", `<p class="stline"><b>${RV.length.toLocaleString("en")}</b> episode reviews, <b>${RV.reduce((n, x) => n + wc(x.e.rev), 0).toLocaleString("en")}</b> words</p>${long.map(x => `<div class="strev" data-act="openEp" data-id="${x.s.id}" data-i="${x.si}" data-n="${x.e.n}"><div class="mp">${poster(x.s)}</div><div><b>${esc(x.e.t || "Episode " + x.e.n)}</b> ${pill(x.e.r)}<small>${esc(x.s.title)} · ${esc(short(x.se.label))} E${x.e.n} · ${wc(x.e.rev)} words</small><p>${esc(x.e.rev.replace(/\s+/g, " ").slice(0, 190))}…</p></div></div>`).join("")}`) : "";
@@ -2600,6 +2676,16 @@ function pageStats() {
   ${o.kind !== "anime" ? `<div class="stgrid" style="margin-top:20px">${statsExtrasHTML(ids)}</div>` : ""}`;
 }
 
+/* the timeline starts at the newest month that has something in it, not at a stretch of empty ones */
+function timelineEnd() { const t = document.getElementById("sttl"), full = t && [...t.children].filter(x => x.title !== "0").pop(); if (full) t.scrollLeft = full.offsetLeft - t.offsetLeft + full.offsetWidth - t.clientWidth; }
+/* the shows behind an actor, a network, a country or a genre */
+function showsSheet(x) {
+  if (!x) return;
+  const L = [...x.shows].sort((a, b) => (showScore(b) ?? -1) - (showScore(a) ?? -1) || a.title.localeCompare(b.title));
+  openModal(`<div class="shhead">${x.pic ? `<img src="${TMDB_IMG}w185${esc(x.pic)}" alt="" onerror="this.remove()">` : ""}<div><h2>${esc(x.title)}</h2><span class="muted">${L.length} of your shows, best rated first</span></div></div>
+    <div class="shsheet">${L.map(s => `<a href="${H.show(s.id)}" data-act="close">${imgSrc(s.poster) ? `<img class="thumb" src="${imgSrc(s.poster)}" alt="" loading="lazy">` : '<span class="thumb"></span>'}<span class="x"><b>${esc(s.title)}</b><small>${esc(s.status)}</small></span>${pill(showScore(s))}</a>`).join("")}</div>
+    <div class="row" style="margin-top:14px"><span style="margin-left:auto"></span><button class="btn pri" data-act="close">Close</button></div>`);
+}
 /* check list */
 const openChecks = () => (db.checks || []).filter(c => !db.dismissed.includes(c));
 function pageCheck() {
@@ -2608,11 +2694,24 @@ function pageCheck() {
 }
 
 /* ---------------- modals & editing ---------------- */
-function openModal(html, wide) { const d = document.getElementById("dlg"); d.className = "dlg" + (wide ? " wide" : ""); d.innerHTML = html; document.getElementById("modal").classList.add("open"); const f = d.querySelector("input,textarea,select"); if (f) f.focus(); }
-function closeModal() { view.picsOpen = null; document.getElementById("modal").classList.remove("open"); if (Sync.pendingRender || view.dirtyModal) { Sync.pendingRender = false; view.dirtyModal = false; render(); } }
-document.getElementById("modal").addEventListener("mousedown", e => { if (e.target.id === "modal") closeModal(); });
+function openModal(html, wide) {
+  const d = document.getElementById("dlg"); d.className = "dlg" + (wide ? " wide" : ""); d.innerHTML = html; d.scrollTop = 0; document.getElementById("modal").scrollTop = 0; document.getElementById("modal").classList.add("open");
+  view.typed = false; if (!inWin()) setState({win: 1, k: Nav.key}, true);
+  const f = d.querySelector("input,textarea,select"); (f && !matchMedia("(pointer:coarse)").matches ? f : d).focus({preventScroll: true});   // on the phone the keyboard waits until you tap a field
+}
+function closeModal() {
+  const was = winOpen(); view.picsOpen = null; view.typed = false; document.getElementById("modal").classList.remove("open");
+  if (was) setTimeout(() => { if (inWin() && !winOpen()) { Nav.backing = true; history.back(); } }, 0);
+  if (Sync.pendingRender || view.dirtyModal) { Sync.pendingRender = false; view.dirtyModal = false; render(); }
+}
+/* closing a window with a Save button and unsaved typing asks first */
+const EDITS = ["saveEp", "saveShow", "saveSeason", "saveChar", "saveList", "saveColl", "saveAward"].map(x => `#dlg [data-act="${x}"]`).join(",");
+const okToLeave = () => !view.typed || !document.querySelector(EDITS) || confirm("You haven't saved yet. Close anyway and lose what you typed?");
+function tryClose() { if (!okToLeave()) return false; closeModal(); return true; }
+for (const ev of ["input", "change"]) document.getElementById("dlg").addEventListener(ev, e => { if (!e.target.matches(".addq,#f-cfind,#f-tnew,#f-nsel")) view.typed = true; });
+document.getElementById("modal").addEventListener("mousedown", e => { if (e.target.id === "modal") { e.preventDefault(); tryClose(); } });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") closeModal();
+  if (e.key === "Escape" && winOpen()) tryClose();
   if (e.key === "Enter" && e.target.classList && e.target.classList.contains("award")) e.target.click();
 });
 const field = (label, inner) => `<div class="field"><label>${label}</label>${inner}</div>`;
@@ -2638,6 +2737,26 @@ function editShowModal(s) {
     ${field("Overall thoughts — one paragraph per line, “## ” for a heading, “- ” for a bullet", `<textarea id="f-thoughts">${esc(blocksToText(s.thoughts))}</textarea>`)}
     ${!isNew && s.intro.length ? field("Intro notes", `<textarea id="f-intro" style="min-height:70px">${esc(blocksToText(s.intro))}</textarea>`) : ""}
     <div class="row" style="margin-top:8px">${isNew ? "" : `<button class="btn warn" data-act="deleteShow" data-id="${s.id}">Delete show</button>`}<span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn pri" data-act="saveShow" data-id="${isNew ? "" : s.id}">${isNew ? "Add show" : "Save"}</button></div>`);
+}
+/* an episode to read: tapping one anywhere in the app lands here, changing it is a button */
+function epView(showId, si, n) {
+  const s = findShow(showId), se = s && s.seasons[si]; if (!se) return;
+  const e = se.episodes.find(x => x.n === n) || {n, r: null}, had = e.r != null || !!e.rev;
+  const all = s.seasons.flatMap((x, i) => x.episodes.map(y => ({i, x, n: y.n}))), k = all.findIndex(x => x.i === si && x.n === n), prev = k > 0 ? all[k - 1] : null, next = k >= 0 ? all[k + 1] : null;
+  const wide = imgSrc(s.banner) || imgSrc((s.cast || [])[0]), tags = tagsOf(s, se, e), old = e.watches || [];
+  const step = (x, l, r) => x ? `<button class="btn sm" data-act="openEp" data-id="${s.id}" data-i="${x.i}" data-n="${x.n}" aria-label="${l ? "Previous" : "Next"} episode">${l}${x.i !== si ? esc(short(x.x.label).slice(0, 8)) + " " : ""}E${x.n}${r}</button>` : "";
+  const lists = had ? db.rankings.map((r, ri) => { if (listKind(r) !== "e") return ""; const at = pickIn(r.items, pickKey("e", s.id, se.label, n)); return at >= 0 ? `<a class="tag" href="#lists-r-${ri}" data-act="close">★ ${esc(r.name)} #${at + 1}</a>` : ""; }).join("") : "";
+  openModal(`<div class="epv">${wide ? `<div class="epv-pic" id="epvpic" style="background-image:url('${wide}')"></div>` : ""}
+    <div class="epv-crumbs"><a class="tag" href="${H.show(s.id)}" data-act="close">${esc(s.title)} ›</a><a class="tag" href="#" data-act="openSeason" data-id="${s.id}" data-i="${si}">${esc(se.label)} ›</a><span class="muted">Episode ${n}</span></div>
+    <div class="epv-head">${imgSrc(s.poster) ? `<img src="${imgSrc(s.poster)}" alt="" onerror="this.remove()">` : ""}<div><h2>${esc(e.t || "Episode " + n)}</h2>
+      <div class="epv-facts">${pill(e.r, "lg")}<span class="muted">${e.r == null ? "not rated yet" : e.d ? (old.length ? "last watched " : "") + fmtIso(e.d) : "no date"}</span></div></div></div>
+    ${tags.length || lists ? `<div class="epv-tags">${tags.map(x => `<span class="tag">${esc(x)}</span>`).join("")}${lists}</div>` : ""}
+    ${e.note ? `<p class="muted">${esc(e.note)}</p>` : ""}
+    ${e.rev ? `<div class="prose epv-rev">${paras(e.rev)}</div>` : `<p class="muted epv-rev">You haven't written a review for this episode.</p>`}
+    ${old.map((w, i) => `<details class="oldrev" ${w.rev ? "" : "open"}><summary>${i ? "Rewatch " + i : "First watch"} · ${w.d ? fmtIso(w.d) : "no date"} ${pill(w.r)}</summary>${w.rev ? `<div class="prose">${paras(w.rev)}</div>` : ""}</details>`).join("")}
+    ${TMDB.ready() && s.tmdb ? `<div id="tmdbep" class="tmdbep muted"></div>` : ""}
+    <div class="row">${step(prev, "← ", "")}${step(next, "", " →")}<span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="editEp" data-id="${s.id}" data-i="${si}" data-n="${n}" data-read="1">${had ? "✎ Edit" : "★ Rate"}</button></div></div>`, true);
+  if (TMDB.ready() && s.tmdb) tmdbEp(showId, si, n);
 }
 function episodeModal(showId, si, n, opts = {}) {
   const s = findShow(showId), se = s.seasons[si];
@@ -2667,7 +2786,7 @@ function episodeModal(showId, si, n, opts = {}) {
     <div class="row">
       ${log ? "" : `<button class="btn sm" data-act="epNav" data-id="${s.id}" data-i="${si}" data-n="${prev ?? ""}" ${prev == null ? "disabled" : ""}>← E${prev ?? ""}</button>
       <button class="btn sm" data-act="epNav" data-id="${s.id}" data-i="${si}" data-n="${next ?? ""}" ${next == null ? "disabled" : ""}>E${next ?? ""} →</button>`}
-      <span style="margin-left:auto"></span><button class="btn" data-act="close">${log ? "Cancel" : "Close"}</button><button class="btn pri" data-act="saveEp" data-id="${s.id}" data-i="${si}" data-n="${n}" data-log="${log ? 1 : ""}">${log ? "Log episode" : "Save"}</button></div>`, true);
+      <span style="margin-left:auto"></span><button class="btn" data-act="${opts.read ? "openEp" : "close"}" data-id="${s.id}" data-i="${si}" data-n="${n}">Cancel</button><button class="btn pri" data-act="saveEp" data-id="${s.id}" data-i="${si}" data-n="${n}" data-log="${log ? 1 : ""}" data-read="${opts.read ? 1 : ""}">${log ? "Log episode" : "Save"}</button></div>`, true);
   const rwBox = document.getElementById("f-rw"), day0 = d ? dstr(d) : "";
   if (rwBox && !log) rwBox.onchange = () => { const f = document.getElementById("f-ed"), now = dstr(isoToDate(todayIso())); if (rwBox.checked && f.value.trim() === day0) f.value = now; else if (!rwBox.checked && f.value.trim() === now) f.value = day0; };   // a rewatch happens today
   const tin = document.getElementById("f-tag");
@@ -2679,11 +2798,12 @@ function episodeModal(showId, si, n, opts = {}) {
     document.getElementById("f-lep").onchange = reopen;
   }
 }
-function saveEpisode(showId, si, n, quiet) {
+function saveEpisode(showId, si, n, quiet, log) {
   const s = findShow(showId), se = s.seasons[si];
   let e = se.episodes.find(x => x.n === n);
   const t = val("f-et").trim(), r = numOrNull(val("f-er")), rev = val("f-erev").trim(), d = parseDate(val("f-ed"));
   const rw = document.getElementById("f-rw"), isRewatch = rw && rw.checked;
+  if (log && r == null && !rev) return false;                                 // an empty log changes nothing, not even the date
   const tagsTouched = JSON.stringify(view.epTags) !== JSON.stringify((e && e.tags) || []) || JSON.stringify(view.epNoTags) !== JSON.stringify((e && e.notags) || []);
   const known = !!e;                                                          // was it on the season's list already?
   if (!e) { if (!t && r == null && !rev && !tagsTouched) return false; e = {n, r: null}; se.episodes.push(e); se.episodes.sort((a, b) => a.n - b.n); }
@@ -2693,8 +2813,8 @@ function saveEpisode(showId, si, n, quiet) {
     (e.watches = e.watches || []).push({r: e.r, d: e.d || null, rev: e.rev || null});
     e.r = r; if (rev) e.rev = rev; else delete e.rev;
   } else if (!isRewatch) {
-    e.r = r;
-    if (rev) e.rev = rev; else delete e.rev;
+    if (r != null || !log) e.r = r;
+    if (rev) e.rev = rev; else if (!log) delete e.rev;                         // the log window starts empty: an empty field there isn't "delete my review"
   }
   if (t) e.t = t; else delete e.t;
   // the day: what's in the field. A day that was only suggested counts once there's a rating or a review;
@@ -2711,6 +2831,12 @@ function saveEpisode(showId, si, n, quiet) {
   if (view.epNoTags.length) e.notags = [...view.epNoTags]; else delete e.notags;
   if (JSON.stringify(e) !== before) { save(); if (!quiet) toast(isRewatch ? "Rewatch logged" : "Episode saved"); return true; }
   return false;
+}
+/* a date that can't be read is pointed out instead of being dropped */
+function dateOk(id, needYear) {
+  const el = document.getElementById(id), x = el && el.value.trim(); if (!x || x === el.defaultValue) return true;
+  const d = parseDate(x); if (d && (d.y || !needYear)) return true;
+  toast(d ? "Add the year to the date, like 03.08.2024" : `“${x}” isn't a date I can read. Write it like 03.08.2024`); el.focus(); return false;
 }
 /* ---------- season wrap-up: rating and review, characters, best episodes — each step saves by itself ---------- */
 const allRated = se => se.episodes.length > 1 && se.episodes.every(e => e.r != null) && (!se.total || se.episodes.length >= se.total);
@@ -2752,13 +2878,13 @@ function wrapModal(showId, label, step = 1) {
   document.getElementById("modal").scrollTop = 0; document.getElementById("dlg").scrollTop = 0;
   if (step === 1) {
     const sc = document.getElementById("f-wscore"), tx = document.getElementById("f-wtext");
-    sc.oninput = () => { const v = numOrNull(sc.value); se.score = v; se.scoreSrc = "app"; document.querySelectorAll("#dlg .ratechips a").forEach(x => x.classList.toggle("on", +x.dataset.v === v)); save(); };
+    sc.oninput = () => { const v = numOrNull(sc.value), x = findShow(showId).seasons.find(y => y.label === label); x.score = v; x.scoreSrc = "app"; document.querySelectorAll("#dlg .ratechips a").forEach(x => x.classList.toggle("on", +x.dataset.v === v)); save(); };
     tx.oninput = () => { const x = findShow(showId).seasons.find(y => y.label === label); x.text = textToBlocks(tx.value); save(); };
   }
   if (step === 2) { document.getElementById("f-cbnew").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); cbAddChar(showId); } }; rateProgress(s); document.querySelectorAll("#dlg .cb-text").forEach(growNote); }
 }
 function wrapSet(kind, v) {
-  const s = findShow(view.wrap.id), se = s.seasons.find(x => x.label === view.wrap.l);
+  const s = findShow(view.wrap.id), se = s && s.seasons.find(x => x.label === view.wrap.l); if (!se) return;
   if (kind === "score") { se.score = se.score === +v ? null : +v; se.scoreSrc = "app"; document.getElementById("f-wscore").value = se.score ?? ""; document.querySelectorAll("#dlg .ratechips a").forEach(x => x.classList.toggle("on", +x.dataset.v === se.score)); save(); return; }
   if (kind === "show") { s.rating = s.rating === +v ? null : +v; s.ratingSrc = "app"; }
   if (kind === "status") {
@@ -2811,6 +2937,7 @@ function upNextHTML() {
 function saveShow(id) {
   const title = val("f-title").trim();
   if (!title) { toast("Give the show a title"); return; }
+  if (!dateOk("f-start") || !dateOk("f-end")) return;
   let s = id ? findShow(id) : null;
   if (!s) {
     s = {id: uniqueId(slug(title), new Set(db.shows.map(x => x.id))), title, genres: [], status: "Watching", deepDive: false, year: null, dates: null,
@@ -2828,11 +2955,11 @@ function saveShow(id) {
   s.year = val("f-year").trim() || null;
   s.deepDive = document.getElementById("f-deep").checked;
   const st = parseDate(val("f-start")), en = parseDate(val("f-end"));
-  s.dates = st || en ? {raw: [val("f-start"), val("f-end")].filter(Boolean).join(" – "), start: st, end: en} : null;
+  if (val("f-start") !== document.getElementById("f-start").defaultValue || val("f-end") !== document.getElementById("f-end").defaultValue) s.dates = st || en ? {raw: [val("f-start"), val("f-end")].filter(Boolean).join(" – "), start: st, end: en} : null;
   s.thoughts = textToBlocks(val("f-thoughts"));
   if (document.getElementById("f-intro")) s.intro = textToBlocks(val("f-intro"));
   save(); closeModal();
-  location.hash = H.show(s.id); render();
+  const on = route(); if (!(on.page === "show" && on.arg[0] === s.id)) goTo(H.show(s.id)); render();
 }
 function editSeasonModal(s, i) {
   const isNew = i == null;
@@ -2854,23 +2981,29 @@ function saveSeason(id, i) {
   const s = findShow(id);
   const isNew = i === "" || i == null;
   const se = isNew ? {label: "", key: "", score: null, scoreSrc: null, text: [], episodes: [], extra: false} : s.seasons[parseInt(i)];
-  const oldLabel = se.label;
+  const oldLabel = se.label, wanted = val("f-label").trim() || oldLabel || "Season";
+  if (s.seasons.some(x => x !== se && x.label === wanted)) { toast(`${s.title} already has a “${wanted}”`); return; }
   const srw = document.getElementById("f-srw");
   if (srw && srw.checked) { (se.watches = se.watches || []).push({score: se.score, text: clone(se.text), d: todayIso()}); }
-  se.label = val("f-label").trim() || oldLabel || "Season";
+  se.label = wanted;
   se.key = se.label.toLowerCase();
   const sc = numOrNull(val("f-score"));
   if (sc !== se.score) { se.score = sc; se.scoreSrc = "app"; }
   const old = Object.fromEntries(se.episodes.map(e => [e.n, e]));
   se.episodes = [...document.querySelectorAll("#epedit input")].map(inp => ({...(old[inp.dataset.ep] || {n: parseInt(inp.dataset.ep)}), r: numOrNull(inp.value)}));
-  const keep = e => e.r != null || e.note || e.t || e.rev;
+  se.episodes.push(...Object.values(old).filter(e => !se.episodes.some(x => x.n === e.n))); se.episodes.sort((a, b) => a.n - b.n);
+  const keep = e => e.r != null || e.note || e.t || e.rev || e.d || (e.watches || []).length;
   while (se.episodes.length && !keep(se.episodes[se.episodes.length - 1])) se.episodes.pop();
   se.text = textToBlocks(val("f-text"));
   if (isNew) s.seasons.push(se);
-  if (oldLabel && oldLabel !== se.label) s.characters.forEach(c => { if (c.ratings[oldLabel] != null) { c.ratings[se.label] = c.ratings[oldLabel]; delete c.ratings[oldLabel]; } });
+  if (oldLabel && oldLabel !== se.label) {                                     // ratings, character reviews and list entries move along with the new name
+    s.characters.forEach(c => { for (const m of [c.ratings, c.notes || {}]) if (m[oldLabel] != null) { m[se.label] = m[oldLabel]; delete m[oldLabel]; } });
+    const moved = it => { const p = String(it.pick || "").split("|"); if ((p[0] === "a" || p[0] === "e") && p[1] === s.id && p[2] === oldLabel) { p[2] = se.label; it.pick = p.join("|"); } };
+    db.rankings.forEach(x => x.items.forEach(moved)); db.awards.forEach(a => a.categories.forEach(c => c.entries.forEach(moved)));
+  }
   view.openSeason = s.id + "|" + (isNew ? s.seasons.length - 1 : i);
   save(); closeModal();
-  location.hash = H.show(s.id, "seasons"); render();
+  goTo(H.show(s.id, "seasons")); render();
 }
 function editCharModal(s, c) {
   const isNew = !c;
@@ -2903,7 +3036,7 @@ function saveChar(showId, id) {
   c.notes = Object.fromEntries(Object.entries(view.charNotesDraft || {}).filter(([, v]) => v && v.length));
   save(); closeModal(); charPicsSoon();
   if (added && route().page === "show") { render(); if (cbLabels(s).length && !Object.keys(c.ratings).length) charSheet(c.id, view.cb && view.cb.l); return; }
-  location.hash = H.char(c.id); render();
+  goTo(H.char(c.id)); render();
 }
 function picturesModal(t, id) {
   const isShow = t === "show";
@@ -3405,13 +3538,14 @@ async function tmdbPics(t, id) {
 }
 /* episode window: fill in the title and offer the TMDB summary (folded away — spoilers) */
 async function tmdbEp(showId, si, n) {
-  const box = document.getElementById("tmdbep"); if (!box) return;
+  const box = document.getElementById("tmdbep"), pic = document.getElementById("epvpic"); if (!box) return;
   const s = findShow(showId), se = s && s.seasons[si], num = se && seasonNum(se); if (num == null) return;
   try {
     const tid = await tmdbFindShow(s); if (!tid) return;
     const sd = await TMDB.get(`/tv/${tid}/season/${num}`);
     const te = (sd.episodes || []).find(x => x.episode_number === n);
     if (!te || !box.isConnected) return;
+    if (pic && te.still_path) { const u = TMDB.img(te.still_path, "w780"), im = new Image(); im.onload = () => { if (pic.isConnected) pic.style.backgroundImage = `url('${u}')`; }; im.src = u; }
     const t = document.getElementById("f-et");
     if (t && !t.value.trim() && te.name && !/^episode\s*\d+$/i.test(te.name)) {
       t.value = te.name;
@@ -3453,7 +3587,7 @@ const q = document.getElementById("q"), sres = document.getElementById("sres");
 q.addEventListener("input", () => {
   const t = q.value.trim().toLowerCase();
   if (!t) { sres.classList.remove("open"); return; }
-  const shows = db.shows.filter(s => s.title.toLowerCase().includes(t)).slice(0, 6);
+  const shows = db.shows.filter(s => (s.title + " " + (s.alt || "")).toLowerCase().includes(t)).slice(0, 6);
   const chars = allChars().filter(x => x.c.name.toLowerCase().includes(t) || (x.c.aliases || []).some(a => a.toLowerCase().includes(t))).slice(0, 6);
   const eps = t.length < 3 ? [] : allReviewedEps().filter(x => (x.e.t || "").toLowerCase().includes(t)).slice(0, 6);
   sres.innerHTML = shows.map(s => `<a href="${H.show(s.id)}">${imgSrc(s.poster) ? `<img class="mini" src="${imgSrc(s.poster)}" alt="">` : '<span class="mini"></span>'}<span>${esc(s.title)}<small>${esc(s.status)} · ${fmt(showScore(s))}</small></span></a>`).join("") +
@@ -3462,7 +3596,7 @@ q.addEventListener("input", () => {
     '<div style="padding:12px" class="muted">Nothing found</div>';
   sres.classList.add("open");
 });
-q.addEventListener("keydown", e => { if (e.key === "Enter") { const a = sres.querySelector("a"); if (a) { location.hash = a.getAttribute("href"); sres.classList.remove("open"); q.value = ""; } } });
+q.addEventListener("keydown", e => { if (e.key === "Enter") { const a = sres.querySelector("a"); if (a) { a.click(); sres.classList.remove("open"); q.value = ""; q.blur(); } } });
 document.addEventListener("click", e => { if (!e.target.closest(".search")) sres.classList.remove("open"); else if (e.target.closest(".sres a")) { sres.classList.remove("open"); q.value = ""; } });
 
 /* ---------------- events ---------------- */
@@ -3470,12 +3604,12 @@ document.addEventListener("click", async e => {
   const go = e.target.closest("[data-go]");
   const a = e.target.closest("[data-act]");
   if (e.target.closest(".grip")) return;
-  if (go && !a && !e.target.closest("a[href]")) { location.hash = go.dataset.go; return; }
+  if (go && !a && !e.target.closest("a[href]")) { goTo(go.dataset.go); return; }
   if (!a) return;
   const act = a.dataset.act, id = a.dataset.id;
   if (a.tagName === "A" && act) e.preventDefault();
   switch (act) {
-    case "close": closeModal(); if (a.tagName === "A" && a.getAttribute("href") && a.getAttribute("href") !== "#") location.hash = a.getAttribute("href"); break;
+    case "close": if (tryClose() && a.tagName === "A" && a.getAttribute("href") && a.getAttribute("href") !== "#") goTo(a.getAttribute("href")); break;
     case "moreSheet": moreSheet(); break;
     case "startYearAwards": {
       const y = a.dataset.y; if (!db.awards.some(x => x.name === y)) { const base = db.awards.find(x => x.name === "All Time") || db.awards[0]; db.awards.push({name: y, categories: (base ? base.categories : []).map(c => ({name: c.name, entries: []}))}); save(); }
@@ -3485,8 +3619,10 @@ document.addEventListener("click", async e => {
     case "createList": createList(); break;
     case "editList": listModal(+a.dataset.i); break;
     case "saveList": saveList(+a.dataset.i); break;
-    case "stSet": { const y = scrollY; view.st = {...view.st, [a.dataset.k]: a.dataset.v}; render(); scrollTo(0, y); break; }
-    case "stActor": toast(a.dataset.t); break;
+    case "stSet": { const k = a.dataset.k, y = scrollY; view.st = {...view.st, [k]: a.dataset.v}; if (k === "kind") Nav.shown = ""; render(); scrollTo(0, y);
+      const box = document.querySelector(`#app .stcard [data-act="stSet"][data-k="${k}"]`), L = box ? box.closest(".stcard") : null; if (L) { const w = L.querySelector(".strow"), g = L.querySelector(".sttl"); if (w) w.scrollLeft = 0; if (g) timelineEnd(); } break; }
+    case "stList": showsSheet((view.stLists || {})[a.dataset.k]); break;
+    case "stStatus": view.kind = view.st.kind === "all" ? "" : view.st.kind; view.genre = view.filter = ""; goTo("#shows-" + a.dataset.v); break;
     case "logAt": episodeModal(id, parseInt(a.dataset.i), parseInt(a.dataset.n), {log: true}); break;
     case "wrapUp": wrapModal(id, a.dataset.l); break;
     case "wrapStep": wrapModal(view.wrap.id, view.wrap.l, +a.dataset.v); break;
@@ -3505,26 +3641,26 @@ document.addEventListener("click", async e => {
     case "addKind": { const box = a.closest(".addbox"); box.dataset.kind = a.dataset.k; box.querySelectorAll(".addkinds a").forEach(x => x.classList.toggle("on", x === a)); addShow(box); break; }
     case "addOwn": { const box = a.closest(".addbox"); box.querySelector(".addres").hidden = true; if (box.dataset.mode === "page") listModal(+box.dataset.i); lsAdd(); break; }
     case "listChip": listToggle(+a.dataset.i, a.dataset.key); { const w = a.parentNode.dataset.w; a.parentNode.innerHTML = listChips(a.dataset.key, w ? w === "1" : undefined); } if (document.getElementById("modal").classList.contains("open")) view.dirtyModal = true; break;
-    case "lsDel": a.closest(".lsrow").remove(); renumberLs(); break;
+    case "lsDel": view.typed = true; a.closest(".lsrow").remove(); renumberLs(); break;
     case "lsMove": { const r = a.closest(".lsrow"); if (a.dataset.d === "-1" && r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling); if (a.dataset.d === "1" && r.nextElementSibling) r.parentNode.insertBefore(r.nextElementSibling, r); renumberLs(); break; }
     case "delList":
-      if (a.dataset.sure) { db.rankings.splice(+a.dataset.i, 1); save(); closeModal(); location.hash = "#lists"; render(); }
+      if (a.dataset.sure) { db.rankings.splice(+a.dataset.i, 1); save(); closeModal(); goTo("#lists"); render(); }
       else { a.dataset.sure = 1; a.textContent = "Click again to delete"; }
       break;
     case "editColl": collModal(id); break;
     case "saveColl": saveColl(id); break;
     case "delColl":
-      if (a.dataset.sure) { db.collections = db.collections.filter(c => c.id !== id); db.shows.forEach(s => s.collections = (s.collections || []).filter(x => x !== id)); save(); closeModal(); location.hash = "#lists"; render(); }
+      if (a.dataset.sure) { db.collections = db.collections.filter(c => c.id !== id); db.shows.forEach(s => s.collections = (s.collections || []).filter(x => x !== id)); save(); closeModal(); goTo("#lists"); render(); }
       else { a.dataset.sure = 1; a.textContent = "Click again to delete"; }
       break;
     case "syncDialog": syncDialog(); break;
     case "syncNow": Sync.sync(); break;
     case "syncOut": Sync.signOut().then(syncDialog); break;
-    case "openAward": awardModal(+a.dataset.a, +a.dataset.c, false); break;
+    case "openAward": if (winOpen() && !okToLeave()) break; awardModal(+a.dataset.a, +a.dataset.c, false); break;
     case "editAward": awardModal(+a.dataset.a, +a.dataset.c, true); break;
     case "saveAward": saveAward(+a.dataset.a, +a.dataset.c); break;
     case "awAdd": { document.getElementById("awrows").insertAdjacentHTML("beforeend", view.awRowTpl); renumberAw(); const ins = document.querySelectorAll("#awrows .awtext"); ins[ins.length - 1].focus(); break; }
-    case "awDel": a.closest(".awrow").remove(); renumberAw(); break;
+    case "awDel": view.typed = true; a.closest(".awrow").remove(); renumberAw(); break;
     case "awMove": { const r = a.closest(".awrow"); if (a.dataset.d === "-1" && r.previousElementSibling) r.parentNode.insertBefore(r, r.previousElementSibling); if (a.dataset.d === "1" && r.nextElementSibling) r.parentNode.insertBefore(r.nextElementSibling, r); renumberAw(); break; }
     case "delCat":
       if (a.dataset.sure) { db.awards[+a.dataset.a].categories.splice(+a.dataset.c, 1); save(); closeModal(); render(); }
@@ -3548,7 +3684,7 @@ document.addEventListener("click", async e => {
     case "editShow": editShowModal(findShow(id)); break;
     case "saveShow": saveShow(id); break;
     case "deleteShow":
-      if (a.dataset.sure) { db.shows = db.shows.filter(s => s.id !== id); db.collections.forEach(c => c.shows = c.shows.filter(x => x !== id)); save(); closeModal(); location.hash = "#shows"; }
+      if (a.dataset.sure) { db.shows = db.shows.filter(s => s.id !== id); db.collections.forEach(c => c.shows = c.shows.filter(x => x !== id)); save(); closeModal(); goTo("#shows"); }
       else { a.dataset.sure = 1; a.textContent = "Click again to delete for good"; }
       break;
     case "toggleSeason": {
@@ -3572,16 +3708,17 @@ document.addEventListener("click", async e => {
     case "cbSort": view.cb.sort = a.dataset.l; render(); break;
     case "cbPin": { const P = view.cb.pins; if (P.includes(id)) view.cb.pins = P.filter(x => x !== id); else { if (P.length >= 6) { toast("Six is the most — tap one to take it out"); break; } P.push(id); } const y0 = window.scrollY; render(); window.scrollTo(0, y0); break; }
     case "charSheet": charSheet(id, a.dataset.l); break;
+    case "charEdit": charSheet(id, a.dataset.l, true); break;
     case "rateSheet": rateSheet(id, a.dataset.l); break;
     case "cbRate": cbRate(id, a.dataset.l, +a.dataset.v); break;
     case "cbAdd": cbAddChar(id); break;
     case "cbDone": { if (document.getElementById("cbrows") && view.cb && cbCount(findShow(view.cb.show) || {characters: []}, view.rateL)) view.cb.l = view.rateL; view.dirtyModal = true; closeModal(); break; }
-    case "cbOpen": closeModal(); location.hash = H.char(id); break;
+    case "cbOpen": closeModal(); goTo(H.char(id)); break;
     case "addChar": editCharModal(findShow(id), null); break;
     case "editChar": { const [s, c] = findChar(id); editCharModal(s, c); break; }
     case "saveChar": saveChar(a.dataset.show, id); break;
     case "deleteChar":
-      if (a.dataset.sure) { const [s, c] = findChar(id); s.characters = s.characters.filter(x => x !== c); save(); closeModal(); location.hash = H.show(s.id, "characters"); }
+      if (a.dataset.sure) { const [s, c] = findChar(id); s.characters = s.characters.filter(x => x !== c); save(); closeModal(); goTo(H.show(s.id, "characters")); }
       else { a.dataset.sure = 1; a.textContent = "Click again to delete"; }
       break;
     case "setImg": picturesModal(a.dataset.kind === "char" ? "char" : "show", id); break;
@@ -3602,24 +3739,28 @@ document.addEventListener("click", async e => {
     case "saveUrl": { const inp = document.querySelector(`.picurl[data-kind="${a.dataset.kind}"]`); const u = (inp ? inp.value : "").trim(); if (!/^https?:\/\//.test(u) && !u.startsWith("data:image")) { toast("That doesn't look like an image link"); break; } setImage(a.dataset.kind, id, u); break; }
     case "clearImg": setImage(a.dataset.kind, id, null); break;
     case "zoom": openModal(`<div class="lightbox"><img src="${a.getAttribute("src")}" alt=""></div><div class="row" style="margin-top:12px"><span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button></div>`, true); break;
-    case "openEp": e.stopPropagation(); episodeModal(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); break;
-    case "saveEp": { const ok = saveEpisode(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); if (a.dataset.log && !ok) { toast("Add a rating or a few words first"); break; } closeModal(); render();
-      if (ok && view.newlyRated) { const w = view.newlyRated; view.newlyRated = null; const s = findShow(w.id), se = s && s.seasons.find(x => x.label === w.l); if (se && await seasonJustEnded(s, se, w.gap) && !document.getElementById("modal").classList.contains("open")) wrapModal(w.id, w.l); } break; }
+    case "openEp": e.stopPropagation(); if (winOpen() && !okToLeave()) break; document.getElementById("searchbox").classList.remove("open"); epView(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); break;
+    case "editEp": episodeModal(id, parseInt(a.dataset.i), parseInt(a.dataset.n), {read: !!a.dataset.read}); break;
+    case "openSeason": openSeason(id, parseInt(a.dataset.i)); break;
+    case "saveEp": { if (!dateOk("f-ed", true)) break; const ok = saveEpisode(id, parseInt(a.dataset.i), parseInt(a.dataset.n), false, !!a.dataset.log); if (a.dataset.log && !ok) { toast("Add a rating or a few words first"); break; }
+      const read = !!a.dataset.read; if (read) { render(); epView(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); } else { closeModal(); render(); }
+      if (ok && view.newlyRated) { const w = view.newlyRated; view.newlyRated = null; const s = findShow(w.id), se = s && s.seasons.find(x => x.label === w.l); if (se && await seasonJustEnded(s, se, w.gap) && (!winOpen() || (read && document.querySelector("#dlg .epv")))) wrapModal(w.id, w.l); } break; }
     case "logNext": startLog(id); break;
     case "compareWith": { view.cmp = view.cmp || {a: "", b: "angel", ca: "the-walking-dead--rick", cb: "the-walking-dead--daryl"}; if (view.cmp.a !== id) { view.cmp.b = view.cmp.a && view.cmp.a !== id ? view.cmp.a : view.cmp.b; view.cmp.a = id; } location.hash = "#compare"; break; }
     case "logAny": logPicker(); break;
     case "logShow": startLog(val("f-lshow")); break;
     case "logStep": { const inp = document.getElementById("f-lep"); inp.value = Math.max(1, (parseInt(inp.value) || 1) + parseInt(a.dataset.d)); inp.onchange(); break; }
-    case "rateChip": { document.getElementById("f-er").value = a.dataset.v; document.querySelectorAll(".ratechips a").forEach(x => x.classList.toggle("on", x === a)); break; }
-    case "tagChip": { const t = a.dataset.t, on = !a.classList.contains("on"); a.classList.toggle("on", on);
+    case "rateChip": { view.typed = true; document.getElementById("f-er").value = a.dataset.v; document.querySelectorAll(".ratechips a").forEach(x => x.classList.toggle("on", x === a)); break; }
+    case "tagChip": { view.typed = true; const t = a.dataset.t, on = !a.classList.contains("on"); a.classList.toggle("on", on);
       if (on) { if (!view.epTags.includes(t)) view.epTags.push(t); view.epNoTags = view.epNoTags.filter(x => x !== t); }
       else { view.epTags = view.epTags.filter(x => x !== t); if (["premiere", "finale"].includes(t) && !view.epNoTags.includes(t)) view.epNoTags.push(t); }
       break; }
     case "epNav": {
       if (!a.dataset.n) break;
       const cur = document.querySelector('[data-act="saveEp"]');
-      saveEpisode(id, parseInt(a.dataset.i), parseInt(cur.dataset.n), true);
-      episodeModal(id, parseInt(a.dataset.i), parseInt(a.dataset.n)); render(); break;
+      if (!dateOk("f-ed", true)) break;
+      if (saveEpisode(id, parseInt(a.dataset.i), parseInt(cur.dataset.n), true)) toast(`Episode ${cur.dataset.n} saved`);
+      episodeModal(id, parseInt(a.dataset.i), parseInt(a.dataset.n), {read: !!cur.dataset.read}); render(); break;
     }
     case "expand": { const box = a.closest(".erev").querySelector(".clampbox"); box.classList.remove("more"); box.style.maxHeight = "none"; a.remove(); break; }
     case "epSeason": view.epSeason = {show: id, i: a.dataset.i === "all" ? "all" : parseInt(a.dataset.i)}; render(); break;
@@ -3632,7 +3773,7 @@ document.addEventListener("click", async e => {
       save(); render(); break;
     }
     case "export": {
-      const filename = `series-diary-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const filename = `series-diary-backup-${todayIso()}.json`;
       if (window.claude && typeof window.claude.use === "function") {
         try {
           const dl = await window.claude.use("downloads");
@@ -3650,6 +3791,7 @@ document.addEventListener("click", async e => {
       openModal(`<h2>Reset to file data?</h2><p>This throws away every change made in the app (ratings, reviews, pictures you added) and goes back to what was imported from your spreadsheets and journals. Export a backup first if you might want them back.</p>
         <div class="row"><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn warn" data-act="doReset">Reset everything</button></div>`);
       break;
+    case "doImport": { const d = view.importDb; if (!d) break; view.importDb = null; migrate(d); db = d; closeModal(); await store.set("db", db); noteLocalChange(); await cloudFlush(); render(); setSaveState(); toast("Backup loaded"); break; }
     case "doReset": db = freshDB(); db.updated = new Date().toISOString(); await store.set("db", db); await cloudReset(); noteLocalChange(); closeModal(); render(); setSaveState(); toast("Back to your file data"); break;
   }
 });
@@ -3659,7 +3801,11 @@ document.getElementById("importfile").addEventListener("change", async e => {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.shows)) throw new Error("not a backup");
     d.userImages = d.userImages || {}; d.dismissed = d.dismissed || [];
-    migrate(d); db = d; await store.set("db", db); noteLocalChange(); await cloudFlush(); render(); setSaveState(); toast("Backup loaded");
+    const eps = x => x.shows.flatMap(allEps).length.toLocaleString("en"), when = x => x.updated ? "last change " + new Date(x.updated).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}) : "no changes made in the app";
+    view.importDb = d;
+    openModal(`<h2>Load this backup?</h2><p>It replaces everything that's in the app now${Sync.user ? ", also on your other devices" : ""}.</p>
+      <div class="cmptable"><div class="cmprow"><span>${d.shows.length} shows, ${eps(d)} rated episodes</span><span class="lab">the backup</span><span>${esc(when(d))}</span></div><div class="cmprow"><span>${db.shows.length} shows, ${eps(db)} rated episodes</span><span class="lab">in the app now</span><span>${esc(when(db))}</span></div></div>
+      <div class="row" style="margin-top:16px"><span style="margin-left:auto"></span><button class="btn" data-act="close">Cancel</button><button class="btn warn" data-act="doImport">Replace with the backup</button></div>`);
   } catch (err) { toast("That file isn't a Series Diary backup"); }
 });
 document.addEventListener("change", e => {
@@ -3884,7 +4030,7 @@ if (servedFromWeb()) {
   db = saved && Array.isArray(saved.shows) ? saved : freshDB();
   db.userImages = db.userImages || {}; db.dismissed = db.dismissed || [];
   if (migrate(db)) await store.set("db", db);
-  render(); setSaveState();
+  render(); navStart(); setSaveState();
   Sync.init().then(charPicsSoon);
   const docs = await cloudInit();
   if (docs) {

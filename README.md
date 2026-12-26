@@ -20,17 +20,17 @@ Installed, it opens in its own window and works offline (`manifest.webmanifest`,
 - **Anime** – my MyAnimeList list (everything I watched) built in: seasons folded into one show, movies, OVAs and specials as extras, English titles with the Japanese ones underneath, my MyAnimeList scores and how many episodes I watched of each season
 - **Show pages** – your rating vs. the episode average, a season-by-season chart, season reviews,
   every episode's rating as a colour strip, episode reviews, characters and story-arc breakdowns
-- **Episode reviews** – tap any episode to read or write its review (title, rating, date)
+- **Episode reviews** – tap any episode anywhere to read it (picture, rating, date, the whole review, earlier watches), go to the one before or after, or to its season; *Edit* is its own button
 - **Characters** – per-season ratings, journal write-ups and portraits; a ranking across all shows
 - **Diary** – shows by start/finish date, and every reviewed episode by the day it was written
 - **Cast built in** – every anime and the TV shows I never rated characters for come with their main characters and pictures, ready to rate; shows added through TMDB bring their cast along
 - **Pictures of the characters, not the actors** – portraits are looked up on TVmaze (TV shows and cartoons) and AniList (anime) by themselves, no key needed; pictures I picked myself are never replaced
 - **Search and tap lists** – in rankings and awards, find any show, season, episode or character from the diary and tap it: name, number and my rating come along, and it lands next to the others with that rating; drag to reorder. Episodes and characters also have an *add to list* button of their own
-- **Your life in TV** – the stats page: time spent watching, most watched shows, binge day and streaks, best and worst shows, seasons, episodes and characters, genres, networks, the actors I see most, what's waiting on my watchlist and my longest reviews; for everything, only TV or only anime
+- **Your life in TV** – the stats page: time spent watching, most watched shows, binge day and streaks, best and worst shows, seasons, episodes and characters, genres, networks, the actors I see most, what's waiting on my watchlist and my longest reviews; for everything, only TV or only anime. Tap an actor, a network, a country or a genre to see the shows behind it
 - **A background made of my shows** – a dimmed wall of posters on the overview pages (favourites, portraits, that year's shows…), and every show and character page takes on the colours of its own picture
 - **Season wrap-up** – log the last episode of a season and one window takes me through the rest: season rating and review, the characters, and my best episodes straight into my lists
 - **Rewatches** – a show I've finished offers a rewatch instead of an episode that doesn't exist, and remembers where I was
-- **Character reviews per season** – tap a number for a character and write the review right underneath, it saves while typing
+- **Character reviews per season** – tap a character to read their rating and review season by season; with *★ Rate* or *Edit*, tap a number and write the review right underneath, it saves while typing
 - **One character, several shows** – Angel in Buffy and Angel, Saul in Breaking Bad and Better Call Saul: each show keeps its own ratings, but they share one page and count once in the rankings, with the score across all their shows. Related shows I add later get a suggestion to confirm
 - **Character board** – on each show's Characters tab: everyone in rows by score, for all time or any season, with who went up or down since the season before; drag someone to another row to change their rating. *★ Rate* opens a season with 1–10 buttons for the whole cast that save as you tap, *Over time* shows everyone at once (portrait, then one coloured bar through the seasons they were in; tap a season to sort by it), and *Graph* compares up to six characters as lines
 - **Lists & Awards** – ranked lists and collections (create, edit, reorder, delete) and the All-Time / yearly awards
