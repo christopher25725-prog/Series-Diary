@@ -52,8 +52,9 @@ Everything can be edited in the app (add shows, seasons, episodes, characters, a
 Sign in under **☁ Sync** to keep phone and computer in sync — same Supabase account as the
 Book Diary and Video Game Diary (if you're signed in there on a device, you're signed in here too).
 It's local-first: changes save on the device right away and sync in the background; each show,
-plus one row for awards/collections, is its own `series:` row in `diary_items`, and the newest
-change of each row wins. Pictures you add are uploaded to the shared `diary-photos` storage.
+plus one row for awards/collections, is its own `series:` row in `diary_items`. If phone and computer
+both changed the same show, the two are put together (each device remembers what it last agreed on);
+only when both changed the very same thing does the newer one win. Pictures you add are uploaded to the shared `diary-photos` storage.
 A device that has never synced doesn't overwrite your account with the imported starting data.
 **Export backup** / **Import backup** still work as a manual safety copy.
 

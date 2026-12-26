@@ -3838,7 +3838,7 @@ function dbToRows(d) {
   for (const s of d.shows) m[SYNC_PREFIX + "show:" + s.id] = {show: s};
   return m;
 }
-function rowsToDb(map, base) {
+function rowsToDb(map, base, gone = {}) {
   const d = freshDB();
   d.userImages = (base && base.userImages) || {};
   const st = map[SYNC_PREFIX + "state"];
@@ -3846,7 +3846,7 @@ function rowsToDb(map, base) {
   const byId = {};
   for (const [k, v] of Object.entries(map)) if (k.startsWith(SYNC_PREFIX + "show:") && v && v.show) byId[k.slice(SYNC_PREFIX.length + 5)] = v.show;
   const order = st && Array.isArray(st.order) ? st.order : Object.keys(byId);
-  d.shows = order.map(id => byId[id] || seedById[id]).filter(Boolean);
+  d.shows = order.map(id => byId[id] || ((gone[SYNC_PREFIX + "show:" + id] || {}).removed ? null : seedById[id])).filter(Boolean);   // a show deleted on another device doesn't come back
   for (const id of Object.keys(byId)) if (!order.includes(id)) d.shows.push(byId[id]);
   if (st) { if (st.collections) d.collections = st.collections; if (st.dismissed) d.dismissed = st.dismissed; if (st.awards) d.awards = st.awards; if (st.rankings) d.rankings = st.rankings; if (st.tmdbKey) d.tmdbKey = st.tmdbKey; if (Array.isArray(st.seedAdded)) d.seedAdded = st.seedAdded; if (Array.isArray(st.charsAdded)) d.charsAdded = st.charsAdded; for (const k of ["links", "linkNo", "linksSeeded", "fixes"]) if (Array.isArray(st[k])) d[k] = st[k]; d.seedVersion = st.seedVersion || "remote"; }
   migrate(d);
@@ -3860,17 +3860,53 @@ function saveSyncMeta(m) { try { localStorage.setItem(SYNC_META_KEY, JSON.string
 function syncBaseline() {
   if (!Sync.enabled) return;
   const meta = syncMeta(); let changed = false;
-  for (const [k, body] of Object.entries(dbToRows(db))) if (!meta[k]) { meta[k] = {updated: EPOCH, hash: stable(body)}; changed = true; }
+  for (const [k, body] of Object.entries(dbToRows(db))) if (!meta[k]) { meta[k] = {updated: EPOCH, hash: stable(body), fresh: 1}; changed = true; }
   if (changed) saveSyncMeta(meta);
 }
-function noteLocalChange() {
+function noteLocalChange(quiet) {
   if (!Sync.enabled) return;
   const meta = syncMeta(), rows = dbToRows(db), now = new Date().toISOString();
-  for (const [k, body] of Object.entries(rows)) { const h = stable(body); if (!meta[k] || meta[k].hash !== h || meta[k].removed) meta[k] = {updated: now, hash: h}; }
+  for (const [k, body] of Object.entries(rows)) { const h = stable(body), m = meta[k]; if (!m || m.hash !== h || m.removed) meta[k] = {updated: now, hash: h, ...(!m || m.fresh ? {fresh: 1} : {})}; }
   for (const k of Object.keys(meta)) if (!(k in rows) && !meta[k].removed) meta[k] = {updated: now, removed: true};
   saveSyncMeta(meta);
-  Sync.queue();
+  if (!quiet) Sync.queue();
 }
+/* Both devices changed the same show (or the lists and awards) since they last agreed: put the two together instead of
+   throwing one away. b is what they last agreed on; what only one side changed is taken from that side, and only
+   where both changed the very same thing the newer one wins. */
+const MERGE_BY = {seasons: x => x.label, episodes: x => x.n, characters: x => x.id, collections: x => x.id, rankings: x => x.name, awards: x => x.name, categories: x => x.name, entries: x => x.text,
+  items: x => x.pick || stable({...x, Place: 0, Rating: 0}), watches: stable};
+function merge3(b, l, r, localNewer, name) {
+  const sl = stable(l), sr = stable(r), sb = stable(b);
+  if (sl === sr || sl === sb) return r; if (sr === sb) return l;
+  const N = localNewer ? l : r, O = localNewer ? r : l, plain = x => !!x && typeof x === "object" && !Array.isArray(x);
+  if (name === "facts") return N;
+  if (plain(l) && plain(r)) {
+    const B = plain(b) ? b : {}, out = {};
+    for (const k of new Set([...Object.keys(N), ...Object.keys(O)])) { const v = merge3(B[k], l[k], r[k], localNewer, k); if (v !== undefined) out[k] = v; }
+    return out;
+  }
+  if (Array.isArray(l) && Array.isArray(r)) {
+    const by = MERGE_BY[name] || ([...l, ...r].every(x => !plain(x)) ? stable : null); if (!by) return N;      // written text stays in one piece
+    const ix = a => new Map((Array.isArray(a) ? a : []).map(x => [by(x), x])), mb = ix(b), ml = ix(l), mr = ix(r), mn = localNewer ? ml : mr, mo = localNewer ? mr : ml;
+    if (ml.size !== l.length || mr.size !== r.length) return N;
+    const keys = [...mn.keys()], old = [...mo.keys()];
+    old.forEach((k, i) => { if (!mn.has(k)) keys.splice(i ? keys.indexOf(old[i - 1]) + 1 : 0, 0, k); });
+    const out = [];
+    for (const k of keys) {
+      if (ml.has(k) && mr.has(k)) { out.push(merge3(mb.get(k), ml.get(k), mr.get(k), localNewer)); continue; }
+      const v = ml.has(k) ? ml.get(k) : mr.get(k);
+      if (!(mb.has(k) && stable(mb.get(k)) === stable(v))) out.push(v);                                      // gone on one side and untouched on the other: it was deleted
+    }
+    if (name === "items") return out.map((x, i) => ({...x, Place: i + 1}));
+    return out;
+  }
+  return N;
+}
+/* the imported starting data as rows: what a device that has never synced started from */
+let seedRowsMade = null;
+const seedRows = () => { if (!seedRowsMade) { const d = freshDB(); migrate(d); seedRowsMade = dbToRows(d); } return seedRowsMade; };
+const laterThan = (...x) => new Date(Math.max(Date.now(), ...x.map(d => (Date.parse(d) || 0) + 1))).toISOString();   // also right when the clocks of phone and PC differ
 function dataUrlBlob(url) {
   const [head, data] = url.split(","); const mime = (head.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
   const bin = atob(data), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
@@ -3908,56 +3944,74 @@ const Sync = {
     return this.client.storage.from("diary-photos").getPublicUrl(path).data.publicUrl;
   },
   /* Pictures you added on this device go to the shared photo storage, so every device can show them. */
-  async uploadAll(d) {
-    let changed = false; const done = new Map();
-    const fix = async (obj, key) => {
-      const v = obj[key]; if (!v) return;
-      const data = String(v).startsWith("data:") ? v : (d.userImages[v] && String(d.userImages[v]).startsWith("data:") ? d.userImages[v] : null);
-      if (!data) return;
-      if (!done.has(v)) done.set(v, await this.uploadPhoto(data));
-      obj[key] = done.get(v); changed = true;
-    };
-    for (const s of d.shows) {
-      await fix(s, "poster"); await fix(s, "banner");
-      for (let i = 0; i < (s.cast || []).length; i++) await fix(s.cast, i);
-      for (const c of s.characters) { await fix(c, "image"); await fix(c, "banner"); }
-    }
-    return changed;
+  async uploadAll() {
+    const refs = () => db.shows.flatMap(s => [[s, "poster"], [s, "banner"], ...(s.cast || []).map((x, i) => [s.cast, i]), ...s.characters.flatMap(c => [[c, "image"], [c, "banner"]])]).filter(([o, k]) => o[k]);
+    const data = v => String(v).startsWith("data:") ? v : String(db.userImages[v] || "").startsWith("data:") ? db.userImages[v] : null;
+    const todo = [...new Set(refs().map(([o, k]) => o[k]).filter(data))], done = new Map(); if (!todo.length) return false;
+    for (const v of todo) done.set(v, await this.uploadPhoto(data(v)));
+    for (const [o, k] of refs()) if (done.has(o[k])) o[k] = done.get(o[k]);                                  // into the diary as it is now, with everything typed meanwhile
+    return true;
   },
   sync() { return this.run(async () => {
     if (!this.user) return;
     if (!navigator.onLine) { this.status = "offline"; this.message = "Offline. Changes are kept on this device and sync when you’re back online."; return syncBadge(); }
     this.status = "syncing"; syncBadge();
-    let local = clone(db);
-    if (await this.uploadAll(local)) { db = local; await store.set("db", db); noteLocalChangeSilently(); local = clone(db); }
+    if (await this.uploadAll()) await store.set("db", db);
     const {data, error} = await this.client.from("diary_items").select("key,data").like("key", SYNC_PREFIX + "%");
     if (error) throw error;
     const remote = new Map((data || []).map(r => [r.key, r.data]));
-    const meta = syncMeta(), localRows = dbToRows(local), merged = {}, push = [];
-    let localChanged = false;
+    const agreed = store.mode === "idb" && (await store.get("synced")) || {};            // per row: the version this device and the account last agreed on
+    noteLocalChange(true);                                       // from here on: the diary as it is right now, also what changed while the answer was on its way
+    const meta = syncMeta(), localRows = clone(dbToRows(db)), was = {}, merged = {}, push = [];
+    for (const k of Object.keys(localRows)) was[k] = meta[k].hash;
+    let localChanged = false, agreedChanged = false, again = false;
+    const agree = (k, u, b) => { if (!agreed[k] || agreed[k].u !== u) { agreed[k] = {u, b: b || null}; agreedChanged = true; } };
     for (const k of new Set([...Object.keys(localRows), ...Object.keys(meta), ...remote.keys()])) {
-      const L = meta[k], R = remote.get(k), lu = (L && L.updated) || "", ru = (R && R.updated) || "";
-      if (R && ru > lu) {
+      const L = meta[k], R = remote.get(k), lu = (L && L.updated) || "", ru = (R && R.updated) || "", B = agreed[k];
+      let way = !R ? "push" : lu === ru ? "same" : B && (lu === B.u || ru === B.u) ? (lu === B.u ? "pull" : "push") : B || (L && L.fresh && lu !== EPOCH) ? "merge" : ru > lu ? "pull" : "push";
+      if (way === "merge" && (R.removed || !(k in localRows))) way = ru > lu ? "pull" : "push";
+      if (way === "same") { if (k in localRows) merged[k] = localRows[k]; agree(k, ru, R.body); }
+      else if (way === "pull") {
         if (R.removed) { if (k in localRows) localChanged = true; meta[k] = {updated: ru, removed: true}; }
-        else { merged[k] = R.body; if (stable(R.body) !== stable(localRows[k])) localChanged = true; meta[k] = {updated: ru, hash: stable(R.body)}; }
-      } else if (lu > ru) {
-        if (L.removed) push.push({key: k, data: {removed: true, updated: lu}});
-        else if (k in localRows) { merged[k] = localRows[k]; push.push({key: k, data: {body: localRows[k], updated: lu}}); }
-      } else if (k in localRows) merged[k] = localRows[k];
+        else { const h = stable(R.body); merged[k] = R.body; if (h !== was[k]) localChanged = true; meta[k] = {updated: ru, hash: h}; }
+        agree(k, ru, R.body);
+      } else if (way === "merge") {
+        const m = merge3(B ? B.b : seedRows()[k], localRows[k], R.body, lu > ru), h = stable(m), take = h === stable(R.body), u = take ? ru : laterThan(lu, ru);
+        merged[k] = m; if (h !== was[k]) localChanged = true; meta[k] = {updated: u, hash: h};
+        if (take) agree(k, u, m); else push.push({key: k, data: {body: m, updated: u}});
+      } else {
+        const u = !R || lu > ru ? lu : laterThan(lu, ru);
+        if (L && L.removed) { meta[k] = {updated: u, removed: true}; push.push({key: k, data: {removed: true, updated: u}}); }
+        else if (k in localRows) { meta[k] = {updated: u, hash: was[k]}; merged[k] = localRows[k]; push.push({key: k, data: {body: localRows[k], updated: u}}); }
+      }
     }
     for (const p of push) {
       const {error: e} = await this.client.from("diary_items").upsert({user_id: this.user.id, key: p.key, data: p.data, updated_at: new Date().toISOString()});
       if (e) throw e;
+      agree(p.key, p.data.updated, p.data.body);
+    }
+    // whatever was changed here while the uploads were running stays, and goes out with the next sync
+    const nowRows = dbToRows(db);
+    for (const k of new Set([...Object.keys(localRows), ...Object.keys(nowRows)])) {
+      const h = k in nowRows ? stable(nowRows[k]) : undefined; if (h === was[k]) continue;
+      again = true; const u = laterThan((meta[k] || {}).updated);
+      if (h === undefined) { delete merged[k]; meta[k] = {updated: u, removed: true}; }
+      else { merged[k] = merged[k] ? merge3(localRows[k], nowRows[k], merged[k], true) : clone(nowRows[k]); meta[k] = {updated: u, hash: stable(merged[k])}; }
+    }
+    if (localChanged) {
+      db = rowsToDb(merged, db, meta);
+      for (const [k, b] of Object.entries(dbToRows(db))) if (meta[k] && !meta[k].removed) meta[k].hash = stable(b);
     }
     saveSyncMeta(meta);
+    if (agreedChanged && store.mode === "idb") await store.set("synced", agreed);
     if (localChanged) {
-      db = rowsToDb(merged, db); await store.set("db", db);
-      if (document.getElementById("modal").classList.contains("open")) this.pendingRender = true; else render();
+      await store.set("db", db);
+      if (winOpen()) this.pendingRender = true; else render();
     }
     this.status = "synced"; this.message = ""; this.lastSync = new Date().toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}); syncBadge(); setSaveState();
+    if (again) this.queue();
   }); }
 };
-function noteLocalChangeSilently() { const t = Sync.timer; noteLocalChange(); clearTimeout(Sync.timer); Sync.timer = t; }
 function syncBadge() {
   const b = document.getElementById("syncBtn"); if (!b) return;
   const st = Sync.status;
@@ -3968,7 +4022,7 @@ function syncBadge() {
 function syncDialog() {
   const st = Sync.status;
   let body;
-  if (!Sync.client) body = `<h2>Sync</h2><p class="muted">${esc(Sync.message || "Sync isn’t available right now — check your internet connection and reload.")}</p>`;
+  if (!Sync.client) body = `<h2>Sync</h2><p class="muted">${esc(Sync.message || "Sync isn’t available right now — check your internet connection and reload.")}</p><div class="row"><span style="margin-left:auto"></span><button class="btn" data-act="close">Close</button></div>`;
   else if (!Sync.user) body = `<h2>Sync your diary</h2><p class="muted">Sign in to keep Series Diary the same on your phone and computer. It’s the same account as your Book Diary and Video Game Diary — if you’re signed in there on this device, you’re signed in here too.</p>
     <form id="syncform"><div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
     <div class="field"><label>Password</label><input name="pw" type="password" autocomplete="current-password" minlength="6" required></div>
