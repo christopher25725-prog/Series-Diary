@@ -19,8 +19,8 @@
 <style>
 /* Series Diary — modern dark theme with a phone layout (bottom tab bar, bottom sheets). */
 :root{
-  --bg:#0c0f13; --bg2:rgba(22,28,37,.78); --bg3:#1b222b; --bg4:#252e39; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
-  --txt:#c9d2dc; --dim:#8492a2; --hi:#f4f7fa; --acc:#f6a944; --acc2:#36c6ad; --bad:#e5615c;
+  --bg:#0c0f13; --bg2:rgba(21,27,36,.86); --bg3:#1b222b; --bg4:#252e39; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+  --txt:#c9d2dc; --dim:#9fadbd; --hi:#f4f7fa; --acc:#f6a944; --acc2:#36c6ad; --bad:#e5615c;
   --r:16px; --r-sm:10px;
   --font:"Inter",system-ui,-apple-system,"Segoe UI Variable","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --display:"Manrope","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -33,22 +33,14 @@ html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 html,body{margin:0;color:var(--txt);font:15px/1.6 var(--font)}
 html{background:var(--bg)}
 body{background:transparent;overflow-x:clip;-webkit-font-smoothing:antialiased;position:relative}
-/* living background: soft colour glows + faint grid + film grain, fixed behind everything */
-body::before{content:"";position:fixed;inset:-10vmax;z-index:-2;pointer-events:none;
-  background:
-    radial-gradient(38vmax 30vmax at 12% 6%,rgba(54,198,173,.34),transparent 70%),
-    radial-gradient(34vmax 28vmax at 92% 4%,rgba(246,169,68,.26),transparent 70%),
-    radial-gradient(42vmax 34vmax at 78% 78%,rgba(124,92,255,.26),transparent 70%),
-    radial-gradient(36vmax 30vmax at 6% 92%,rgba(233,84,120,.18),transparent 70%),
-    linear-gradient(180deg,#0f141b 0%,#0c0f14 55%,#0b0d12 100%);
-  animation:drift 38s ease-in-out infinite alternate}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
-  background-size:180px 180px,56px 56px,56px 56px;
-  -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 60%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 60%,rgba(0,0,0,.35) 100%)}
-@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-2vmax,1.5vmax,0) scale(1.04)}100%{transform:translate3d(1.5vmax,-1vmax,0) scale(1.02)}}
+/* the background is made of the diary itself: a wall of posters on overview pages, the picture's own colours on a show or character */
+.scene{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-3;pointer-events:none;opacity:0;transition:opacity .7s ease}
+.scene.on{opacity:1}
+body::before{content:"";position:fixed;inset:0;height:100vh;height:100lvh;z-index:-2;pointer-events:none;transition:background .5s;
+  background:radial-gradient(70vmax 46vmax at 50% -8%,color-mix(in srgb,var(--tint,#36c6ad) 30%,transparent),transparent 72%),
+    linear-gradient(90deg,rgba(11,14,18,.4) 0%,rgba(11,14,18,.88) 20%,rgba(11,14,18,.88) 80%,rgba(11,14,18,.4) 100%),
+    linear-gradient(180deg,rgba(11,14,18,.1) 0%,rgba(11,14,18,.5) 100%)}
+body.glow::before{background:linear-gradient(180deg,rgba(11,14,18,.34) 0%,rgba(11,14,18,.56) 60%,rgba(11,14,18,.7) 100%)}
 a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 img{display:block}
@@ -156,7 +148,7 @@ input[type=checkbox]{accent-color:var(--acc2);width:16px;height:16px;vertical-al
 
 /* surfaces */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:block}
+.stat{background:linear-gradient(160deg,rgba(38,47,59,.88),rgba(20,26,34,.84));border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:block}
 .stat b{display:block;font-family:var(--display);font-size:28px;font-weight:800;color:var(--hi);line-height:1.1;letter-spacing:-.02em}
 .stat span{font-size:12.5px;color:var(--dim);font-weight:500}
 a.stat:hover{border-color:var(--line2)}
@@ -169,10 +161,10 @@ a.stat:hover{border-color:var(--line2)}
 .hist i{display:block;width:100%;border-radius:6px 6px 2px 2px;min-height:3px}
 
 /* show page */
-.hero{position:relative;margin:-30px calc(50% - 50vw) 0;height:360px;overflow:hidden}
+.hero{position:relative;margin:-30px calc(50% - 50vw) 0;height:360px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 100%);mask-image:linear-gradient(180deg,#000 45%,transparent 100%)}
 .hero .bgimg{position:absolute;inset:0;background-size:cover;background-position:center 22%}
 .hero .bgimg.blur{filter:blur(22px) saturate(.9);transform:scale(1.2)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,15,19,.1) 0%,rgba(12,15,19,.45) 50%,var(--bg) 100%),linear-gradient(90deg,rgba(12,15,19,.75) 0%,rgba(12,15,19,0) 35%,rgba(12,15,19,0) 70%,rgba(12,15,19,.6) 100%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,15,19,.1) 0%,rgba(12,15,19,.4) 60%,rgba(12,15,19,.4) 100%),linear-gradient(90deg,rgba(12,15,19,.75) 0%,rgba(12,15,19,0) 35%,rgba(12,15,19,0) 70%,rgba(12,15,19,.6) 100%)}
 .showhead{display:grid;grid-template-columns:240px minmax(0,1fr) 240px;gap:36px;margin-top:-170px;position:relative;z-index:2;align-items:end}
 .showhead .pcol .poster{box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .showhead .pcol .row{justify-content:center}
@@ -274,7 +266,7 @@ a.lcard:hover{border-color:var(--line2)}
 .wrhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .wry{font-size:clamp(56px,9vw,104px);line-height:.9;background:linear-gradient(120deg,#5ff0d6,#f6a944 55%,#ff7a9a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wrbig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.wrbig>div{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.wrbig>div{background:linear-gradient(160deg,rgba(38,47,59,.88),rgba(20,26,34,.84));border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .wrbig b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(30px,4vw,44px);color:var(--hi);line-height:1}
 .wrbig span{color:var(--dim);font-size:13px}
 .wrmonths{height:150px}
@@ -534,6 +526,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .sheetnav a svg{width:22px;height:22px;color:var(--acc2)}
 .sheetnav a .dim{margin-left:auto;font-weight:500}
 .sheetbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+@media (max-width:760px){body::before{background:radial-gradient(120vw 60vw at 50% -6%,color-mix(in srgb,var(--tint,#36c6ad) 34%,transparent),transparent 74%),linear-gradient(180deg,rgba(11,14,18,.74) 0%,rgba(11,14,18,.86) 30%,rgba(11,14,18,.9) 100%)}body.glow::before{background:linear-gradient(180deg,rgba(11,14,18,.34) 0%,rgba(11,14,18,.58) 60%,rgba(11,14,18,.7) 100%)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- tablets ---------- */
@@ -592,7 +585,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .filters select{flex:1}
   .filters input:not([type=checkbox]){width:100%!important;flex:1 1 100%}
   .filters label{display:flex;align-items:center;gap:8px}
-  .tabs{position:sticky;top:calc(56px + var(--safe-t));z-index:20;margin:22px -16px 16px;width:auto;max-width:none;border-radius:0;border-width:1px 0;background:rgba(12,15,19,.9);backdrop-filter:blur(12px);padding:6px 12px}
+  .tabs{position:sticky;top:calc(56px + var(--safe-t));z-index:20;margin:22px -16px 16px;width:auto;max-width:none;border-radius:0;border-width:1px 0;background:rgba(12,15,19,.62);backdrop-filter:saturate(1.3) blur(16px);-webkit-backdrop-filter:saturate(1.3) blur(16px);padding:6px 12px}
   .tabs a{padding:7px 13px;font-size:13px}
   /* show page */
   .hero{height:250px;margin-top:-20px}
@@ -687,6 +680,7 @@ footer .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body>
+<canvas class="scene" aria-hidden="true"></canvas><canvas class="scene" aria-hidden="true"></canvas>
 <header class="top"><div class="wrap">
   <a class="logo" href="#home"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect x="1.5" y="5.5" width="27" height="19" rx="3.5" fill="none" stroke="#3fb9a6" stroke-width="2"/><path d="M9 1.5l6 4 6-4" fill="none" stroke="#f2a33a" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="15" r="2.3" fill="#f2a33a"/><circle cx="16" cy="15" r="2.3" fill="#3fb9a6"/><circle cx="22" cy="15" r="2.3" fill="#c5cfd9"/></svg>Series Diary</a>
   <nav class="main" id="nav"></nav>
@@ -1105,8 +1099,72 @@ function render() {
   document.querySelectorAll(".seg").forEach(b => { const on = b.querySelector("a.on"); if (on && b.scrollWidth > b.clientWidth + 2) b.scrollLeft = on.offsetLeft - b.offsetLeft - (b.clientWidth - on.offsetWidth) / 2; });
   if (document.getElementById("lrows")) makeSortable(document.getElementById("lrows"), ".lrow", renumberLr, dropLr);
   if (r.page === "show" && r.arg[1] === "characters") { const sh = findShow(r.arg[0]); if (sh) initBoard(sh); }
+  sceneFor(r);
   document.title = (r.page === "show" && findShow(r.arg[0]) ? findShow(r.arg[0]).title + " · " : "") + "Series Diary";
 }
+/* ---------------- the background ----------------
+   Drawn once per page into a fixed canvas, so scrolling stays smooth. */
+const Scene = {key: "", at: 0, run: 0};
+const SCENE_TINT = {"": "#36c6ad", shows: "#3d9bff", diary: "#f6a944", characters: "#a48bff", lists: "#ff6f91", awards: "#ffc94d", stats: "#4fd18b", compare: "#36c6ad"};
+const YEAR_TINTS = ["#5ff0d6", "#ff7a9a", "#ffc94d", "#7aa7ff", "#b48bff", "#ff9a5a", "#6fe08a"];
+const sceneSmall = u => String(u || "").replace(/(image\.tmdb\.org\/t\/p\/)w\d+\//, "$1w185/");
+/* which pictures belong behind this page */
+function scenePics(r) {
+  const P = db.shows.filter(s => imgSrc(s.poster)), poster = L => [...new Set(L)].filter(s => s && imgSrc(s.poster)).map(s => ({u: imgSrc(s.poster), t: s.title, k: s.id}));
+  const mix = L => L.map((x, i) => [(i * 7919 + 13) % 101, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);           // same shuffle every time
+  const best = [...P].sort((a, b) => (showScore(b) ?? 0) - (showScore(a) ?? 0));
+  let L;
+  if (r.page === "characters") L = everyone().filter(x => x.v != null && imgSrc(x.c.image)).sort((a, b) => b.v - a.v).slice(0, 60).map(x => ({u: imgSrc(x.c.image), t: x.c.name, k: x.c.id}));
+  else if (r.page === "diary") L = poster([...P].filter(s => s.dates && s.dates.start).sort((a, b) => entrySort(b) - entrySort(a)).slice(0, 48));
+  else if (r.page === "lists") L = poster(db.rankings.flatMap(x => x.items.map(i => findShow(i.showId))));
+  else if (r.page === "awards") L = poster(db.awards.flatMap(a => a.categories.flatMap(c => c.entries.flatMap(e => (e.showIds || []).map(findShow)))));
+  else if (r.page === "year") { const Y = (document.querySelector(".wry") || {}).textContent || ""; L = poster([...allLogs().filter(l => l.d.startsWith(Y)).map(l => l.s), ...P.filter(s => s.dates && [s.dates.start, s.dates.end].some(d => d && String(d.y) === Y))]); }
+  else if (r.page === "compare" && view.cmp) L = poster([findShow(view.cmp.a), findShow(view.cmp.b)]);
+  else if (r.page === "shows" || r.page === "stats") L = poster(mix(P));
+  else L = poster(best.slice(0, 48));
+  if (L.length < 5) L = [...L, ...poster(best.slice(0, 24))];
+  return mix(L).slice(0, 72);
+}
+function sceneFor(r) {
+  let glow = null, tint = SCENE_TINT[r.page] || SCENE_TINT[""];
+  if (r.page === "show") { const s = findShow(r.arg[0]); if (s) glow = imgSrc(s.banner) || imgSrc(s.poster) || imgSrc(s.cast[0]); }
+  if (r.page === "char") { const [s, c] = findChar(r.arg[0]); if (c) glow = imgSrc(c.banner) || imgSrc(c.image) || imgSrc(s.banner) || imgSrc(s.poster); }
+  if (r.page === "year") { const Y = parseInt((document.querySelector(".wry") || {}).textContent) || 0; tint = YEAR_TINTS[Y % YEAR_TINTS.length]; }
+  const pics = glow ? [] : scenePics(r), size = innerWidth + "x" + (innerWidth < 760 ? "" : innerHeight), key = [size, glow ? glow.slice(0, 90) + glow.length : r.page, pics.map(x => x.k).join()].join("|");
+  document.body.style.setProperty("--tint", tint);
+  if (key === Scene.key) return;
+  Scene.key = key; const run = ++Scene.run, C = document.querySelectorAll(".scene"), next = C[Scene.at ^ 1], old = C[Scene.at];
+  const show = () => { if (run !== Scene.run) return; Scene.at ^= 1; document.body.classList.toggle("glow", !!glow); next.classList.add("on"); old.classList.remove("on"); };
+  if (glow) sceneGlow(next, glow, run).then(show, () => { if (run === Scene.run) { sceneWall(next, scenePics({page: "", arg: []}), run); glow = null; show(); } });
+  else { sceneWall(next, pics, run); show(); }
+}
+const sceneLoad = u => new Promise((ok, no) => { const i = new Image(); i.decoding = "async"; i.onload = () => ok(i); i.onerror = no; i.src = u; });
+function cover(ctx, im, x, y, w, h) { const k = Math.max(w / im.naturalWidth, h / im.naturalHeight), sw = w / k, sh = h / k; ctx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) * .3, sw, sh, x, y, w, h); }
+/* the picture, melted into soft colour: shrunk to a few pixels and enlarged step by step */
+async function sceneGlow(cv, url, run) {
+  const im = await sceneLoad(sceneSmall(url)); if (run !== Scene.run) return;
+  const tall = innerHeight > innerWidth; let w = tall ? 7 : 12, h = tall ? 12 : 7, a = document.createElement("canvas"); a.width = w; a.height = h;
+  let x = a.getContext("2d"); x.imageSmoothingQuality = "high"; cover(x, im, 0, 0, w, h);
+  for (let i = 0; i < 5; i++) { w *= 2; h *= 2; const b = i === 4 ? cv : document.createElement("canvas"); b.width = w; b.height = h; x = b.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(a, 0, 0, w, h); a = b; }
+  cv.style.filter = "saturate(1.5) brightness(1.05)";
+}
+/* rows of tilted posters; each appears when it's loaded, until then its place has the colour made from its title */
+function sceneWall(cv, pics, run) {
+  const W = cv.width = innerWidth, H = cv.height = Math.max(innerHeight, screen.height && innerWidth < 760 ? screen.height : 0), x = cv.getContext("2d");
+  cv.style.filter = "blur(1.5px) saturate(1.1)"; if (!pics.length) return;
+  const tw = innerWidth < 760 ? 96 : Math.min(168, Math.max(128, innerWidth / 11)), th = tw * 1.5, gap = tw * .1, tilt = -.16, D = Math.hypot(W, H), spots = new Map();
+  const cols = Math.ceil(D / (tw + gap)) + 2, rows = Math.ceil(D / (th + gap)) + 1, hop = Math.max(1, Math.round(pics.length * .38));
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const p = pics[(j * hop + j * cols + i) % pics.length]; if (!spots.has(p)) spots.set(p, []); spots.get(p).push([-D / 2 + i * (tw + gap) - (j % 2 ? tw / 2 : 0), -D / 2 + j * (th + gap)]); }
+  const put = (p, paint) => { x.save(); x.translate(W / 2, H / 2); x.rotate(tilt); for (const [a, b] of spots.get(p)) { x.save(); x.beginPath(); if (x.roundRect) x.roundRect(a, b, tw, th, tw * .07); else x.rect(a, b, tw, th); x.clip(); paint(a, b); x.restore(); } x.restore(); };
+  for (const p of spots.keys()) {
+    let n = 0; for (const c of p.t) n = (n * 31 + c.charCodeAt(0)) % 360;
+    put(p, (a, b) => { x.fillStyle = `hsl(${n} 32% 24%)`; x.fillRect(a, b, tw, th); });
+  }
+  const todo = [...spots.keys()], one = async () => { while (todo.length && run === Scene.run) { const p = todo.shift(); try { const im = await sceneLoad(sceneSmall(p.u)); if (run === Scene.run) put(p, (a, b) => cover(x, im, a, b, tw, th)); } catch (e) {} } };
+  for (let i = 0; i < 6; i++) one();
+}
+let sceneTimer = 0;
+window.addEventListener("resize", () => { clearTimeout(sceneTimer); sceneTimer = setTimeout(() => { if (db) sceneFor(route()); }, 250); });
 let lastRoute = {page: null, arg: []};
 window.addEventListener("hashchange", () => {
   document.getElementById("searchbox").classList.remove("open");
